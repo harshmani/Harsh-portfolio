@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff2d55"/>
+      <stop offset="100%" stop-color="#00f0ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <g opacity="0.12" stroke="#94a3b8" stroke-width="1">
+    <path d="M0 90 H800 M0 180 H800 M0 270 H800 M0 360 H800 M160 0 V450 M320 0 V450 M480 0 V450 M640 0 V450"/>
+  </g>
+  <rect x="28" y="24" width="744" height="44" rx="10" fill="#0f172a" stroke="#1e293b"/>
+  <circle cx="52" cy="46" r="6" fill="#10b981"/>
+  <text x="68" y="51" fill="#f8fafc" font-family="monospace" font-size="14" font-weight="bold">RTSP STREAM MATRIX // FFMPEG ADAPTIVE PIPELINE</text>
+  <rect x="642" y="34" width="114" height="24" rx="12" fill="#ff2d55" fill-opacity="0.2" stroke="#ff2d55"/>
+  <text x="699" y="50" text-anchor="middle" fill="#ff6b81" font-family="monospace" font-size="11" font-weight="bold">LATENCY &lt; 320ms</text>
+
+  <!-- 2x2 Camera Grid -->
+  <rect x="28" y="84" width="246" height="150" rx="12" fill="#0b1120" stroke="#334155"/>
+  <rect x="42" y="98" width="66" height="18" rx="4" fill="#10b981" fill-opacity="0.2"/><text x="75" y="111" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10">CAM-01 LIVE</text>
+  <path d="M44 198 L90 176 L132 188 L184 156 L232 168 L260 144" stroke="#00f0ff" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="44" y="220" fill="#94a3b8" font-family="monospace" font-size="11">1080p60 · H.264 · 2.4 Mbps</text>
+
+  <rect x="290" y="84" width="246" height="150" rx="12" fill="#0b1120" stroke="#334155"/>
+  <rect x="304" y="98" width="66" height="18" rx="4" fill="#10b981" fill-opacity="0.2"/><text x="337" y="111" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10">CAM-02 LIVE</text>
+  <path d="M306 196 L354 166 L402 182 L448 152 L502 164 L524 148" stroke="#ff2d55" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="306" y="220" fill="#94a3b8" font-family="monospace" font-size="11">720p30 · ABR Fallback OK</text>
+
+  <rect x="28" y="250" width="246" height="150" rx="12" fill="#0b1120" stroke="#334155"/>
+  <rect x="42" y="264" width="66" height="18" rx="4" fill="#0ea5e9" fill-opacity="0.2"/><text x="75" y="277" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="10">CAM-03 GATE</text>
+  <rect x="64" y="302" width="174" height="58" rx="8" fill="#1e293b" stroke="#00f0ff" stroke-opacity="0.4" stroke-dasharray="4 4"/>
+  <text x="151" y="335" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="11">RING BUFFER ACTIVE</text>
+  <text x="44" y="386" fill="#94a3b8" font-family="monospace" font-size="11">0 Dropped Frames / 24h</text>
+
+  <rect x="290" y="250" width="246" height="150" rx="12" fill="#0b1120" stroke="#334155"/>
+  <rect x="304" y="264" width="76" height="18" rx="4" fill="#a855f7" fill-opacity="0.2"/><text x="342" y="277" text-anchor="middle" fill="#c084fc" font-family="monospace" font-size="10">CAM-04 YARD</text>
+  <circle cx="413" cy="330" r="28" stroke="#a855f7" stroke-width="3" fill="#a855f7" fill-opacity="0.1"/>
+  <circle cx="413" cy="330" r="10" fill="#00f0ff"/>
+  <text x="306" y="386" fill="#94a3b8" font-family="monospace" font-size="11">Auto-Reconnect Watchdog</text>
+
+  <!-- Right Telemetry Sidebar -->
+  <rect x="552" y="84" width="220" height="316" rx="12" fill="#0f172a" stroke="#334155"/>
+  <text x="572" y="114" fill="#00f0ff" font-family="monospace" font-size="12" font-weight="bold">INGESTION TELEMETRY</text>
+  <line x1="572" y1="126" x2="752" y2="126" stroke="#1e293b"/>
+  <text x="572" y="156" fill="#94a3b8" font-family="monospace" font-size="11">Worker Pool</text>
+  <text x="572" y="176" fill="#f8fafc" font-family="sans-serif" font-size="18" font-weight="bold">Node.js + FFmpeg</text>
+  <text x="572" y="214" fill="#94a3b8" font-family="monospace" font-size="11">Memory Overhead</text>
+  <text x="572" y="234" fill="#34d399" font-family="sans-serif" font-size="18" font-weight="bold">-42% Browser RAM</text>
+  <text x="572" y="272" fill="#94a3b8" font-family="monospace" font-size="11">Recovery SLA</text>
+  <text x="572" y="292" fill="#ff6b81" font-family="sans-serif" font-size="18" font-weight="bold">&lt; 1.8s Reconnect</text>
+  <rect x="572" y="330" width="180" height="46" rx="8" fill="url(#accent)" fill-opacity="0.18" stroke="#ff2d55"/>
+  <text x="662" y="357" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="11" font-weight="bold">SUB-SECOND RTSP LIVE</text>
+</svg>

@@ -1,0 +1,89 @@
+{
+  "categories": [
+    {
+      "id": "frontend",
+      "name": "Frontend Engineering",
+      "items": [
+        "React.js",
+        "Redux Toolkit",
+        "Redux Saga",
+        "JavaScript (ES6+)",
+        "HTML5",
+        "CSS3",
+        "Tailwind CSS",
+        "Bootstrap",
+        "React Hooks",
+        "Context API"
+      ]
+    },
+    {
+      "id": "backend",
+      "name": "Backend & Cloud Services",
+      "items": [
+        "Node.js",
+        "Express.js",
+        "ASP.NET Framework",
+        "ASP.NET Core C#",
+        "REST API Design",
+        "JWT Auth",
+        "Rate Limiting",
+        "FFmpeg RTSP Pipelines"
+      ]
+    },
+    {
+      "id": "database",
+      "name": "Databases & Sync Architecture",
+      "items": [
+        "SQL Server",
+        "MongoDB",
+        "Query Optimization",
+        "Cross-Platform Data Synchronization (ERP ↔ HRMS)",
+        "Database Indexing",
+        "Transactional Locking"
+      ]
+    },
+    {
+      "id": "ui-testing",
+      "name": "UI Systems & Testing",
+      "items": [
+        "Ant Design",
+        "Material UI",
+        "Chart.js",
+        "Figma",
+        "Jest",
+        "Unit Testing",
+        "ESLint",
+        "Prettier",
+        "BDD",
+        "TDD"
+      ]
+    },
+    {
+      "id": "tools-devops",
+      "name": "Tools & DevOps",
+      "items": [
+        "Git",
+        "GitHub",
+        "Postman",
+        "VS Code",
+        "Webpack",
+        "NPM",
+        "Axios"
+      ]
+    },
+    {
+      "id": "systems-ai",
+      "name": "Systems, AI & Methodologies",
+      "items": [
+        "Support Ticket Management",
+        "Email / SMTP Configuration",
+        "Notification Workflows",
+        "GitHub Copilot",
+        "Prompt Engineering",
+        "Agile (Scrum)",
+        "Waterfall"
+      ]
+    }
+  ]
+}
+

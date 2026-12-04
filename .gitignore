@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.next-e2e/
+out/
+dist/
+.env
+.env.local
+.env*.local
+.DS_Store
+*.log
+.vscode/
+data/*.enc
+uploads/*.pdf
+uploads/images/*
+!uploads/images/.gitkeep
+.pnpm-store/

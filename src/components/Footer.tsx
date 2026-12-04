@@ -1,0 +1,166 @@
+'use client'
+
+import { ReactElement } from 'react'
+import { ArrowUp, Sparkles } from 'lucide-react'
+import Link from 'next/link'
+import { DEFAULT_FOOTER_CONFIG } from '@/lib/defaults'
+import { Profile } from '@/types/content'
+
+interface FooterProps {
+  profile?: Profile | null
+}
+
+export default function Footer({ profile }: FooterProps): ReactElement {
+  const brandName =
+    profile?.themeConfig?.brandShort ||
+    (profile?.name ? profile.name.split(' ')[0].toUpperCase() : 'HARSH')
+  const brandTagline = profile?.themeConfig?.brandTagline || '// FULL-STACK SOFTWARE ARCHITECT'
+  const copyrightNote =
+    profile?.footerConfig?.copyrightNote || DEFAULT_FOOTER_CONFIG.copyrightNote
+  const statusText = profile?.footerConfig?.statusText || DEFAULT_FOOTER_CONFIG.statusText
+  const currentYear = new Date().getFullYear()
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  return (
+    <footer className="relative border-t border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl">
+      <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:py-12 sm:px-6">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-[var(--line)]">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--line-glow)] shrink-0">
+              <Sparkles size={16} />
+            </div>
+            <div>
+              <span className="font-display text-lg font-black tracking-tight text-[var(--text)]">
+                {brandName}
+                <span className="text-[var(--accent)]">.DEV</span>
+              </span>
+              <p className="font-mono text-[10px] text-[var(--muted)] tracking-wider uppercase">
+                {brandTagline}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
+            {profile?.linkedin && (
+              <a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--secondary)] transition-all"
+              >
+                LinkedIn
+              </a>
+            )}
+            {profile?.github && (
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all"
+              >
+                GitHub
+              </a>
+            )}
+            {profile?.whatsapp && (
+              <a
+                href={
+                  profile.whatsapp.startsWith('http')
+                    ? profile.whatsapp
+                    : `https://wa.me/${profile.whatsapp.replace(/\D/g, '')}`
+                }
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-emerald-500 hover:border-emerald-500 transition-all"
+              >
+                WhatsApp
+              </a>
+            )}
+            {profile?.instagram && (
+              <a
+                href={profile.instagram}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-pink-500 hover:border-pink-500 transition-all"
+              >
+                Instagram
+              </a>
+            )}
+            {profile?.facebook && (
+              <a
+                href={profile.facebook}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-blue-500 hover:border-blue-500 transition-all"
+              >
+                Facebook
+              </a>
+            )}
+            {profile?.twitter && (
+              <a
+                href={profile.twitter}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-slate-300 hover:border-slate-400 transition-all"
+              >
+                Twitter (𝕏)
+              </a>
+            )}
+            {profile?.youtube && (
+              <a
+                href={profile.youtube}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-red-500 hover:border-red-500 transition-all"
+              >
+                YouTube
+              </a>
+            )}
+            {profile?.discord && (
+              <a
+                href={profile.discord}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-indigo-500 hover:border-indigo-500 transition-all"
+              >
+                Discord
+              </a>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all shrink-0"
+          >
+            <span>Back to top</span>
+            <ArrowUp size={13} />
+          </button>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 text-xs font-mono text-[var(--muted)] text-center sm:text-left">
+          <p>
+            © {currentYear} {profile?.name || 'Harsh Mani Singh'}. {copyrightNote}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <span className="text-emerald-500 flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              {statusText}
+            </span>
+            <Link href="/notes" className="hover:text-[var(--accent)] transition-colors">
+              // Tech Notes
+            </Link>
+            <Link href="/resume" className="hover:text-[var(--secondary)] transition-colors">
+              // Web Resume
+            </Link>
+            <Link href="/admin" className="hover:text-[var(--accent)] transition-colors">
+              // Admin Console
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}

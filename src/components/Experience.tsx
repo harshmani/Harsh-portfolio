@@ -1,0 +1,71 @@
+'use client'
+
+import { ReactElement } from 'react'
+import { Building, MapPin } from 'lucide-react'
+import TitleCard from './TitleCard'
+import SpotlightCard from './SpotlightCard'
+import Reveal from './Reveal'
+import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
+import { ExperienceItem, SectionHeadingConfig } from '@/types/content'
+
+interface ExperienceProps {
+  items?: ExperienceItem[]
+  heading?: SectionHeadingConfig
+}
+
+export default function Experience({ items = [], heading }: ExperienceProps): ReactElement {
+  const h = { ...DEFAULT_SECTION_HEADINGS.experience, ...(heading || {}) }
+
+  return (
+    <section
+      id="experience"
+      className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 min-h-[90svh] flex flex-col justify-center"
+    >
+      <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
+
+      <div className="relative border-l border-[var(--line)] pl-5 sm:pl-8 ml-2 sm:ml-4 space-y-8 sm:space-y-10">
+        {items.map((job, idx) => (
+          <Reveal key={job.id || idx} delay={idx * 0.08} className="relative">
+            <div className="absolute -left-[27px] sm:-left-[39px] top-6 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full border border-[var(--line-glow)] bg-[var(--bg)] shadow-[0_0_12px_var(--accent-glow)]">
+              <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-[var(--accent)]" />
+            </div>
+
+            <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-5 sm:p-6 md:p-7">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div>
+                  <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--text)]">
+                    {job.role}
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-2.5 mt-1 text-xs font-mono text-[var(--muted)]">
+                    <span className="inline-flex items-center gap-1 font-bold text-[var(--secondary)]">
+                      <Building size={12} /> {job.company}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin size={12} /> {job.location}
+                    </span>
+                  </div>
+                </div>
+
+                <span className="self-start sm:self-auto rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] sm:text-xs font-bold text-[var(--accent)] shadow-sm">
+                  {job.start} — {job.end}
+                </span>
+              </div>
+
+              <ul className="space-y-2.5 pt-3 border-t border-[var(--line)]">
+                {job.bullets?.map((b, bIdx) => (
+                  <li
+                    key={bIdx}
+                    className="flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]"
+                  >
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--secondary)]" />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </SpotlightCard>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  )
+}

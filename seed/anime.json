@@ -1,0 +1,182 @@
+{
+  "kicker": "Curated database of masterclass anime series, manga adaptations, and psychological epics that fuel my engineering mindset and creative architecture.",
+  "watchedAnime": [
+    {
+      "id": "watched-frieren",
+      "title": "Frieren: Beyond Journey’s End",
+      "jpTitle": "葬送のフリーレン",
+      "status": "Completed",
+      "year": "2024",
+      "rating": "9.8",
+      "genre": ["Fantasy", "Adventure", "Philosophical"],
+      "note": "A poetic masterpiece on time, memory, human connection, and the weight of legacy.",
+      "favorite": true
+    },
+    {
+      "id": "watched-vinland",
+      "title": "Vinland Saga",
+      "jpTitle": "ヴィンランド・サガ",
+      "status": "Completed",
+      "year": "2023",
+      "rating": "9.7",
+      "genre": ["Historical", "Drama", "Action"],
+      "note": "A transformative journey from blind vengeance to profound pacifism and true strength.",
+      "favorite": true
+    },
+    {
+      "id": "watched-steinsgate",
+      "title": "Steins;Gate",
+      "jpTitle": "シュタインズ・ゲート",
+      "status": "Completed",
+      "year": "2021",
+      "rating": "9.6",
+      "genre": ["Sci-Fi", "Psychological", "Time Travel"],
+      "note": "Peak cause-and-effect narrative architecture. The gold standard for worldlines.",
+      "favorite": true
+    },
+    {
+      "id": "watched-edgerunners",
+      "title": "Cyberpunk: Edgerunners",
+      "jpTitle": "サイバーパンク エッジランナーズ",
+      "status": "Completed",
+      "year": "2022",
+      "rating": "9.5",
+      "genre": ["Cyberpunk", "Action", "Tragedy"],
+      "note": "Visceral animation, relentless pacing, and a heartbreaking tribute to Night City.",
+      "favorite": true
+    },
+    {
+      "id": "watched-aot",
+      "title": "Attack on Titan",
+      "jpTitle": "進撃の巨人",
+      "status": "Completed",
+      "year": "2023",
+      "rating": "9.8",
+      "genre": ["Mystery", "Military", "Epic"],
+      "note": "Unrivaled foreshadowing, complex geopolitics, and unmatched emotional intensity.",
+      "favorite": true
+    },
+    {
+      "id": "watched-apothecary",
+      "title": "The Apothecary Diaries",
+      "jpTitle": "薬屋のひとりごと",
+      "status": "Completed",
+      "year": "2024",
+      "rating": "9.2",
+      "genre": ["Mystery", "Historical", "Medical"],
+      "note": "Brilliant deduction, pharmaceutical chemistry, and razor-sharp court intrigue.",
+      "favorite": false
+    },
+    {
+      "id": "watched-haikyuu",
+      "title": "Haikyuu!!",
+      "jpTitle": "ハイキュー!!",
+      "status": "Completed",
+      "year": "2024",
+      "rating": "9.4",
+      "genre": ["Sports", "Teamwork", "Shonen"],
+      "note": "The epitome of momentum, kinetic direction, and team synergy under pressure.",
+      "favorite": false
+    },
+    {
+      "id": "watched-monster",
+      "title": "Monster",
+      "jpTitle": "モンスター",
+      "status": "Completed",
+      "year": "2022",
+      "rating": "9.6",
+      "genre": ["Psychological", "Thriller", "Seinen"],
+      "note": "Naoki Urasawa’s magnum opus dissecting human nature, morality, and nihilism.",
+      "favorite": true
+    },
+    {
+      "id": "watched-jujutsu",
+      "title": "Jujutsu Kaisen",
+      "jpTitle": "呪術廻戦",
+      "status": "Watching",
+      "year": "2025",
+      "rating": "9.1",
+      "genre": ["Supernatural", "Battle", "Dark Fantasy"],
+      "note": "Shibuya Incident pushed modern animation boundaries to astronomical heights.",
+      "favorite": false
+    },
+    {
+      "id": "watched-codegeass",
+      "title": "Code Geass",
+      "jpTitle": "コードギアス 反逆のルルーシュ",
+      "status": "Completed",
+      "year": "2020",
+      "rating": "9.5",
+      "genre": ["Mecha", "Strategy", "Drama"],
+      "note": "One of the greatest endings in anime history with the Zero Requiem gambit.",
+      "favorite": true
+    },
+    {
+      "id": "watched-fmab",
+      "title": "Fullmetal Alchemist: Brotherhood",
+      "jpTitle": "鋼の錬金術師",
+      "status": "Completed",
+      "year": "2020",
+      "rating": "9.7",
+      "genre": ["Adventure", "Philosophy", "Magic"],
+      "note": "The law of equivalent exchange woven into a flawless thematic tapestry.",
+      "favorite": true
+    },
+    {
+      "id": "watched-pluto",
+      "title": "Pluto",
+      "jpTitle": "プルートウ",
+      "status": "Completed",
+      "year": "2024",
+      "rating": "9.3",
+      "genre": ["Sci-Fi", "Mystery", "AI Ethics"],
+      "note": "Deeply emotional AI noir exploring artificial consciousness, sorrow, and war.",
+      "favorite": false
+    }
+  ],
+  "chapters": [
+    {
+      "id": "anime-adventure",
+      "icon": "compass",
+      "title": "Adventure & Conviction",
+      "note": "Vast world-building, high-stakes journeys, and the unwavering resolve to venture beyond the unknown.",
+      "shows": ["Frieren: Beyond Journey’s End", "One Piece", "Hunter x Hunter", "Made in Abyss", "Heavenly Delusion", "Mushishi", "Dororo", "Golden Kamuy", "Vinland Saga"]
+    },
+    {
+      "id": "anime-strategy",
+      "icon": "crosshair",
+      "title": "Strategy & Conflict",
+      "note": "Systemic geopolitics, high-pressure command, tactical gambits, and the cost of leadership.",
+      "shows": ["Code Geass", "Attack on Titan", "Legend of the Galactic Heroes", "Kingdom", "86 Eighty-Six", "The Promised Neverland", "91 Days", "Terror in Resonance"]
+    },
+    {
+      "id": "anime-mind",
+      "icon": "cpu",
+      "title": "Mind, Cybernetics & Time",
+      "note": "Psychological tension, AI existentialism, time-loops, and moral philosophy under extreme conditions.",
+      "shows": ["Steins;Gate", "Monster", "Cyberpunk: Edgerunners", "Death Note", "Pluto", "Psycho-Pass", "Neon Genesis Evangelion", "Summertime Rendering", "Odd Taxi", "Erased"]
+    },
+    {
+      "id": "anime-power",
+      "icon": "flame",
+      "title": "Power, Sakuga & Spectacle",
+      "note": "Boundary-pushing choreography, training arcs, kinetic craft, and the thrilling energy of surpassing limits.",
+      "shows": ["Jujutsu Kaisen", "Demon Slayer", "Chainsaw Man", "Mob Psycho 100", "Bleach: Thousand-Year Blood War", "Gurren Lagann", "Dragon Ball Z", "Dorohedoro"]
+    },
+    {
+      "id": "anime-steel",
+      "icon": "sword",
+      "title": "Steel, Myth & Survival",
+      "note": "Gritty character studies, martial discipline, samurai ethos, and enduring harsh worlds.",
+      "shows": ["Vinland Saga", "Berserk", "Vagabond", "Fullmetal Alchemist: Brotherhood", "Samurai Champloo", "Cowboy Bebop", "Parasyte", "Devilman Crybaby"]
+    },
+    {
+      "id": "anime-heart",
+      "icon": "sparkles",
+      "title": "Slice of Life, Sound & Craft",
+      "note": "Quiet character nuance, musical resonance, emotional healing, and stories that leave a lasting imprint.",
+      "shows": ["Violet Evergarden", "Haikyuu!!", "March Comes in Like a Lion", "A Silent Voice", "Your Lie in April", "Bocchi the Rock!", "Kaguya-sama: Love Is War", "The Apothecary Diaries"]
+    }
+  ]
+}
+

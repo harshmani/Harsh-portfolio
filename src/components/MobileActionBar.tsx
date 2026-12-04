@@ -1,0 +1,137 @@
+'use client'
+
+import { useMemo, useState, ReactElement } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Compass, Download, Search, X } from 'lucide-react'
+import ThemeToggle from './ThemeToggle'
+import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
+import { Profile, ReorderableSectionKey } from '@/types/content'
+
+interface MobileActionBarProps {
+  profile?: Profile | null
+  onOpenPalette: () => void
+}
+
+const SECTION_LABELS: Record<ReorderableSectionKey, string> = {
+  about: 'About',
+  achievements: 'Wins',
+  skills: 'Skills',
+  experience: 'Timeline',
+  projects: 'Projects',
+  anime: 'Anime Vault',
+  novels: 'Novels',
+  contact: 'Contact',
+}
+
+export default function MobileActionBar({
+  profile,
+  onOpenPalette,
+}: MobileActionBarProps): ReactElement {
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const sv = profile?.sectionVisibility
+  const order = profile?.sectionOrder?.length ? profile.sectionOrder : DEFAULT_SECTION_ORDER
+
+  const sections = useMemo(() => {
+    const seen = new Set<ReorderableSectionKey>()
+    const list: Array<{ id: string; label: string }> = []
+    if (!sv || sv.hero !== false) list.push({ id: 'top', label: 'Top' })
+    for (const k of [...order, ...DEFAULT_SECTION_ORDER]) {
+      if (seen.has(k) || !SECTION_LABELS[k]) continue
+      seen.add(k)
+      if (!sv || sv[k] !== false) list.push({ id: k, label: SECTION_LABELS[k] })
+    }
+    return list
+  }, [order, sv])
+
+  const jump = (id: string) => {
+    setSheetOpen(false)
+    if (id === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    const el = document.getElementById(id)
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  return (
+    <>
+      <AnimatePresence>
+        {sheetOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="sm:hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-xs flex items-end justify-center p-3 pb-20"
+            onClick={() => setSheetOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 20 }}
+              className="w-full max-w-sm rounded-2xl border border-[var(--line)] bg-[var(--bg-elevated)] p-4 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between mb-3 pb-2 border-b border-[var(--line)]">
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
+                  Jump to Section
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSheetOpen(false)}
+                  aria-label="Close section menu"
+                  className="text-[var(--muted)]"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {sections.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => jump(s.id)}
+                    className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-left text-xs font-bold text-[var(--text)] active:border-[var(--accent)]"
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="sm:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--bg-elevated)]/90 backdrop-blur-xl px-2.5 py-1.5 shadow-2xl">
+        <button
+          type="button"
+          onClick={() => setSheetOpen((v) => !v)}
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-mono font-bold text-[var(--text)] hover:bg-[var(--accent-soft)]"
+          aria-label="Open section jump menu"
+        >
+          <Compass size={14} className="text-[var(--accent)]" />
+          <span>Sections</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenPalette}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--text)]"
+          aria-label="Quick search"
+        >
+          <Search size={14} className="text-[var(--secondary)]" />
+        </button>
+
+        <a
+          href="/api/resume"
+          className="inline-flex items-center gap-1 rounded-full bg-[var(--accent)] px-3 py-1.5 text-[11px] font-bold text-white"
+          aria-label="Download CV"
+        >
+          <Download size={12} />
+          <span>CV</span>
+        </a>
+
+        <ThemeToggle />
+      </div>
+    </>
+  )
+}

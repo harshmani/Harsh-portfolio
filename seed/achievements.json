@@ -1,0 +1,45 @@
+[
+  {
+    "id": "ach-payroll",
+    "value": "40%",
+    "label": "Payroll Automation",
+    "detail": "Reduction in HR processing time — end-to-end system for 500+ employees, zero manual intervention."
+  },
+  {
+    "id": "ach-perf",
+    "value": "~30%",
+    "label": "System Performance",
+    "detail": "Improvement across 10+ ERP/HRMS modules via React component optimization, memoization & refactoring."
+  },
+  {
+    "id": "ach-latency",
+    "value": "~35%",
+    "label": "Stream Latency",
+    "detail": "Reduction on CCTV multi-camera platform with adaptive bitrate FFmpeg/RTSP pipeline."
+  },
+  {
+    "id": "ach-attendance",
+    "value": "~60%",
+    "label": "Attendance Accuracy",
+    "detail": "Fewer discrepancies after biometric Time Office integration replaced fully manual tracking."
+  },
+  {
+    "id": "ach-reports",
+    "value": "50%",
+    "label": "Report Turnaround",
+    "detail": "Faster dynamic template engine for quotation and analytics dashboards."
+  },
+  {
+    "id": "ach-sync",
+    "value": "100%",
+    "label": "Cross-Platform Data Sync",
+    "detail": "Built centralized UpdateDB module to keep ERP & HRMS databases consistent, eliminating manual reconciliation."
+  },
+  {
+    "id": "ach-support",
+    "value": "24/7",
+    "label": "Support Operations",
+    "detail": "Built centralized Support module to track and manage ticket statuses, improving visibility into issue resolution."
+  }
+]
+

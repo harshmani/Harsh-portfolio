@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#090d16"/>
+  <g opacity="0.1" stroke="#64748b"><path d="M0 90 H800 M0 180 H800 M0 270 H800 M0 360 H800 M200 0 V450 M400 0 V450 M600 0 V450"/></g>
+  <rect x="28" y="24" width="744" height="46" rx="10" fill="#0f172a" stroke="#1e293b"/>
+  <text x="48" y="52" fill="#f8fafc" font-family="monospace" font-size="14" font-weight="bold">PAYROLL ENGINE &amp; ESS PORTAL // 500+ WORKFORCE</text>
+  <rect x="628" y="34" width="128" height="24" rx="12" fill="#10b981" fill-opacity="0.2" stroke="#10b981"/>
+  <text x="692" y="50" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="11" font-weight="bold">-40% RUN TIME</text>
+
+  <rect x="28" y="88" width="236" height="110" rx="12" fill="#0b1120" stroke="#334155"/>
+  <text x="46" y="116" fill="#94a3b8" font-family="monospace" font-size="11">ACTIVE EMPLOYEES</text>
+  <text x="46" y="152" fill="#00f0ff" font-family="sans-serif" font-size="32" font-weight="bold">500+</text>
+  <text x="46" y="180" fill="#34d399" font-family="monospace" font-size="11">Zero Manual Reconciliation</text>
+
+  <rect x="282" y="88" width="236" height="110" rx="12" fill="#0b1120" stroke="#334155"/>
+  <text x="300" y="116" fill="#94a3b8" font-family="monospace" font-size="11">TAX &amp; DEDUCTION RULES</text>
+  <text x="300" y="152" fill="#ff2d55" font-family="sans-serif" font-size="32" font-weight="bold">100%</text>
+  <text x="300" y="180" fill="#cbd5e1" font-family="monospace" font-size="11">Automated Slab Engine</text>
+
+  <rect x="536" y="88" width="236" height="110" rx="12" fill="#0b1120" stroke="#334155"/>
+  <text x="554" y="116" fill="#94a3b8" font-family="monospace" font-size="11">DATABASE BACKBONE</text>
+  <text x="554" y="152" fill="#a855f7" font-family="sans-serif" font-size="24" font-weight="bold">SQL Server</text>
+  <text x="554" y="180" fill="#cbd5e1" font-family="monospace" font-size="11">ASP.NET + React ESS UI</text>
+
+  <rect x="28" y="216" width="744" height="206" rx="14" fill="#0f172a" stroke="#334155"/>
+  <text x="50" y="248" fill="#f8fafc" font-family="monospace" font-size="13" font-weight="bold">BATCH PIPELINE EXECUTION TRACE</text>
+  <rect x="50" y="268" width="700" height="36" rx="8" fill="#1e293b"/>
+  <text x="68" y="291" fill="#34d399" font-family="monospace" font-size="12">[01] Attendance &amp; Shift Aggregation ......... OK (1.2s)</text>
+  <rect x="50" y="314" width="700" height="36" rx="8" fill="#1e293b"/>
+  <text x="68" y="337" fill="#00f0ff" font-family="monospace" font-size="12">[02] Statutory Tax, PF &amp; Slab Calculation ... OK (2.8s)</text>
+  <rect x="50" y="360" width="700" height="36" rx="8" fill="#1e293b"/>
+  <text x="68" y="383" fill="#ff6b81" font-family="monospace" font-size="12">[03] ESS Payslip PDF Dispatch &amp; Ledger ..... OK (500+ Slips)</text>
+</svg>

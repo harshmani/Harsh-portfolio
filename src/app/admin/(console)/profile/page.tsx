@@ -1,0 +1,640 @@
+'use client'
+
+import { useEffect, useState, ReactElement } from 'react'
+import {
+  Button,
+  Form,
+  Input,
+  Card,
+  Typography,
+  Tag,
+  Select,
+  Upload,
+  App,
+  Collapse,
+  ColorPicker,
+  Switch,
+} from 'antd'
+import type { UploadProps } from 'antd'
+import { SaveOutlined, PlusOutlined, DeleteOutlined, UploadOutlined } from '@ant-design/icons'
+import { useAppSelector } from '@/store/hooks'
+import { adminClient } from '@/lib/adminClient'
+import ReorderButtons from '@/components/admin/ReorderButtons'
+import { useUnsavedWarning } from '@/hooks/useUnsavedWarning'
+import {
+  DEFAULT_ABOUT_LABELS,
+  DEFAULT_FOOTER_CONFIG,
+  DEFAULT_HERO_LABELS,
+  DEFAULT_SITE_META,
+} from '@/lib/defaults'
+import { Profile, PublicContent } from '@/types/content'
+
+const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => {
+  const ampm = i >= 12 ? 'PM' : 'AM'
+  const h12 = i % 12 === 0 ? 12 : i % 12
+  const hh = String(i).padStart(2, '0')
+  return {
+    value: i,
+    label: `${hh}:00 (${h12}:00 ${ampm})`,
+  }
+})
+
+type CustomRequestOption = Parameters<NonNullable<UploadProps['customRequest']>>[0]
+
+export default function AdminProfilePage(): ReactElement {
+  const token = useAppSelector((s) => s.auth.token)
+  const [form] = Form.useForm<Profile>()
+  const [loading, setLoading] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  const { message } = App.useApp()
+
+  useUnsavedWarning(dirty)
+
+  useEffect(() => {
+    adminClient(token)
+      .get<PublicContent>('/api/admin/content')
+      .then((r) => {
+        const profile = r.data.profile || ({} as Profile)
+        form.setFieldsValue({
+          ...profile,
+          themeConfig: {
+            ...profile.themeConfig,
+            nightStartHour: profile.themeConfig?.nightStartHour ?? 19,
+            nightEndHour: profile.themeConfig?.nightEndHour ?? 8,
+            defaultLowFx: Boolean(profile.themeConfig?.defaultLowFx),
+            enableCustomCursor: profile.themeConfig?.enableCustomCursor !== false,
+          },
+          heroLabels: { ...DEFAULT_HERO_LABELS, ...(profile.heroLabels || {}) },
+          aboutLabels: { ...DEFAULT_ABOUT_LABELS, ...(profile.aboutLabels || {}) },
+          footerConfig: { ...DEFAULT_FOOTER_CONFIG, ...(profile.footerConfig || {}) },
+          siteMeta: { ...DEFAULT_SITE_META, ...(profile.siteMeta || {}) },
+          education: (profile.education || []).map((ed) => ({
+            ...ed,
+            id: ed.id || crypto.randomUUID(),
+          })),
+        })
+        setDirty(false)
+      })
+      .catch(() => message.error('Could not load profile data'))
+  }, [token, form, message])
+
+  async function onFinish(values: Profile) {
+    setLoading(true)
+    try {
+      const currentRes = await adminClient(token).get<PublicContent>('/api/admin/content')
+      const existing = currentRes.data.profile || ({} as Profile)
+      const payload: Profile = {
+        ...existing,
+        ...values,
+        education: (values.education || []).filter((ed) => ed.degree?.trim()),
+      }
+      const { data } = await adminClient(token).put<{ data: Profile }>('/api/admin/profile', payload)
+      form.setFieldsValue(data.data)
+      setDirty(false)
+      message.success('Profile saved successfully')
+    } catch {
+      message.error('Save failed')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Form
+      form={form}
+      layout="vertical"
+      onFinish={onFinish}
+      onValuesChange={() => setDirty(true)}
+      className="max-w-4xl mx-auto"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+          <Typography.Title level={2} style={{ margin: 0 }}>
+            Profile &amp; Character Sheet
+          </Typography.Title>
+          <Typography.Paragraph type="secondary" style={{ margin: 0 }}>
+            Manage identity, portrait, Hero/About/Footer labels, SEO metadata, theme &amp; degrees.
+          </Typography.Paragraph>
+        </div>
+        <div className="flex items-center gap-2">
+          {dirty && <Tag color="warning">Unsaved changes</Tag>}
+          <Button
+            type="primary"
+            htmlType="submit"
+            icon={<SaveOutlined />}
+            loading={loading}
+            size="large"
+            style={{ background: 'var(--accent)', borderColor: 'var(--accent)' }}
+          >
+            Save Profile
+          </Button>
+        </div>
+      </div>
+
+      {/* Identity & Headline */}
+      <Card title="Hero Identity & Portrait" className="mb-6 shadow-sm">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Form.Item
+            name="name"
+            label="Full Name"
+            rules={[{ required: true, message: 'Name is required' }]}
+          >
+            <Input placeholder="e.g. HARSH MANI SINGH" />
+          </Form.Item>
+          <Form.Item name="location" label="Location">
+            <Input placeholder="e.g. Delhi, India" />
+          </Form.Item>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Form.Item name="title" label="Professional Title / Specializations">
+            <Input placeholder="e.g. Software Engineer | Full-Stack Development" />
+          </Form.Item>
+          <Form.Item
+            name="siteUrl"
+            label="View Site Target URL / Domain"
+            extra="Used by the View Site button in Admin. Default is '/'"
+          >
+            <Input placeholder="e.g. / or https://harsh-portfolio.vercel.app" />
+          </Form.Item>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-[1fr_auto_auto] items-start">
+          <Form.Item
+            name="portraitImage"
+            label="Hero Portrait Image URL / Path"
+            extra="Paste URL/path or upload a new photo directly."
+          >
+            <Input placeholder="/harsh-portrait.jpeg or /api/uploads/..." />
+          </Form.Item>
+
+          <Form.Item label="Upload Photo">
+            <Upload
+              accept="image/*"
+              showUploadList={false}
+              customRequest={async (options: CustomRequestOption) => {
+                const { file, onSuccess, onError } = options
+                setUploading(true)
+                const body = new FormData()
+                body.append('file', file as Blob)
+                try {
+                  const { data } = await adminClient(token).post<{ url: string }>(
+                    '/api/admin/upload',
+                    body,
+                    { headers: { 'Content-Type': 'multipart/form-data' } },
+                  )
+                  form.setFieldValue('portraitImage', data.url)
+                  setDirty(true)
+                  message.success('Portrait uploaded — click Save Profile to publish')
+                  onSuccess?.('ok')
+                } catch (err) {
+                  message.error('Image upload failed')
+                  onError?.(err as Error)
+                } finally {
+                  setUploading(false)
+                }
+              }}
+            >
+              <Button icon={<UploadOutlined />} loading={uploading}>
+                Upload Image
+              </Button>
+            </Upload>
+          </Form.Item>
+
+          <Form.Item
+            shouldUpdate={(prev: Profile, cur: Profile) => prev.portraitImage !== cur.portraitImage}
+            label="Preview"
+          >
+            {({ getFieldValue }) => {
+              const imgUrl = (getFieldValue('portraitImage') as string) || '/harsh-portrait.jpeg'
+              return (
+                <div className="h-16 w-16 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-inner">
+                  <img
+                    src={imgUrl}
+                    alt="Preview"
+                    className="h-full w-full object-cover"
+                    onError={(e) => {
+                      e.currentTarget.src = '/harsh-portrait.jpeg'
+                    }}
+                  />
+                </div>
+              )
+            }}
+          </Form.Item>
+        </div>
+
+        <Form.Item name="tagline" label="One-Line Mission Pitch">
+          <Input.TextArea rows={2} placeholder="Brief pitch displayed in the Hero header..." />
+        </Form.Item>
+
+        <Form.Item name="about" label="Professional Summary (Origin Story & Philosophy)">
+          <Input.TextArea rows={5} placeholder="Full professional summary for the About section..." />
+        </Form.Item>
+      </Card>
+
+      {/* Hero Metrics & Customizable Labels */}
+      <Card title="Hero Live Status, Metrics & UI Labels" className="mb-6 shadow-sm">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Form.Item
+            name="statusText"
+            label="Live Status Pill Text"
+            extra="Displayed with green radar ping at the top of Hero."
+          >
+            <Input placeholder="e.g. ONLINE // AVAILABLE FOR ROLES" />
+          </Form.Item>
+          <Form.Item name={['heroLabels', 'jpBadge']} label="Hero Japanese Accent Tag">
+            <Input placeholder="// 新世紀・開発" />
+          </Form.Item>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div>
+            <Form.Item name="experienceYears" label="Metric #1 Value">
+              <Input placeholder="2+ Yrs" />
+            </Form.Item>
+            <Form.Item name={['heroLabels', 'experienceLabel']} label="Metric #1 Label">
+              <Input placeholder="Engineering" />
+            </Form.Item>
+          </div>
+          <div>
+            <Form.Item name="systemUptime" label="Metric #2 Value">
+              <Input placeholder="99.9%" />
+            </Form.Item>
+            <Form.Item name={['heroLabels', 'systemUptimeLabel']} label="Metric #2 Label">
+              <Input placeholder="System Uptime" />
+            </Form.Item>
+          </div>
+          <div>
+            <Form.Item name="animeLogged" label="Metric #3 Value">
+              <Input placeholder="60+" />
+            </Form.Item>
+            <Form.Item name={['heroLabels', 'animeLoggedLabel']} label="Metric #3 Label">
+              <Input placeholder="Anime Logged" />
+            </Form.Item>
+          </div>
+        </div>
+
+        <Collapse
+          ghost
+          items={[
+            {
+              key: 'hero-advanced',
+              label: 'Edit Hero Buttons, Portrait HUD Tags & About/Footer/SEO Copy',
+              children: (
+                <div className="space-y-4 pt-2">
+                  <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+                    <Form.Item name={['heroLabels', 'resumeButtonLabel']} label="Resume CTA Label">
+                      <Input placeholder="Download CV" />
+                    </Form.Item>
+                    <Form.Item name={['heroLabels', 'projectsButtonLabel']} label="Projects CTA Label">
+                      <Input placeholder="Projects" />
+                    </Form.Item>
+                    <Form.Item name={['heroLabels', 'animeButtonLabel']} label="Anime CTA Label">
+                      <Input placeholder="Anime Vault" />
+                    </Form.Item>
+                    <Form.Item name={['heroLabels', 'scrollCueLabel']} label="Scroll Cue Label">
+                      <Input placeholder="Explore Profile" />
+                    </Form.Item>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+                    <Form.Item name={['heroLabels', 'portraitHudTop']} label="Portrait Top HUD Tag">
+                      <Input placeholder="ARCHITECT // LVL.99" />
+                    </Form.Item>
+                    <Form.Item name={['heroLabels', 'portraitHudBottom']} label="Portrait Bottom HUD Tag">
+                      <Input placeholder="FULL-STACK DEV" />
+                    </Form.Item>
+                    <Form.Item name={['heroLabels', 'portraitCornerTag']} label="Portrait Corner Badge">
+                      <Input placeholder="OTAKU BUILDER" />
+                    </Form.Item>
+                    <Form.Item name={['heroLabels', 'portraitOverlayLabel']} label="Overlay Label">
+                      <Input placeholder="Creator Profile" />
+                    </Form.Item>
+                  </div>
+
+                  <Form.Item name={['heroLabels', 'portraitOverlayNote']} label="Portrait Overlay Quote">
+                    <Input />
+                  </Form.Item>
+
+                  <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 pt-2 border-t border-[var(--line)]">
+                    <Form.Item name={['aboutLabels', 'ethosBadge']} label="About Card Badge">
+                      <Input placeholder="ENGINEERING ETHOS" />
+                    </Form.Item>
+                    <Form.Item name={['aboutLabels', 'specialtyLabel']} label="About Specialty Footer">
+                      <Input placeholder="SPECIALTY: DISTRIBUTED ARCHITECTURE & ERP" />
+                    </Form.Item>
+                    <Form.Item name={['aboutLabels', 'levelTag']} label="About Level Tag">
+                      <Input placeholder="// LVL.99 BUILDER" />
+                    </Form.Item>
+                    <Form.Item name={['aboutLabels', 'academicBadge']} label="Education Card Badge">
+                      <Input placeholder="Academic Foundation" />
+                    </Form.Item>
+                    <Form.Item name={['aboutLabels', 'classOfLabel']} label="Graduation Label">
+                      <Input placeholder="CLASS OF" />
+                    </Form.Item>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2 pt-2 border-t border-[var(--line)]">
+                    <Form.Item name={['footerConfig', 'copyrightNote']} label="Footer Copyright Note">
+                      <Input placeholder="All systems operational." />
+                    </Form.Item>
+                    <Form.Item name={['footerConfig', 'statusText']} label="Footer Status Indicator">
+                      <Input placeholder="STATUS // 200 OK" />
+                    </Form.Item>
+                    <Form.Item name={['siteMeta', 'siteTitle']} label="Browser Tab SEO Title">
+                      <Input placeholder="Harsh Mani Singh — Software Engineer" />
+                    </Form.Item>
+                    <Form.Item name={['siteMeta', 'siteDescription']} label="SEO Meta Description">
+                      <Input placeholder="Full-Stack Software Engineer..." />
+                    </Form.Item>
+                  </div>
+                </div>
+              ),
+            },
+          ]}
+        />
+      </Card>
+
+      {/* Contact & Social Links */}
+      <Card title="Social Media & Direct Channels" className="mb-6 shadow-sm">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Form.Item name="linkedin" label="LinkedIn Profile URL">
+            <Input placeholder="https://linkedin.com/in/harshaa11th" />
+          </Form.Item>
+          <Form.Item name="github" label="GitHub Profile URL">
+            <Input placeholder="https://github.com/theHarshaa" />
+          </Form.Item>
+          <Form.Item name="whatsapp" label="WhatsApp Link / Phone Number">
+            <Input placeholder="https://wa.me/917651979477 or +917651979477" />
+          </Form.Item>
+          <Form.Item name="instagram" label="Instagram Profile URL">
+            <Input placeholder="https://instagram.com/harshaa11th" />
+          </Form.Item>
+          <Form.Item name="facebook" label="Facebook Profile URL">
+            <Input placeholder="https://facebook.com/harshaa11th" />
+          </Form.Item>
+          <Form.Item name="twitter" label="X (Twitter) Profile URL">
+            <Input placeholder="https://x.com/harshaa11th" />
+          </Form.Item>
+          <Form.Item name="youtube" label="YouTube Channel URL">
+            <Input placeholder="https://youtube.com/@harshaa11th" />
+          </Form.Item>
+          <Form.Item name="discord" label="Discord Community / Profile URL">
+            <Input placeholder="https://discord.gg/..." />
+          </Form.Item>
+          <Form.Item name="email" label="Email Address">
+            <Input placeholder="harshmanis025@gmail.com" />
+          </Form.Item>
+          <Form.Item name="phone" label="Phone Number">
+            <Input placeholder="+91-7651979477" />
+          </Form.Item>
+        </div>
+      </Card>
+
+      {/* Theme & Visual Branding */}
+      <Card
+        title={
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>Site Theme, Colors &amp; Visual Branding</span>
+            <Tag color="volcano">Live Theme Engine</Tag>
+          </div>
+        }
+        className="mb-6 shadow-sm"
+      >
+        <div className="mb-5 p-3 rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+          <Typography.Text strong style={{ fontSize: '12px', display: 'block', marginBottom: '8px' }}>
+            Quick Color Palettes:
+          </Typography.Text>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { name: 'Cyber Crimson & Sky Cyan', a: '#e11d48', s: '#0284c7', t: '#7c3aed' },
+              { name: 'Emerald Matrix & Gold', a: '#10b981', s: '#38bdf8', t: '#fbbf24' },
+              { name: 'Royal Violet & Fuchsia', a: '#8b5cf6', s: '#ec4899', t: '#06b6d4' },
+              { name: 'Sunset Magma & Amber', a: '#f97316', s: '#e11d48', t: '#fbbf24' },
+            ].map((preset) => (
+              <Button
+                key={preset.name}
+                size="small"
+                onClick={() => {
+                  form.setFieldsValue({
+                    themeConfig: {
+                      ...form.getFieldValue('themeConfig'),
+                      accentColor: preset.a,
+                      secondaryColor: preset.s,
+                      tertiaryColor: preset.t,
+                    },
+                  })
+                  setDirty(true)
+                }}
+                style={{ borderColor: preset.a, color: preset.a }}
+              >
+                ● {preset.name}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Form.Item
+            name={['themeConfig', 'accentColor']}
+            label="Primary Accent Color"
+            getValueFromEvent={(c) => (typeof c === 'string' ? c : c.toHexString())}
+          >
+            <ColorPicker showText format="hex" />
+          </Form.Item>
+          <Form.Item
+            name={['themeConfig', 'secondaryColor']}
+            label="Secondary Glow Color"
+            getValueFromEvent={(c) => (typeof c === 'string' ? c : c.toHexString())}
+          >
+            <ColorPicker showText format="hex" />
+          </Form.Item>
+          <Form.Item
+            name={['themeConfig', 'tertiaryColor']}
+            label="Tertiary Accent Color"
+            getValueFromEvent={(c) => (typeof c === 'string' ? c : c.toHexString())}
+          >
+            <ColorPicker showText format="hex" />
+          </Form.Item>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 mt-2">
+          <Form.Item name={['themeConfig', 'brandShort']} label="Header Brand Mark (Logo Name)">
+            <Input placeholder="HARSH" />
+          </Form.Item>
+          <Form.Item name={['themeConfig', 'brandTagline']} label="Header Brand Subtitle">
+            <Input placeholder="// SOFTWARE ARCHITECT" />
+          </Form.Item>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 mt-2 pt-4 border-t border-[var(--line)]">
+          <Form.Item
+            name={['themeConfig', 'defaultLowFx']}
+            label="Default Calm / Low-FX Mode (Disable heavy canvas animations by default)"
+            valuePropName="checked"
+          >
+            <Switch />
+          </Form.Item>
+          <Form.Item
+            name={['themeConfig', 'enableCustomCursor']}
+            label="Enable Custom Arc Cursor by default on Desktop"
+            valuePropName="checked"
+          >
+            <Switch />
+          </Form.Item>
+        </div>
+
+        <div className="mt-4 pt-4 border-t border-[var(--line)]">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Form.Item
+              name={['themeConfig', 'nightStartHour']}
+              label="Night Mode Starts At (Evening)"
+            >
+              <Select options={HOUR_OPTIONS} placeholder="19:00" />
+            </Form.Item>
+            <Form.Item
+              name={['themeConfig', 'nightEndHour']}
+              label="Daybreak Mode Starts At (Morning)"
+            >
+              <Select options={HOUR_OPTIONS} placeholder="08:00" />
+            </Form.Item>
+          </div>
+        </div>
+      </Card>
+
+      {/* Kinetic Typography */}
+      <Card
+        title={
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>Floating Kinetic Background Typography</span>
+            <Tag color="magenta">Dynamic Background Engine</Tag>
+          </div>
+        }
+        className="mb-6 shadow-sm"
+      >
+        <Form.Item
+          name={['kineticTypography', 'watermarks']}
+          label="Giant Architectural Watermark Words"
+        >
+          <Select mode="tags" style={{ width: '100%' }} />
+        </Form.Item>
+        <Form.Item name={['kineticTypography', 'marqueeTrack1']} label="Marquee Track 1 Phrases">
+          <Select mode="tags" style={{ width: '100%' }} />
+        </Form.Item>
+        <Form.Item name={['kineticTypography', 'marqueeTrack2']} label="Marquee Track 2 Phrases">
+          <Select mode="tags" style={{ width: '100%' }} />
+        </Form.Item>
+        <Form.Item name={['kineticTypography', 'marqueeTrack3']} label="Marquee Track 3 Phrases">
+          <Select mode="tags" style={{ width: '100%' }} />
+        </Form.Item>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Form.Item name={['kineticTypography', 'ribbonLeft']} label="Left Vertical Ribbon">
+            <Select mode="tags" style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name={['kineticTypography', 'ribbonRight']} label="Right Vertical Ribbon">
+            <Select mode="tags" style={{ width: '100%' }} />
+          </Form.Item>
+        </div>
+      </Card>
+
+      {/* Education History */}
+      <Card
+        title={
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>Academic Background</span>
+            <Tag color="cyan">Degrees</Tag>
+          </div>
+        }
+        className="mb-6 shadow-sm"
+      >
+        <Form.List name="education">
+          {(fields, { add, remove, move }) => (
+            <>
+              <div className="space-y-4">
+                {fields.map(({ key, ...field }, index) => (
+                  <div
+                    key={key}
+                    className="p-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] relative"
+                  >
+                    <div className="flex items-center justify-between mb-3 gap-2">
+                      <span className="text-xs font-mono font-bold text-[var(--accent)]">
+                        DEGREE #{index + 1}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <ReorderButtons
+                          index={index}
+                          total={fields.length}
+                          onMoveUp={() => move(index, index - 1)}
+                          onMoveDown={() => move(index, index + 1)}
+                        />
+                        <Button
+                          danger
+                          size="small"
+                          icon={<DeleteOutlined />}
+                          onClick={() => remove(field.name)}
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    </div>
+
+                    <Form.Item {...field} name={[field.name, 'id']} hidden>
+                      <Input />
+                    </Form.Item>
+
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <Form.Item
+                        {...field}
+                        name={[field.name, 'degree']}
+                        label="Degree Title"
+                        rules={[{ required: true, message: 'Degree title required' }]}
+                      >
+                        <Input placeholder="e.g. MCA" />
+                      </Form.Item>
+                      <Form.Item
+                        {...field}
+                        name={[field.name, 'school']}
+                        label="University / Institution"
+                        rules={[{ required: true, message: 'Institution required' }]}
+                      >
+                        <Input placeholder="e.g. Bundelkhand University" />
+                      </Form.Item>
+                      <Form.Item {...field} name={[field.name, 'years']} label="Graduation Years">
+                        <Input placeholder="e.g. 2021 – 2023" />
+                      </Form.Item>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <Button
+                type="dashed"
+                block
+                icon={<PlusOutlined />}
+                onClick={() => add({ id: crypto.randomUUID(), degree: '', school: '', years: '' })}
+                className="mt-4"
+                size="large"
+              >
+                Add Academic Degree
+              </Button>
+            </>
+          )}
+        </Form.List>
+      </Card>
+
+      <div className="flex justify-end mb-12">
+        <Button
+          type="primary"
+          htmlType="submit"
+          icon={<SaveOutlined />}
+          loading={loading}
+          size="large"
+          style={{ background: 'var(--accent)', borderColor: 'var(--accent)' }}
+        >
+          Save Profile Changes
+        </Button>
+      </div>
+    </Form>
+  )
+}

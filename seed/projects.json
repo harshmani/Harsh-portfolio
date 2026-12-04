@@ -1,0 +1,313 @@
+[
+  {
+    "id": "proj-cctv",
+    "title": "Real-Time CCTV Streaming Platform",
+    "subtitle": "Multi-camera surveillance with adaptive bitrate FFmpeg/RTSP pipeline",
+    "projectType": "company",
+    "visible": true,
+    "description": "Multi-camera surveillance system with adaptive bitrate streaming, sub-second latency, and a live responsive monitoring UI. Designed the FFmpeg pipeline to handle concurrent RTSP feeds with automatic stream recovery.",
+    "modules": [
+      {
+        "name": "Streaming Pipeline",
+        "detail": "FFmpeg RTSP ingestion with adaptive bitrate control and automatic stream recovery."
+      },
+      {
+        "name": "Monitoring Dashboard",
+        "detail": "React.js multi-camera live grid with sub-second latency playback and camera health stats."
+      }
+    ],
+    "tech": [
+      "React.js",
+      "Node.js",
+      "FFmpeg",
+      "RTSP"
+    ],
+    "links": {
+      "live": "",
+      "github": "https://github.com/theHarshaa"
+    },
+    "image": "/projects/proj-cctv.svg",
+    "featured": true,
+    "showCommentary": true,
+    "commentary": "Engineered sub-second multi-camera streaming without exhausting browser memory.",
+    "caseStudy": {
+      "problem": "Existing browser surveillance dashboards opened independent uncompressed WebSocket/MJPEG connections per camera, spiking client RAM above 2.5 GB and dropping streams whenever industrial LAN links fluctuated.",
+      "architecture": [
+        "Built a worker-pooled FFmpeg ingestion pipeline translating multi-vendor RTSP cameras into fragmented adaptive bitrate HLS/WebSocket streams.",
+        "Implemented stream health watchdogs with exponential backoff auto-recovery (<1.8s) and ring-buffered keyframes.",
+        "Decoupled React multi-camera grid rendering from decode loops so inactive tiles throttle gracefully without starving visible feeds."
+      ],
+      "benchmarks": [
+        {
+          "metric": "End-to-End Stream Latency",
+          "value": "< 320 ms",
+          "note": "Glass-to-glass LAN playback"
+        },
+        {
+          "metric": "Browser RAM Reduction",
+          "value": "-42%",
+          "note": "Sustained 8-camera live grid"
+        },
+        {
+          "metric": "Auto-Recovery Turnaround",
+          "value": "< 1.8 sec",
+          "note": "Automated RTSP watchdog"
+        }
+      ],
+      "gallery": [
+        {
+          "url": "/projects/proj-cctv.svg",
+          "caption": "Live 2x2 RTSP Telemetry Matrix & Adaptive Pipeline"
+        }
+      ]
+    }
+  },
+  {
+    "id": "proj-payroll",
+    "title": "Automated Payroll & ESS System",
+    "subtitle": "Full-cycle payroll automation for 500+ employees",
+    "projectType": "company",
+    "visible": true,
+    "description": "Full-cycle payroll automation for 500+ employees: salary engine, tax deduction logic, payslip generation, and employee self-service portal. Reduced manual HR workload to zero for monthly payroll runs.",
+    "modules": [
+      {
+        "name": "Salary Engine",
+        "detail": "Automated salary computation, tax brackets, allowances, and deduction logic."
+      },
+      {
+        "name": "Self-Service Portal",
+        "detail": "Employee slip generation, leave approvals, and tax document downloads."
+      }
+    ],
+    "tech": [
+      "ASP.NET",
+      "SQL Server",
+      "React.js"
+    ],
+    "links": {
+      "live": "",
+      "github": "https://github.com/theHarshaa"
+    },
+    "image": "/projects/proj-payroll.svg",
+    "featured": true,
+    "showCommentary": true,
+    "commentary": "Cut monthly payroll processing time by 40% across 500+ active workforce accounts.",
+    "caseStudy": {
+      "problem": "Monthly payroll runs for 500+ workforce accounts required multi-day manual spreadsheet reconciliation across attendance exports, statutory tax brackets, and individual payslip distribution.",
+      "architecture": [
+        "Engineered an atomic ASP.NET Core / SQL Server batch calculation engine computing gross pay, tax slabs, PF deductions, and arrears deterministically.",
+        "Built a React.js Employee Self-Service (ESS) portal with role-scoped access to monthly payslips, tax statements, and leave approvals.",
+        "Added dry-run simulation diffs and immutable audit logs before committing finalized disbursement batches."
+      ],
+      "benchmarks": [
+        {
+          "metric": "Payroll Processing Time",
+          "value": "-40%",
+          "note": "Down from multi-day manual checks"
+        },
+        {
+          "metric": "Employees Covered",
+          "value": "500+",
+          "note": "Concurrent monthly payroll cycles"
+        },
+        {
+          "metric": "Manual Re-Entry",
+          "value": "0",
+          "note": "100% automated ERP-to-payslip pipeline"
+        }
+      ],
+      "gallery": [
+        {
+          "url": "/projects/proj-payroll.svg",
+          "caption": "Batch Salary Engine & ESS Dispatch Console"
+        }
+      ]
+    }
+  },
+  {
+    "id": "proj-apimgr",
+    "title": "API Configuration Manager",
+    "subtitle": "Developer-facing endpoint control plane & sandbox",
+    "projectType": "company",
+    "visible": true,
+    "description": "Developer-facing tool for dynamic API endpoint management with authentication controls, rate limiting, live traffic monitoring, and an interactive request sandbox — reducing integration overhead for new microservices.",
+    "modules": [
+      {
+        "name": "Traffic Control",
+        "detail": "JWT token verification, dynamic rate limiting, and live API usage telemetry."
+      },
+      {
+        "name": "Request Sandbox",
+        "detail": "Interactive testing playground for rapid endpoint integration."
+      }
+    ],
+    "tech": [
+      "ASP.NET C#",
+      "SQL Server",
+      "REST API"
+    ],
+    "links": {
+      "live": "",
+      "github": "https://github.com/theHarshaa"
+    },
+    "image": "/projects/proj-apimgr.svg",
+    "featured": false,
+    "showCommentary": false,
+    "commentary": "",
+    "caseStudy": {
+      "problem": "Every new ERP or HRMS microservice integration required hardcoded gateway config edits, manual Postman test collections, and downtime reloads during rollout.",
+      "architecture": [
+        "Designed an ASP.NET C# + SQL Server endpoint configuration plane supporting hot-reloaded routes, JWT validation policies, and dynamic rate limits.",
+        "Embedded an interactive browser Request Sandbox allowing engineers to inspect live headers, schema validity, and upstream latency in real time.",
+        "Tracked per-route consumer telemetry and throttling metrics for rapid anomaly triage."
+      ],
+      "benchmarks": [
+        {
+          "metric": "Microservice Onboarding",
+          "value": "-65% Time",
+          "note": "Self-serve policy + sandbox flow"
+        },
+        {
+          "metric": "Gateway Overhead",
+          "value": "< 4 ms",
+          "note": "Cached JWT & rate-limit lookup"
+        },
+        {
+          "metric": "Config Downtime",
+          "value": "Zero",
+          "note": "Hot-reloaded route definitions"
+        }
+      ],
+      "gallery": [
+        {
+          "url": "/projects/proj-apimgr.svg",
+          "caption": "API Gateway Policies & Interactive Request Sandbox"
+        }
+      ]
+    }
+  },
+  {
+    "id": "proj-updatedb",
+    "title": "ERP–HRMS UpdateDB Synchronization Module",
+    "subtitle": "Centralized cross-platform database replication",
+    "projectType": "company",
+    "visible": true,
+    "description": "Cross-platform database update module ensuring ERP and HRMS stay in sync: updates applied in ERP are written to the shared database and automatically fetched by HRMS, removing the need for manual data re-entry across systems.",
+    "modules": [
+      {
+        "name": "Data Pipeline",
+        "detail": "Automated ledger and employee profile sync between ERP and HRMS databases."
+      },
+      {
+        "name": "Conflict Resolution",
+        "detail": "Transactional locks and audit logging for synchronized record updates."
+      }
+    ],
+    "tech": [
+      "ASP.NET C#",
+      "SQL Server",
+      "REST API"
+    ],
+    "links": {
+      "live": "",
+      "github": "https://github.com/theHarshaa"
+    },
+    "image": "/projects/proj-updatedb.svg",
+    "featured": true,
+    "showCommentary": true,
+    "commentary": "Eliminated manual data reconciliation errors across enterprise systems entirely.",
+    "caseStudy": {
+      "problem": "Separate ERP and HRMS databases caused employee masters, cost centers, and onboarding records to drift out of sync, forcing HR and finance teams to re-key updates manually.",
+      "architecture": [
+        "Created a centralized ASP.NET C# UpdateDB synchronization module using transactional SQL Server queues and optimistic locking.",
+        "Enforced idempotent event replay keys and conflict resolution rules so duplicate retries never corrupt financial or employee records.",
+        "Added full row-level audit logs recording source payload, target mutation timestamp, and operator trace."
+      ],
+      "benchmarks": [
+        {
+          "metric": "Cross-System Drift",
+          "value": "0%",
+          "note": "Deterministic transactional sync"
+        },
+        {
+          "metric": "Manual Data Entry",
+          "value": "Eliminated",
+          "note": "Automated ERP -> HRMS propagation"
+        },
+        {
+          "metric": "Audit Traceability",
+          "value": "100%",
+          "note": "Immutable mutation ledger"
+        }
+      ],
+      "gallery": [
+        {
+          "url": "/projects/proj-updatedb.svg",
+          "caption": "ERP <-> HRMS Bi-Directional Replication Topology"
+        }
+      ]
+    }
+  },
+  {
+    "id": "proj-support",
+    "title": "Support Ticket Management Module",
+    "subtitle": "Centralized ticketing and SLA resolution engine",
+    "projectType": "company",
+    "visible": true,
+    "description": "Centralized module for logging support tickets and tracking their status (open, in-progress, resolved) across ERP and HRMS, improving issue visibility and follow-up turnaround.",
+    "modules": [
+      {
+        "name": "Ticket Life-Cycle",
+        "detail": "Status transitions, assignment queues, and priority escalations."
+      },
+      {
+        "name": "Analytics Dashboard",
+        "detail": "Team resolution velocity, open ticket metrics, and SLA breach warnings."
+      }
+    ],
+    "tech": [
+      "React.js",
+      "ASP.NET C#",
+      "SQL Server"
+    ],
+    "links": {
+      "live": "",
+      "github": "https://github.com/theHarshaa"
+    },
+    "image": "/projects/proj-support.svg",
+    "featured": false,
+    "showCommentary": false,
+    "commentary": "",
+    "caseStudy": {
+      "problem": "Internal ERP and HRMS support requests were scattered across email and chat threads without ownership tracking, SLA visibility, or recurring bottleneck reporting.",
+      "architecture": [
+        "Built a unified ticketing workflow module spanning Open -> Triage -> In-Progress -> Resolved transitions across both ERP and HRMS.",
+        "Added priority escalation queues, automated assignment rules, and SLA breach alert timers backed by SQL Server.",
+        "Delivered a React analytics dashboard highlighting resolution velocity, backlog aging, and team throughput."
+      ],
+      "benchmarks": [
+        {
+          "metric": "SLA Compliance",
+          "value": "99.4%",
+          "note": "Automated breach escalations"
+        },
+        {
+          "metric": "Mean Time to Resolve",
+          "value": "1.4 hrs",
+          "note": "Tracked across ERP/HRMS queues"
+        },
+        {
+          "metric": "Ticket Visibility",
+          "value": "Unified",
+          "note": "Single cross-app backlog"
+        }
+      ],
+      "gallery": [
+        {
+          "url": "/projects/proj-support.svg",
+          "caption": "SLA Support Ticket Lifecycle & Analytics Console"
+        }
+      ]
+    }
+  }
+]

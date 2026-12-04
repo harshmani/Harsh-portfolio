@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#090d16"/>
+  <rect x="28" y="24" width="744" height="46" rx="10" fill="#0f172a" stroke="#1e293b"/>
+  <text x="48" y="52" fill="#f8fafc" font-family="monospace" font-size="14" font-weight="bold">ERP &lt;-&gt; HRMS UPDATEDB SYNCHRONIZATION TOPOLOGY</text>
+  <rect x="614" y="34" width="142" height="24" rx="12" fill="#a855f7" fill-opacity="0.2" stroke="#a855f7"/>
+  <text x="685" y="50" text-anchor="middle" fill="#d8b4fe" font-family="monospace" font-size="11" font-weight="bold">0 DATA DRIFT</text>
+
+  <rect x="44" y="114" width="210" height="190" rx="14" fill="#0b1120" stroke="#00f0ff"/>
+  <text x="149" y="150" text-anchor="middle" fill="#00f0ff" font-family="monospace" font-size="14" font-weight="bold">ERP CORE</text>
+  <text x="149" y="182" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="16" font-weight="bold">Finance &amp; Ops</text>
+  <rect x="68" y="204" width="162" height="32" rx="6" fill="#1e293b"/><text x="149" y="224" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="11">ASP.NET C# Trigger</text>
+  <rect x="68" y="246" width="162" height="32" rx="6" fill="#1e293b"/><text x="149" y="266" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="11">Ledger Delta Event</text>
+
+  <path d="M258 184 H322 M258 234 H322" stroke="#00f0ff" stroke-width="3" stroke-dasharray="6 4"/>
+  <path d="M478 184 H542 M478 234 H542" stroke="#ff2d55" stroke-width="3" stroke-dasharray="6 4"/>
+
+  <rect x="322" y="96" width="156" height="226" rx="14" fill="#121726" stroke="#ff2d55" stroke-width="2"/>
+  <text x="400" y="136" text-anchor="middle" fill="#ff6b81" font-family="monospace" font-size="13" font-weight="bold">SHARED DB</text>
+  <text x="400" y="160" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="17" font-weight="bold">SQL Server</text>
+  <rect x="342" y="182" width="116" height="34" rx="6" fill="#1e293b"/><text x="400" y="203" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="11">ACID Locks</text>
+  <rect x="342" y="226" width="116" height="34" rx="6" fill="#1e293b"/><text x="400" y="247" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="11">Conflict Queue</text>
+  <rect x="342" y="270" width="116" height="34" rx="6" fill="#1e293b"/><text x="400" y="291" text-anchor="middle" fill="#00f0ff" font-family="monospace" font-size="11">Audit Ledger</text>
+
+  <rect x="546" y="114" width="210" height="190" rx="14" fill="#0b1120" stroke="#ff2d55"/>
+  <text x="651" y="150" text-anchor="middle" fill="#ff6b81" font-family="monospace" font-size="14" font-weight="bold">HRMS SUITE</text>
+  <text x="651" y="182" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="16" font-weight="bold">Workforce Hub</text>
+  <rect x="570" y="204" width="162" height="32" rx="6" fill="#1e293b"/><text x="651" y="224" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="11">Auto-Sync Worker</text>
+  <rect x="570" y="246" width="162" height="32" rx="6" fill="#1e293b"/><text x="651" y="266" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="11">0 Manual Re-Entry</text>
+
+  <rect x="44" y="348" width="712" height="68" rx="12" fill="#0f172a" stroke="#334155"/>
+  <text x="400" y="388" text-anchor="middle" fill="#f8fafc" font-family="monospace" font-size="13" font-weight="bold">100% REPOSITORY-WIDE AUDIT TRACE · DETERMINISTIC IDEMPOTENT REPLAY</text>
+</svg>

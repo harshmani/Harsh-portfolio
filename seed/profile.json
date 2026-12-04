@@ -1,0 +1,71 @@
+{
+  "name": "HARSH MANI SINGH",
+  "title": "Software Engineer | Full-Stack Development | ERP & HRMS Systems | Real-Time Platforms",
+  "tagline": "Full-Stack Software Engineer delivering production-grade ERP, HRMS, and real-time systems at scale with modular architecture and high-throughput data sync.",
+  "statusText": "ONLINE // AVAILABLE FOR ROLES",
+  "experienceYears": "2+ Yrs",
+  "systemUptime": "99.9%",
+  "animeLogged": "60+",
+  "email": "harshmanis025@gmail.com",
+  "phone": "+91-7651979477",
+  "whatsapp": "https://wa.me/917651979477",
+  "location": "Delhi, India",
+  "portraitImage": "/harsh-portrait.jpeg",
+  "siteUrl": "/",
+  "linkedin": "https://linkedin.com/in/harshaa11th",
+  "github": "https://github.com/theHarshaa",
+  "instagram": "https://instagram.com/harshaa11th",
+  "facebook": "https://facebook.com/harshaa11th",
+  "twitter": "",
+  "youtube": "",
+  "discord": "",
+  "about": "Full-Stack Software Engineer with 2+ years delivering production-grade ERP, HRMS, and real-time systems at scale. Experienced in React.js, Redux, Node.js, and ASP.NET — with a strong focus on modular architecture, REST API design, cross-platform data synchronization, and measurable performance gains. Comfortable owning features end-to-end: from system design and backend services to responsive UIs. Seeking a product engineering role where technical depth translates to real business impact.",
+
+  "education": [
+    {
+      "id": "edu-mca",
+      "degree": "Master of Computer Applications (MCA)",
+      "school": "Bundelkhand University, Jhansi",
+      "years": "2021 – 2023"
+    },
+    {
+      "id": "edu-bca",
+      "degree": "Bachelor of Computer Applications (BCA)",
+      "school": "Microtek College of Management & Technology, Varanasi",
+      "years": "2018 – 2021"
+    }
+  ],
+  "kineticTypography": {
+    "watermarks": ["ARCHITECT", "SYSTEMS", "FULLSTACK"],
+    "marqueeTrack1": [
+      "// HARSH MANI SINGH",
+      "FULL-STACK SOFTWARE ENGINEER",
+      "// ERP & HRMS SYSTEMS",
+      "PRODUCTION-GRADE ARCHITECTURE"
+    ],
+    "marqueeTrack2": [
+      "// REAL-TIME STREAMING",
+      "FFMPEG RTSP PIPELINES",
+      "REACT.JS · REDUX · ASP.NET CORE · NODE.JS",
+      "SQL SERVER · CROSS-PLATFORM SYNC"
+    ],
+    "marqueeTrack3": [
+      "新世紀・開発 // ANIME CANON",
+      "MODULAR DISTRIBUTED DESIGN",
+      "SUB-SECOND LATENCY",
+      "AUTOMATED PAYROLL & ESS"
+    ],
+    "ribbonLeft": ["// リアルタイム配信", "RTSP & FFMPEG", "// データベース同期", "DELHI · INDIA"],
+    "ribbonRight": ["// フルスタック開発", "DISTRIBUTED SYSTEMS", "// 高性能エンジニアリング", "EST. 2024"]
+  },
+  "themeConfig": {
+    "accentColor": "#e11d48",
+    "secondaryColor": "#0284c7",
+    "tertiaryColor": "#7c3aed",
+    "brandShort": "HARSH",
+    "brandTagline": "SOFTWARE ARCHITECT",
+    "statusIndicator": "ONLINE // AVAILABLE FOR ROLES"
+  }
+}
+
+

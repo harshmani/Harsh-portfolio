@@ -1,0 +1,55 @@
+'use client'
+
+import { useEffect, ReactElement } from 'react'
+import { Moon, Sun, Clock } from 'lucide-react'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { toggleTheme, syncAutoTheme, clearOverride } from '@/store/features/themeSlice'
+
+export default function ThemeToggle(): ReactElement {
+  const mode = useAppSelector((s) => s.theme.mode)
+  const isManualOverride = useAppSelector((s) => s.theme.isManualOverride)
+  const dispatch = useAppDispatch()
+  const isNight = mode === 'night'
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', mode)
+  }, [mode])
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      dispatch(syncAutoTheme())
+    }, 60_000)
+    return () => clearInterval(id)
+  }, [dispatch])
+
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        onClick={() => dispatch(toggleTheme())}
+        aria-label={isNight ? 'Switch to Daybreak mode' : 'Switch to Moonlit mode'}
+        title={isNight ? 'Daybreak mode' : 'Moonlit mode'}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all hover:scale-110"
+        style={{ borderColor: 'var(--line)', background: 'var(--surface)', color: 'var(--text)' }}
+      >
+        {isNight ? <Sun size={15} /> : <Moon size={15} />}
+      </button>
+
+      {isManualOverride && (
+        <button
+          type="button"
+          onClick={() => dispatch(clearOverride())}
+          title="You've overridden auto theme. Click to restore auto (time-based) mode"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-full border transition-all hover:scale-110 opacity-60 hover:opacity-100"
+          style={{
+            borderColor: 'var(--line)',
+            background: 'var(--surface)',
+            color: 'var(--accent)',
+          }}
+        >
+          <Clock size={11} />
+        </button>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "exp-megamind",
+    "role": "Software Engineer",
+    "company": "Megamind Technosoft",
+    "location": "Delhi, India",
+    "start": "January 2024",
+    "end": "Present",
+    "bullets": [
+      "Architected 10+ ERP & HRMS modules (React.js, Redux, ASP.NET, Node.js) using a modular component architecture, improving system performance by ~30% through code splitting, memoization, and lazy loading.",
+      "Designed REST APIs with rate limiting, token-based auth, and real-time monitoring using ASP.NET C# and SQL Server — reducing new service integration time across the platform.",
+      "Engineered a real-time CCTV streaming platform with FFmpeg RTSP and adaptive bitrate control, supporting concurrent multi-camera feeds with sub-second latency (~35% improvement).",
+      "Delivered end-to-end Payroll & ESS system for 500+ employees — salary calculations, tax deductions, slip generation, and self-service portal — cutting HR processing time by ~40%.",
+      "Integrated biometric Time Office attendance system, cutting discrepancies by ~60% and eliminating manual tracking entirely.",
+      "Reduced report turnaround by 50% by rebuilding quotation and analytics dashboard modules with dynamic template generation.",
+      "Developed a Support module to manage and track ticket status across ERP and HRMS, giving the team centralized visibility into open, in-progress, and resolved issues.",
+      "Built an UpdateDB module to keep ERP and HRMS databases in sync — ERP writes land in the shared database and are fetched by HRMS automatically.",
+      "Configured the email/notification system within the HRMS platform, enabling automated alerts for payroll, attendance, and approval workflows.",
+      "Refactored 20+ legacy components, enforcing ESLint/Prettier standards and improving long-term maintainability.",
+      "Built auto-archival and health monitoring dashboards to proactively manage storage utilization and system uptime."
+    ]
+  }
+]

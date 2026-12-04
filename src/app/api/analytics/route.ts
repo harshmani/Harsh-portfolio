@@ -1,0 +1,22 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { checkRateLimit } from '@/lib/server/rateLimit'
+import { recordAnalyticsEvent } from '@/lib/server/store'
+
+export async function POST(req: NextRequest) {
+  const limit = checkRateLimit(req, 'analytics', 120, 15 * 60 * 1000)
+  if (!limit.allowed) {
+    return NextResponse.json({ ok: false }, { status: 429 })
+  }
+
+  try {
+    const body = (await req.json()) as { type?: string; id?: string }
+    const type = body?.type
+    if (type !== 'view' && type !== 'resume' && type !== 'novel' && type !== 'project') {
+      return NextResponse.json({ error: 'Invalid event type.' }, { status: 400 })
+    }
+    recordAnalyticsEvent(type, body.id ? String(body.id).slice(0, 120) : undefined)
+    return NextResponse.json({ ok: true })
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 500 })
+  }
+}
