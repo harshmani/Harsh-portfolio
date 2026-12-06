@@ -17,6 +17,7 @@ import TicketButton from './TicketButton'
 import SpotlightCard from './SpotlightCard'
 import { DEFAULT_HERO_LABELS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
+import { scrollToSection } from '@/lib/scrollToSection'
 
 interface HeroProps {
   profile?: Profile | null
@@ -162,7 +163,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
           {/* CTAs */}
           <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3.5">
             <TicketButton label={hl.resumeButtonLabel} />
-            <a href="#contact" className="framer-btn-secondary group text-xs sm:text-sm">
+            <a href="#contact" onClick={(event) => { event.preventDefault(); scrollToSection('contact') }} className="framer-btn-secondary group text-xs sm:text-sm">
               <Mail size={14} className="text-[var(--secondary)]" aria-hidden="true" />
               <span>Contact Me</span>
               <ArrowUpRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

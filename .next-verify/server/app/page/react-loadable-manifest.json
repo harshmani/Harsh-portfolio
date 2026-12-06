@@ -1,0 +1,16 @@
+{
+  "[project]/src/components/ArcCursor.tsx [app-client] (ecmascript, next/dynamic entry)": {
+    "id": "[project]/src/components/ArcCursor.tsx [app-client] (ecmascript, next/dynamic entry)",
+    "files": [
+      "static/chunks/src_components_ArcCursor_tsx_bc69b87f._.js",
+      "static/chunks/src_components_ArcCursor_tsx_3b512719._.js"
+    ]
+  },
+  "[project]/src/components/CommandPalette.tsx [app-client] (ecmascript, next/dynamic entry)": {
+    "id": "[project]/src/components/CommandPalette.tsx [app-client] (ecmascript, next/dynamic entry)",
+    "files": [
+      "static/chunks/src_components_CommandPalette_tsx_2f159b1e._.js",
+      "static/chunks/src_components_CommandPalette_tsx_12e23340._.js"
+    ]
+  }
+}

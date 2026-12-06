@@ -6,6 +6,7 @@ import { Compass, Download, Mail, Search, X } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
 import { Profile, ReorderableSectionKey } from '@/types/content'
+import { scrollToSection } from '@/lib/scrollToSection'
 
 interface MobileActionBarProps {
   profile?: Profile | null
@@ -45,16 +46,30 @@ export default function MobileActionBar({
 
   const jump = (id: string) => {
     setSheetOpen(false)
-    if (id === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-      return
-    }
-    const el = document.getElementById(id)
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    scrollToSection(id)
   }
 
   return (
     <>
+      <div className="fixed bottom-5 right-5 z-40 hidden items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg-elevated)]/95 p-2 shadow-2xl backdrop-blur-xl sm:flex">
+        <a
+          href="#contact"
+          onClick={(event) => { event.preventDefault(); jump('contact') }}
+          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-bold text-[var(--text)] transition-colors hover:border-[var(--secondary)]"
+        >
+          <Mail size={14} className="text-[var(--secondary)]" />
+          Contact Me
+        </a>
+        <a
+          href="/api/resume"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-4 text-xs font-bold text-white transition-opacity hover:opacity-90"
+          aria-label="Download résumé"
+        >
+          <Download size={14} />
+          Download résumé
+        </a>
+      </div>
+
       <AnimatePresence>
         {sheetOpen && (
           <motion.div
@@ -114,6 +129,7 @@ export default function MobileActionBar({
 
         <a
           href="#contact"
+          onClick={(event) => { event.preventDefault(); jump('contact') }}
           className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--text)]"
           aria-label="Go to contact section"
         >
