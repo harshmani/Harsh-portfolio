@@ -224,6 +224,17 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
           {/* Theme Toggle */}
           <ThemeToggle />
 
+          <button
+            type="button"
+            onClick={() => dispatch(toggleLowFx())}
+            aria-pressed={lowFx}
+            aria-label={lowFx ? 'Calm viewing mode is on. Switch to full space effects' : 'Switch to calm viewing mode'}
+            title={lowFx ? 'Calm view on — click for full space effects' : 'Calm view off — click to reduce motion'}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all ${lowFx ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--text)]'}`}
+          >
+            <Zap size={14} aria-hidden="true" />
+          </button>
+
           {/* Desktop Display Preferences Popover */}
           <div className="relative hidden lg:block" ref={prefsRef}>
             <button

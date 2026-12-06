@@ -13,8 +13,8 @@ interface RevealProps {
 
 export default function Reveal({
   children,
-  delay = 0,
   className = '',
+  delay = 0,
   style,
 }: RevealProps): ReactElement {
   const reduce = useSafeReducedMotion()

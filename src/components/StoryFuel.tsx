@@ -107,7 +107,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
   return (
     <section
       id="anime"
-      className="relative overflow-hidden mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 min-h-[90svh] flex flex-col justify-center"
+      className="portfolio-section relative overflow-hidden mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 flex flex-col justify-center"
     >
       <div
         className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[800px] sm:h-[500px] rounded-full blur-[160px] opacity-15"

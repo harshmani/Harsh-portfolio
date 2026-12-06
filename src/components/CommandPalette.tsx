@@ -134,7 +134,7 @@ export default function CommandPalette({
         id: 'act-fx',
         group: 'Actions',
         title: lowFx ? 'Enable Full Space FX' : 'Enable Calm / Low-FX Mode',
-        subtitle: 'Toggle animated starfield & lava backgrounds',
+        subtitle: 'Toggle animated starfield & cosmic interactions',
         icon: <Zap size={14} className="text-amber-400" />,
         onSelect: () => {
           dispatch(toggleLowFx())

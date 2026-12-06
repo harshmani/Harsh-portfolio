@@ -3,6 +3,7 @@
 import { useEffect, useState, ReactElement } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
+import { useAppSelector } from '@/store/hooks'
 import { Profile } from '@/types/content'
 
 interface KineticTypographyBgProps {
@@ -13,6 +14,8 @@ export default function KineticTypographyBg({
   profile,
 }: KineticTypographyBgProps): ReactElement {
   const reduce = useSafeReducedMotion()
+  const lowFx = useAppSelector((state) => state.theme.lowFx)
+  const calm = reduce || lowFx
   const { scrollY } = useScroll()
   const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
   const kinetic = profile?.kineticTypography
@@ -50,7 +53,7 @@ export default function KineticTypographyBg({
   ]
 
   useEffect(() => {
-    if (reduce) return
+    if (calm) return
     const handleMouseMove = (e: MouseEvent) => {
       const { innerWidth, innerHeight } = window
       const x = (e.clientX / innerWidth - 0.5) * 30
@@ -59,15 +62,23 @@ export default function KineticTypographyBg({
     }
     window.addEventListener('mousemove', handleMouseMove)
     return () => window.removeEventListener('mousemove', handleMouseMove)
-  }, [reduce])
+  }, [calm])
 
   const y1 = useTransform(scrollY, [0, 3000], [0, -260])
   const y2 = useTransform(scrollY, [0, 3000], [0, 260])
   const y3 = useTransform(scrollY, [0, 3000], [0, -180])
+  const drift = reduce
+    ? undefined
+    : {
+        x: lowFx ? [0, 14, -8, 7, 0] : [0, 28, -18, 14, 0],
+        y: lowFx ? [0, -20, -4, 15, 0] : [0, -42, -8, 30, 0],
+        rotate: lowFx ? [-0.25, 0.3, 0.1, -0.2, -0.25] : [-0.7, 0.8, 0.2, -0.6, -0.7],
+        scale: lowFx ? [1, 1.01, 1.015, 1.005, 1] : [1, 1.025, 1.035, 1.015, 1],
+      }
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+      className={`pointer-events-none fixed inset-0 z-0 overflow-hidden select-none${calm ? ' kinetic-bg--calm' : ''}`}
       style={{
         maskImage:
           'radial-gradient(ellipse 92% 88% at 50% 50%, rgba(0,0,0,0.45) 35%, rgba(0,0,0,1) 100%)',
@@ -90,33 +101,51 @@ export default function KineticTypographyBg({
 
       <motion.div
         className="relative h-full w-full"
-        animate={reduce ? {} : { x: mousePos.x, y: mousePos.y }}
+        animate={calm ? {} : { x: mousePos.x, y: mousePos.y }}
         transition={{ type: 'spring', damping: 40, stiffness: 60 }}
       >
         {watermarks[0] && (
           <motion.div
-            style={{ y: y1 }}
-            className="absolute top-16 -left-12 font-display text-[18vw] font-black uppercase tracking-tighter leading-none kinetic-watermark-outline opacity-[0.06]"
+            style={{ y: calm ? 0 : y1 }}
+            className="absolute top-16 -left-12 font-display text-[18vw] font-black uppercase tracking-tighter leading-none kinetic-watermark-outline opacity-[0.14]"
           >
-            {watermarks[0]}
+            <motion.span
+              className="kinetic-watermark-float"
+              animate={drift}
+              transition={{ duration: lowFx ? 28 : 16, ease: 'easeInOut', repeat: Infinity, delay: -3 }}
+            >
+              {watermarks[0]}
+            </motion.span>
           </motion.div>
         )}
 
         {watermarks[1] && (
           <motion.div
-            style={{ y: y2 }}
-            className="absolute top-[42%] -right-16 font-display text-[20vw] font-black uppercase tracking-tighter leading-none kinetic-watermark-outline opacity-[0.05]"
+            style={{ y: calm ? 0 : y2 }}
+            className="absolute top-[42%] -right-16 font-display text-[20vw] font-black uppercase tracking-tighter leading-none kinetic-watermark-outline opacity-[0.13]"
           >
-            {watermarks[1]}
+            <motion.span
+              className="kinetic-watermark-float"
+              animate={drift && { ...drift, x: lowFx ? [0, -12, 8, -6, 0] : [0, -30, 16, -12, 0], y: lowFx ? [0, 18, -10, -22, 0] : [0, 32, -20, -38, 0] }}
+              transition={{ duration: lowFx ? 32 : 19, ease: 'easeInOut', repeat: Infinity, delay: -8 }}
+            >
+              {watermarks[1]}
+            </motion.span>
           </motion.div>
         )}
 
         {watermarks[2] && (
           <motion.div
-            style={{ y: y3 }}
-            className="absolute top-[75%] -left-8 font-display text-[17vw] font-black uppercase tracking-tighter leading-none kinetic-watermark-outline opacity-[0.06]"
+            style={{ y: calm ? 0 : y3 }}
+            className="absolute top-[75%] -left-8 font-display text-[17vw] font-black uppercase tracking-tighter leading-none kinetic-watermark-outline opacity-[0.13]"
           >
-            {watermarks[2]}
+            <motion.span
+              className="kinetic-watermark-float"
+              animate={drift && { ...drift, x: lowFx ? [0, 8, -14, 4, 0] : [0, 18, -28, 8, 0], y: lowFx ? [0, -14, 20, 7, 0] : [0, -25, 34, 12, 0] }}
+              transition={{ duration: lowFx ? 36 : 22, ease: 'easeInOut', repeat: Infinity, delay: -12 }}
+            >
+              {watermarks[2]}
+            </motion.span>
           </motion.div>
         )}
 
@@ -162,7 +191,7 @@ export default function KineticTypographyBg({
         {ribbonRight.length > 0 && (
           <div className="hidden xl:flex fixed right-6 top-1/4 flex-col items-center gap-6 font-mono text-[11px] font-bold tracking-[0.3em] text-[var(--muted)] opacity-40 select-none [writing-mode:vertical-rl]">
             {ribbonRight.map((r, i) => (
-              <span key={i} className={i % 2 === 0 ? 'text-[var(--accent)]' : ''}>
+              <span key={i} className={`kinetic-ribbon-float ${i % 2 === 0 ? 'text-[var(--accent)]' : ''}`} style={{ animationDelay: `${i * -0.7}s` }}>
                 {r}
               </span>
             ))}
@@ -172,7 +201,7 @@ export default function KineticTypographyBg({
         {ribbonLeft.length > 0 && (
           <div className="hidden xl:flex fixed left-6 top-1/3 flex-col items-center gap-6 font-mono text-[11px] font-bold tracking-[0.3em] text-[var(--muted)] opacity-40 select-none [writing-mode:vertical-rl]">
             {ribbonLeft.map((r, i) => (
-              <span key={i} className={i % 2 === 0 ? 'text-[var(--secondary)]' : ''}>
+              <span key={i} className={`kinetic-ribbon-float ${i % 2 === 0 ? 'text-[var(--secondary)]' : ''}`} style={{ animationDelay: `${i * -0.7}s` }}>
                 {r}
               </span>
             ))}

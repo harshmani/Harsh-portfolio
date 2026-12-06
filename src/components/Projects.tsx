@@ -29,6 +29,16 @@ function trackProjectClick(id: string) {
   axios.post('/api/analytics', { type: 'project', id }).catch(() => {})
 }
 
+function getProjectRole(project: ProjectItem): string {
+  if (project.role) return project.role
+  const stack = (project.tech || []).join(' ').toLowerCase()
+  const hasFrontend = stack.includes('react')
+  const hasBackend = stack.includes('asp.net') || stack.includes('node')
+  if (hasFrontend && hasBackend) return 'Full-stack engineer'
+  if (hasBackend) return 'Backend engineer'
+  return project.projectType === 'individual' ? 'Independent engineer' : 'Software engineer'
+}
+
 interface ProjectCardProps {
   project: ProjectItem
   isBentoWide?: boolean
@@ -41,6 +51,8 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
   const isCompany = project.projectType === 'company'
   const isIndividual = project.projectType === 'individual'
   const isOpenSource = project.projectType === 'open-source'
+  const primaryImpact = project.caseStudy?.benchmarks?.[0]
+  const projectRole = getProjectRole(project)
 
   const visualSlot = (
     <div
@@ -149,6 +161,12 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
             </div>
           </div>
 
+          <div className="mb-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/70 p-2.5">
+            <span className="mr-1 inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-1 text-[10px] font-mono font-bold text-[var(--accent)]"><span className="opacity-70">ROLE</span>{projectRole}</span>
+            {primaryImpact && <span className="inline-flex items-center gap-1 rounded-md bg-[var(--secondary-soft)] px-2 py-1 text-[10px] font-mono font-bold text-[var(--secondary)]"><span className="text-sm">{primaryImpact.value}</span><span>{primaryImpact.metric}</span></span>}
+            {(project.tech || []).map((technology) => <span key={technology} className="rounded-md border border-[var(--line)] px-2 py-1 text-[10px] font-mono text-[var(--text-secondary)]">{technology}</span>)}
+          </div>
+
           {tip && project.commentary ? (
             <div className="mb-4 rounded-xl border border-[var(--line-glow)] bg-[var(--surface)] p-3 text-xs italic text-[var(--text)] shadow-md">
               <span className="font-bold text-[var(--accent)] not-italic">
@@ -172,17 +190,6 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
               ))}
             </div>
           ) : null}
-
-          <div className="mt-auto pt-3 flex flex-wrap gap-1.5 border-t border-[var(--line)]">
-            {project.tech?.map((t) => (
-              <span
-                key={t}
-                className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 text-[10px] sm:text-[11px] font-mono font-medium text-[var(--text-secondary)]"
-              >
-                {t}
-              </span>
-            ))}
-          </div>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 pt-2">
             {isCompany ? (
@@ -298,10 +305,19 @@ export default function Projects({
         return p.projectType === filter
       }
       const f = filter.toLowerCase()
-      return (p.tech || []).some((t) => {
+      const taggedMatch = (p.tech || []).some((t) => {
         const tl = t.toLowerCase()
         return tl === f || tl.includes(f) || f.includes(tl)
       })
+      if (taggedMatch) return true
+      const projectDetails = [
+        p.title,
+        p.subtitle,
+        p.description,
+        ...(p.modules || []).flatMap((module) => [module.name, module.detail]),
+        ...(p.caseStudy?.architecture || []),
+      ].join(' ').toLowerCase()
+      return projectDetails.includes(f)
     })
   }, [visibleProjects, search, filter])
 
@@ -317,7 +333,7 @@ export default function Projects({
   return (
     <section
       id="projects"
-      className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 min-h-[90svh] flex flex-col justify-center"
+      className="portfolio-section relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 flex flex-col justify-center"
     >
       <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 

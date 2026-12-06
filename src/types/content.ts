@@ -233,6 +233,7 @@ export interface ProjectItem {
   id: string
   title: string
   subtitle: string
+  role?: string
   projectType?: 'company' | 'individual' | 'open-source' | string
   visible?: boolean
   description: string

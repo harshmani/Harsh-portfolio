@@ -83,7 +83,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 href={profile.instagram}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-pink-500 hover:border-pink-500 transition-all"
+                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all"
               >
                 Instagram
               </a>

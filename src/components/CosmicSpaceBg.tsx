@@ -882,10 +882,24 @@ export default function CosmicSpaceBg(): ReactElement | null {
           ? star.baseAlpha * flicker
           : star.baseAlpha * 0.35 * flicker;
 
+        let drawX = star.x;
+        let drawY = star.y;
+        let lensStrength = 0;
+        if (mouse.active && isNight) {
+          const dx = mouse.x - star.x;
+          const dy = mouse.y - star.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance > 2 && distance < 190) {
+            lensStrength = (1 - distance / 190) * 18;
+            drawX += (-dy / distance) * lensStrength;
+            drawY += (dx / distance) * lensStrength;
+          }
+        }
+
         ctx.fillStyle = star.color;
         ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
         ctx.beginPath();
-        ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+        ctx.arc(drawX, drawY, star.size, 0, Math.PI * 2);
         ctx.fill();
 
         if (mouse.active && isNight && i % 2 === 0) {
@@ -898,7 +912,7 @@ export default function CosmicSpaceBg(): ReactElement | null {
             ctx.globalAlpha = (1 - dist / 100) * 0.18;
             ctx.lineWidth = 0.5;
             ctx.beginPath();
-            ctx.moveTo(star.x, star.y);
+            ctx.moveTo(drawX, drawY);
             ctx.lineTo(mouse.x, mouse.y);
             ctx.stroke();
           }

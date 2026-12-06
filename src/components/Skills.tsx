@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState, ReactElement } from 'react'
+import { useEffect, useMemo, useState, ReactElement } from 'react'
+import Link from 'next/link'
 import { Code2, Cpu, Database, Layers, Palette, Server, Wrench } from 'lucide-react'
 import TitleCard from './TitleCard'
 import SpotlightCard from './SpotlightCard'
@@ -24,6 +25,7 @@ interface SkillsProps {
   projects?: ProjectItem[]
   heading?: SectionHeadingConfig
   onSelectTech?: (tech: string) => void
+  selectedSkill?: string | null
 }
 
 export default function Skills({
@@ -31,10 +33,16 @@ export default function Skills({
   projects = [],
   heading,
   onSelectTech,
+  selectedSkill,
 }: SkillsProps): ReactElement {
   const categories = skills?.categories || []
   const h = { ...DEFAULT_SECTION_HEADINGS.skills, ...(heading || {}) }
   const [hoveredSkill, setHoveredSkill] = useState<{ catId: string; item: string } | null>(null)
+  const [mapSkill, setMapSkill] = useState<string | null>(null)
+
+  useEffect(() => {
+    setMapSkill(selectedSkill || null)
+  }, [selectedSkill])
 
   const techToProjects = useMemo(() => {
     const map = new Map<string, string[]>()
@@ -61,13 +69,51 @@ export default function Skills({
     return []
   }
 
+  const mapSteps = ['React.js', 'Redux Toolkit', 'REST API Design', 'ASP.NET Core C#', 'SQL Server']
+  const normalizeTech = (value: string) => value.toLowerCase().replace(/core/g, '').replace(/[^a-z0-9]/g, '')
+  const mapProjects = mapSkill
+    ? projects.filter((project) => {
+      if (project.visible === false) return false
+      const tech = normalizeTech(mapSkill)
+      const details = normalizeTech([
+        project.title,
+        project.subtitle,
+        project.description,
+        ...(project.tech || []),
+        ...(project.modules || []).flatMap((module) => [module.name, module.detail]),
+        ...(project.caseStudy?.architecture || []),
+      ].join(' '))
+      const matchingStackEntry = (project.tech || []).some((item) => {
+        const stackItem = normalizeTech(item)
+        return stackItem.includes(tech) || tech.includes(stackItem)
+      })
+      return matchingStackEntry || details.includes(tech)
+    })
+    : []
+
   return (
     <section
       id="skills"
-      className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 min-h-[90svh] flex flex-col justify-center"
+      className="portfolio-section relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 flex flex-col justify-center"
     >
       <div className="mb-8">
         <TitleCard className="mb-0" eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
+      </div>
+
+      <div className="mb-6 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div><p className="font-mono text-[10px] uppercase tracking-[.2em] text-[var(--accent)]">Interactive skill map</p><h3 className="mt-1 font-display text-xl font-bold text-[var(--text)]">From interface to data layer</h3></div>
+          <p className="text-[11px] text-[var(--muted)]">Select a node to find shipped projects</p>
+        </div>
+        <div className="flex snap-x snap-mandatory touch-pan-x gap-2 overflow-x-auto overscroll-x-contain pb-3">
+          {mapSteps.map((step, index) => (
+            <div key={step} className="flex shrink-0 snap-start items-center gap-2">
+              <button type="button" onClick={() => setMapSkill((current) => current === step ? null : step)} className={`cosmic-map-node rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${mapSkill === step ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)]'}`} aria-pressed={mapSkill === step}>{step}</button>
+              {index < mapSteps.length - 1 && <span className="text-[var(--secondary)]" aria-hidden="true">→</span>}
+            </div>
+          ))}
+        </div>
+        {mapSkill && <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3" aria-live="polite"><span className="w-full text-xs text-[var(--muted)]">{mapProjects.length ? `Case studies using ${mapSkill}:` : `No matching project detail is tagged for ${mapSkill} yet.`}</span>{mapProjects.map((project) => <div key={project.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--line-glow)] bg-[var(--surface)] px-3 py-2"><Link href={`/projects/${encodeURIComponent(project.id)}`} className="text-[11px] font-semibold text-[var(--secondary)] hover:text-[var(--accent)]">{project.title} ↗</Link>{onSelectTech && <button type="button" onClick={() => onSelectTech(mapSkill)} className="border-l border-[var(--line)] pl-2 text-[10px] text-[var(--muted)] hover:text-[var(--text)]">Filter projects</button>}</div>)}</div>}
       </div>
 
       <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
@@ -112,7 +158,10 @@ export default function Skills({
                             setHoveredSkill({ catId: cat.id || String(idx), item })
                           }
                           onClick={() => {
-                            if (hasProjects && onSelectTech) onSelectTech(item)
+                            if (hasProjects) {
+                              setMapSkill(item)
+                              onSelectTech?.(item)
+                            }
                           }}
                           title={
                             hasProjects

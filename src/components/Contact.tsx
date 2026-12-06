@@ -88,7 +88,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
   return (
     <section
       id="contact"
-      className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 min-h-[90svh] flex flex-col justify-center"
+      className="portfolio-section relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 flex flex-col justify-center"
     >
       <div className="mx-auto w-full max-w-4xl">
         <TitleCard className="mb-6" eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />

@@ -11,11 +11,10 @@ import FilmStrip from '@/components/FilmStrip'
 import KineticTypographyBg from '@/components/KineticTypographyBg'
 import SectionProgressRail from '@/components/SectionProgressRail'
 import MobileActionBar from '@/components/MobileActionBar'
+import DeveloperTerminal from '@/components/DeveloperTerminal'
+import RecruiterQuickView from '@/components/RecruiterQuickView'
 
 const CommandPalette = dynamic(() => import('@/components/CommandPalette'), {
-  ssr: false,
-})
-const InteractiveLavaBg = dynamic(() => import('@/components/InteractiveLavaBg'), {
   ssr: false,
 })
 const CosmicSpaceBg = dynamic(() => import('@/components/CosmicSpaceBg'), {
@@ -42,12 +41,16 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
   const dispatch = useAppDispatch()
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [selectedTech, setSelectedTech] = useState<string | null>(null)
+  const [terminalOpen, setTerminalOpen] = useState(false)
+  const [recruiterOpen, setRecruiterOpen] = useState(false)
 
   useEffect(() => {
     dispatch(setContent(initialContent))
   }, [dispatch, initialContent])
 
   useEffect(() => {
+    const skill = new URLSearchParams(window.location.search).get('skill')
+    if (skill) setSelectedTech(skill)
     const hash = window.location.hash.replace('#', '')
     if (!hash) return
     const el = document.getElementById(hash)
@@ -141,6 +144,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
               projects={content.projects}
               heading={sh?.skills}
               onSelectTech={handleSelectTech}
+              selectedSkill={selectedTech}
             />
           </div>
         )
@@ -193,7 +197,6 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
   return (
     <div className="min-h-screen relative selection:bg-[var(--accent-glow)] selection:text-white">
       <CosmicSpaceBg />
-      <InteractiveLavaBg />
       <KineticTypographyBg profile={content.profile} />
 
       <Header profile={content.profile} onOpenPalette={() => setPaletteOpen(true)} />
@@ -205,9 +208,11 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
         onClose={() => setPaletteOpen(false)}
         content={content}
       />
+      <DeveloperTerminal open={terminalOpen} onClose={() => setTerminalOpen(false)} content={content} />
+      <RecruiterQuickView open={recruiterOpen} onClose={() => setRecruiterOpen(false)} content={content} />
 
       <main>
-        {show.hero && <Hero profile={content.profile} />}
+        {show.hero && <Hero profile={content.profile} onOpenTerminal={() => setTerminalOpen(true)} onOpenRecruiterView={() => setRecruiterOpen(true)} />}
         {orderedSections.map(renderSection)}
       </main>
 

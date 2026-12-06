@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import ThemeToggle from '@/components/ThemeToggle'
 import ProjectBlueprintVisual from '@/components/ProjectBlueprintVisual'
+import ProjectArchitectureMap from '@/components/ProjectArchitectureMap'
 import { useSiteToast } from '@/components/SiteToast'
 import { ProjectItem } from '@/types/content'
 
@@ -82,7 +83,7 @@ export default function ProjectCaseStudyClient({
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link
             href="/#projects"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] transition-colors"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] sm:px-3 sm:text-xs"
           >
             <ArrowLeft size={14} />
             <span>Back to Projects</span>
@@ -92,7 +93,7 @@ export default function ProjectCaseStudyClient({
             <button
               type="button"
               onClick={shareCaseStudy}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--secondary)] transition-colors cursor-pointer"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text)] transition-colors hover:border-[var(--secondary)] sm:px-3 sm:text-xs"
             >
               <Share2 size={13} className="text-[var(--secondary)]" />
               <span className="hidden sm:inline">Share Case Study</span>
@@ -104,7 +105,7 @@ export default function ProjectCaseStudyClient({
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 space-y-8">
         {/* Hero Card */}
-        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-6 sm:p-8 shadow-xl">
+        <section id="project-overview" className="scroll-mt-24 min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-8 shadow-xl">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="anime-badge anime-badge--cyan text-[10px] py-0.5 px-2.5">
               <Building2 size={11} />
@@ -117,7 +118,7 @@ export default function ProjectCaseStudyClient({
             )}
           </div>
 
-          <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[var(--text)]">
+          <h1 className="font-sans text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[var(--text)]">
             {project.title}
           </h1>
           {project.subtitle && (
@@ -193,9 +194,11 @@ export default function ProjectCaseStudyClient({
           </div>
         </section>
 
+        <ProjectArchitectureMap project={project} />
+
         {/* Problem Statement */}
         {cs.problem && (
-          <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-6 sm:p-7">
+          <section className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-7">
             <div className="flex items-center gap-2 mb-3">
               <AlertTriangle size={16} className="text-[var(--accent)]" />
               <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)]">
@@ -210,7 +213,7 @@ export default function ProjectCaseStudyClient({
 
         {/* Benchmarks Telemetry */}
         {cs.benchmarks && cs.benchmarks.length > 0 && (
-          <section>
+          <section id="project-results" className="scroll-mt-24">
             <div className="flex items-center gap-2 mb-4">
               <Activity size={16} className="text-[var(--secondary)]" />
               <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)]">
@@ -239,7 +242,7 @@ export default function ProjectCaseStudyClient({
         {/* Architecture Decisions & Sub-Modules */}
         <div className="grid gap-6 lg:grid-cols-2">
           {cs.architecture && cs.architecture.length > 0 && (
-            <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-6">
+            <section id="project-architecture-decisions" className="scroll-mt-24 min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Cpu size={16} className="text-[var(--accent)]" />
                 <h2 className="font-display text-lg font-bold text-[var(--text)]">
@@ -260,7 +263,7 @@ export default function ProjectCaseStudyClient({
           )}
 
           {project.modules && project.modules.length > 0 && (
-            <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-6">
+            <section className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Layers size={16} className="text-[var(--secondary)]" />
                 <h2 className="font-display text-lg font-bold text-[var(--text)]">
@@ -271,10 +274,11 @@ export default function ProjectCaseStudyClient({
                 {project.modules.map((m, i) => (
                   <div
                     key={i}
-                    className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5 text-xs sm:text-sm"
+                    id={`project-module-${i}`}
+                    className="scroll-mt-24 min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5 text-xs sm:text-sm"
                   >
                     <p className="font-mono font-bold text-[var(--secondary)]">[{m.name}]</p>
-                    <p className="mt-1 text-[var(--text-secondary)]">{m.detail}</p>
+                    <p className="mt-1 break-words text-[var(--text-secondary)]">{m.detail}</p>
                   </div>
                 ))}
               </div>
@@ -284,7 +288,7 @@ export default function ProjectCaseStudyClient({
 
         {/* Screenshot / Architecture Gallery */}
         {gallery.length > 0 && (
-          <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-6">
+          <section className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
             <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)] mb-4">
               Screenshot &amp; Architecture Gallery
             </h2>

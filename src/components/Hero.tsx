@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Code2,
   Cpu,
+  Mail,
   MapPin,
   Sparkles,
   Terminal,
@@ -19,6 +20,8 @@ import { Profile } from '@/types/content'
 
 interface HeroProps {
   profile?: Profile | null
+  onOpenTerminal?: () => void
+  onOpenRecruiterView?: () => void
 }
 
 function LinkedInIcon({ className }: { className?: string }) {
@@ -61,7 +64,7 @@ function FacebookIcon({ className }: { className?: string }) {
   )
 }
 
-export default function Hero({ profile }: HeroProps): ReactElement | null {
+export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: HeroProps): ReactElement | null {
   const portraitConfigured = profile?.portraitImage || '/harsh-portrait.jpeg'
   const [portraitSrc, setPortraitSrc] = useState(portraitConfigured)
 
@@ -76,7 +79,7 @@ export default function Hero({ profile }: HeroProps): ReactElement | null {
     portraitSrc.startsWith('data:') || portraitSrc.startsWith('/api/')
 
   return (
-    <section className="relative overflow-hidden min-h-[calc(100svh-70px)] flex flex-col justify-center pt-6 pb-10 sm:pt-10 sm:pb-14">
+    <section className="portfolio-section relative overflow-hidden flex flex-col justify-center pt-6 pb-10 sm:pt-10 sm:pb-14">
       <div
         className="pointer-events-none absolute top-1/4 -left-32 h-[320px] w-[320px] sm:h-[500px] sm:w-[500px] rounded-full blur-[140px] opacity-20"
         style={{ background: 'var(--accent)' }}
@@ -159,6 +162,13 @@ export default function Hero({ profile }: HeroProps): ReactElement | null {
           {/* CTAs */}
           <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3.5">
             <TicketButton label={hl.resumeButtonLabel} />
+            <a href="#contact" className="framer-btn-secondary group text-xs sm:text-sm">
+              <Mail size={14} className="text-[var(--secondary)]" aria-hidden="true" />
+              <span>Contact Me</span>
+              <ArrowUpRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </a>
+            <button type="button" onClick={onOpenRecruiterView} className="framer-btn-primary group text-xs sm:text-sm">Recruiter View <ArrowUpRight size={13} aria-hidden="true" /></button>
+            <button type="button" onClick={onOpenTerminal} className="framer-btn-secondary group text-xs sm:text-sm"><Terminal size={14} className="text-[var(--accent)]" aria-hidden="true" /><span>Developer Terminal</span></button>
             <a href="/resume" className="framer-btn-secondary group text-xs sm:text-sm">
               <Terminal size={14} className="text-[var(--accent)]" aria-hidden="true" />
               <span>Live Resume</span>
@@ -231,9 +241,9 @@ export default function Hero({ profile }: HeroProps): ReactElement | null {
                 href={profile.instagram}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] sm:text-xs transition-colors hover:border-pink-500 hover:text-pink-500"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] sm:text-xs transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
               >
-                <InstagramIcon className="text-pink-500" />
+                <InstagramIcon className="text-[var(--accent)]" />
                 <span>Instagram</span>
               </a>
             )}

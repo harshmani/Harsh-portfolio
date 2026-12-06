@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { ReactNode } from 'react'
 import Providers from '@/components/Providers'
+import InkEffects from '@/components/InkEffects'
 import { DEFAULT_SITE_META } from '@/lib/defaults'
 import { readThrough } from '@/lib/server/store'
 import './globals.css'
@@ -91,7 +92,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </noscript>
       </head>
       <body suppressHydrationWarning>
-        <Providers>{children}</Providers>
+        <Providers>
+          <InkEffects>{children}</InkEffects>
+        </Providers>
       </body>
     </html>
   )
