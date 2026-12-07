@@ -93,19 +93,20 @@ export default function SectionProgressRail({
             type="button"
             onClick={() => jumpTo(s.id)}
             aria-label={`Jump to ${s.label}`}
-            className="group relative flex items-center gap-2 py-0.5 px-1"
+            className="group relative flex min-h-10 items-center gap-2 px-1.5"
+            aria-current={isActive ? 'location' : undefined}
           >
             <span
               className={`pointer-events-none rounded-md border border-[var(--line)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10px] font-bold shadow-md transition-all ${
                 isActive
-                  ? 'opacity-0 group-hover:opacity-100 text-[var(--accent)]'
+                  ? 'opacity-100 text-[var(--accent)]'
                   : 'opacity-0 group-hover:opacity-100 text-[var(--text)]'
               } absolute right-full mr-2 whitespace-nowrap`}
             >
               {s.code} · {s.label}
             </span>
             <span
-              className={`font-mono text-[9px] font-bold transition-colors ${
+                className={`font-mono text-[11px] font-bold transition-colors ${
                 isActive ? 'text-[var(--accent)]' : 'text-[var(--muted)] group-hover:text-[var(--text)]'
               }`}
             >

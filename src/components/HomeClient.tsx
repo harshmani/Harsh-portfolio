@@ -13,6 +13,7 @@ import SectionProgressRail from '@/components/SectionProgressRail'
 import MobileActionBar from '@/components/MobileActionBar'
 import DeveloperTerminal from '@/components/DeveloperTerminal'
 import RecruiterQuickView from '@/components/RecruiterQuickView'
+import GsapScrollEffects from '@/components/GsapScrollEffects'
 
 const CommandPalette = dynamic(() => import('@/components/CommandPalette'), {
   ssr: false,
@@ -196,6 +197,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
 
   return (
     <div className="min-h-screen relative selection:bg-[var(--accent-glow)] selection:text-white">
+      <GsapScrollEffects />
       <CosmicSpaceBg />
       <KineticTypographyBg profile={content.profile} />
 

@@ -164,7 +164,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
               {brandName}
               <span className="text-[var(--accent)]">.DEV</span>
             </span>
-            <span className="font-mono text-[8px] sm:text-[9px] font-bold tracking-widest text-[var(--muted)] uppercase truncate max-w-[125px] sm:max-w-[170px]">
+            <span className="font-mono text-[10px] font-bold tracking-wider text-[var(--muted)] uppercase truncate max-w-[125px] sm:max-w-[170px]">
               {brandTagline}
             </span>
           </div>
@@ -182,10 +182,10 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                 key={l.href}
                 href={l.href}
                 onClick={(e) => handleNavClick(e, l.href)}
-                style={isActive ? { color: '#ffffff' } : undefined}
-                className={`relative px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold tracking-wide transition-colors whitespace-nowrap no-underline ${
+                aria-current={isActive ? 'location' : undefined}
+                className={`relative min-h-10 px-3 py-2 rounded-full text-[11px] xl:text-xs tracking-wide transition-colors whitespace-nowrap no-underline ${
                   isActive
-                    ? '!text-white'
+                    ? 'font-bold text-[var(--text)]'
                     : 'text-[var(--text)]/80 hover:text-[var(--text)] hover:bg-[var(--surface-soft)]'
                 }`}
               >
@@ -194,8 +194,9 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                     layoutId="activeNavTab"
                     className="absolute inset-0 rounded-full shadow-sm"
                     style={{
-                      background: 'var(--accent)',
-                      boxShadow: '0 4px 14px -2px var(--accent-glow)',
+                      background: 'var(--accent-soft)',
+                      border: '1px solid var(--accent)',
+                      boxShadow: '0 4px 14px -2px var(--accent-soft)',
                     }}
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                   />
@@ -230,7 +231,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
             aria-pressed={lowFx}
             aria-label={lowFx ? 'Calm viewing mode is on. Switch to full space effects' : 'Switch to calm viewing mode'}
             title={lowFx ? 'Calm view on — click for full space effects' : 'Calm view off — click to reduce motion'}
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all ${lowFx ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--text)]'}`}
+            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all ${lowFx ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--text)]'}`}
           >
             <Zap size={14} aria-hidden="true" />
           </button>
@@ -243,7 +244,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
               title="Display & FX Preferences"
               aria-label="Display & FX Preferences"
               aria-expanded={prefsOpen}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all ${
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all ${
                 prefsOpen || lowFx
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                   : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--text)]'
@@ -355,6 +356,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                   key={l.href}
                   href={l.href}
                   onClick={(e) => handleNavClick(e, l.href)}
+                  aria-current={active === l.href.slice(1) ? 'location' : undefined}
                   className={`flex items-center justify-between rounded-xl border p-3 text-xs font-semibold uppercase tracking-wider transition-colors no-underline ${
                     active === l.href.slice(1)
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'

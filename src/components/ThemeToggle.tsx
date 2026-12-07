@@ -29,7 +29,7 @@ export default function ThemeToggle(): ReactElement {
         onClick={() => dispatch(toggleTheme())}
         aria-label={isNight ? 'Switch to Daybreak mode' : 'Switch to Moonlit mode'}
         title={isNight ? 'Daybreak mode' : 'Moonlit mode'}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all hover:scale-110"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all hover:scale-105"
         style={{ borderColor: 'var(--line)', background: 'var(--surface)', color: 'var(--text)' }}
       >
         {isNight ? <Sun size={15} /> : <Moon size={15} />}
@@ -40,7 +40,7 @@ export default function ThemeToggle(): ReactElement {
           type="button"
           onClick={() => dispatch(clearOverride())}
           title="You've overridden auto theme. Click to restore auto (time-based) mode"
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full border transition-all hover:scale-110 opacity-60 hover:opacity-100"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all hover:scale-105 opacity-70 hover:opacity-100"
           style={{
             borderColor: 'var(--line)',
             background: 'var(--surface)',

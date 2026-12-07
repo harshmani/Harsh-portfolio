@@ -3,6 +3,7 @@
 import { ReactElement, useEffect, useState } from 'react'
 import Link from 'next/link'
 import axios from 'axios'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   Activity,
   AlertTriangle,
@@ -16,6 +17,9 @@ import {
   X,
 } from 'lucide-react'
 import ThemeToggle from '@/components/ThemeToggle'
+import GsapScrollEffects from '@/components/GsapScrollEffects'
+import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
+import { useAppSelector } from '@/store/hooks'
 import ProjectBlueprintVisual from '@/components/ProjectBlueprintVisual'
 import ProjectArchitectureMap from '@/components/ProjectArchitectureMap'
 import { useSiteToast } from '@/components/SiteToast'
@@ -28,8 +32,11 @@ interface ProjectCaseStudyClientProps {
 export default function ProjectCaseStudyClient({
   project,
 }: ProjectCaseStudyClientProps): ReactElement {
-  const [lightbox, setLightbox] = useState<{ url: string; caption?: string } | null>(null)
+  const [lightbox, setLightbox] = useState<{ url: string; caption?: string; layoutId: string } | null>(null)
   const { showToast } = useSiteToast()
+  const reduceMotion = useSafeReducedMotion()
+  const lowFx = useAppSelector((state) => state.theme.lowFx)
+  const calmMotion = reduceMotion || lowFx
 
   useEffect(() => {
     if (!project?.id) return
@@ -78,6 +85,7 @@ export default function ProjectCaseStudyClient({
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      <GsapScrollEffects />
       {/* Top Sticky Navigation */}
       <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -140,11 +148,13 @@ export default function ProjectCaseStudyClient({
           {/* Hero Preview Visual */}
           <div className="mt-6">
             {project.image ? (
-              <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+              <div data-gsap-image className="project-screenshot aspect-[16/9] max-h-[420px] overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
                 <img
                   src={project.image}
                   alt={project.title}
-                  className="w-full max-h-[420px] object-cover"
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
             ) : (
@@ -297,15 +307,17 @@ export default function ProjectCaseStudyClient({
                 <button
                   key={i}
                   type="button"
-                  onClick={() => setLightbox(g)}
+                  onClick={() => setLightbox({ ...g, layoutId: `gallery-${project.id}-${i}` })}
                   className="group text-left overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] transition-colors cursor-pointer"
                 >
                   <div className="aspect-[16/9] overflow-hidden">
-                    <img
+                    <motion.img
+                      layoutId={`gallery-${project.id}-${i}`}
                       src={g.url}
                       alt={g.caption || project.title}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
+                      transition={{ duration: calmMotion ? 0 : 0.48, ease: [0.22, 1, 0.36, 1] }}
                     />
                   </div>
                   {g.caption && (
@@ -321,15 +333,23 @@ export default function ProjectCaseStudyClient({
       </main>
 
       {/* Gallery Lightbox */}
+      <AnimatePresence>
       {lightbox && (
-        <div
+        <motion.div
+          initial={calmMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={calmMotion ? undefined : { opacity: 0 }}
           role="dialog"
           aria-modal="true"
           aria-label={lightbox.caption || 'Gallery preview'}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
           onClick={() => setLightbox(null)}
         >
-          <div
+          <motion.div
+            initial={calmMotion ? false : { scale: 0.98, y: 10 }}
+            animate={{ scale: 1, y: 0 }}
+            exit={calmMotion ? undefined : { scale: 0.98, y: 10 }}
+            transition={{ duration: 0.28, ease: 'easeOut' }}
             className="relative max-w-4xl w-full rounded-2xl border border-[var(--line)] bg-[var(--bg-elevated)] p-3 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -341,19 +361,22 @@ export default function ProjectCaseStudyClient({
             >
               <X size={16} />
             </button>
-            <img
+            <motion.img
+              layoutId={lightbox.layoutId}
               src={lightbox.url}
               alt={lightbox.caption || project.title}
               className="w-full max-h-[78vh] object-contain rounded-xl"
+              transition={{ duration: calmMotion ? 0 : 0.48, ease: [0.22, 1, 0.36, 1] }}
             />
             {lightbox.caption && (
               <p className="mt-2 px-2 pb-1 font-mono text-xs text-[var(--text-secondary)] text-center">
                 {lightbox.caption}
               </p>
             )}
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   )
 }

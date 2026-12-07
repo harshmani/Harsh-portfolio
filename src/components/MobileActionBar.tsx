@@ -120,7 +120,7 @@ export default function MobileActionBar({
         <button
           type="button"
           onClick={() => setSheetOpen((v) => !v)}
-          className="inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-mono font-bold text-[var(--text)] hover:bg-[var(--accent-soft)]"
+          className="inline-flex min-h-10 items-center gap-1 rounded-full px-2 py-1.5 text-[10px] font-mono font-bold text-[var(--text)] hover:bg-[var(--accent-soft)]"
           aria-label="Open section jump menu"
         >
           <Compass size={14} className="text-[var(--accent)]" />
@@ -130,7 +130,7 @@ export default function MobileActionBar({
         <a
           href="#contact"
           onClick={(event) => { event.preventDefault(); jump('contact') }}
-          className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--text)]"
+          className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-[10px] font-bold text-[var(--text)]"
           aria-label="Go to contact section"
         >
           <Mail size={13} className="text-[var(--secondary)]" />
@@ -140,7 +140,7 @@ export default function MobileActionBar({
         <button
           type="button"
           onClick={onOpenPalette}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--text)]"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--text)]"
           aria-label="Quick search"
         >
           <Search size={14} className="text-[var(--secondary)]" />
@@ -148,7 +148,7 @@ export default function MobileActionBar({
 
         <a
           href="/api/resume"
-          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-2.5 py-1.5 text-[10px] font-bold text-white"
+          className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full bg-[var(--accent-button)] px-2 py-1.5 text-[10px] font-bold text-white"
           aria-label="Download CV"
         >
           <Download size={12} />

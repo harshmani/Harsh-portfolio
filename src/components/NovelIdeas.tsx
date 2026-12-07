@@ -56,6 +56,7 @@ function NovelCard({ novel, idx }: NovelCardProps): ReactElement {
 
   return (
     <motion.div
+      data-gsap-content
       initial={reduce ? false : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
