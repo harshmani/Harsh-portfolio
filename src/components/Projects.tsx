@@ -26,7 +26,6 @@ import ProjectBlueprintVisual from './ProjectBlueprintVisual'
 import ProjectShowreel from './ProjectShowreel'
 import { useSiteToast } from './SiteToast'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
-import { useAppSelector } from '@/store/hooks'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { ProjectItem, SectionHeadingConfig } from '@/types/content'
 
@@ -268,12 +267,10 @@ export default function Projects({
   const [filter, setFilter] = useState('all')
   const [selected, setSelected] = useState<ProjectItem | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
-  const projectViewportRef = useRef<HTMLDivElement>(null)
   const projectGridRef = useRef<HTMLDivElement>(null)
   const pendingFlip = useRef<Flip.FlipState | null>(null)
   const { showToast } = useSiteToast()
   const reduceMotion = useSafeReducedMotion()
-  const lowFx = useAppSelector((state) => state.theme.lowFx)
 
   const captureProjectLayout = () => {
     const cards = projectGridRef.current?.querySelectorAll('[data-project-flip]')
@@ -368,54 +365,7 @@ export default function Projects({
     }
   }, [filtered, reduceMotion])
 
-  useLayoutEffect(() => {
-    const viewport = projectViewportRef.current
-    const track = projectGridRef.current
-    if (!viewport || !track || filtered.length < 2 || reduceMotion || lowFx) return
-
-    const media = gsap.matchMedia()
-    media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-      const slides = Array.from(track.children)
-      if (slides.length < 2) return
-
-      viewport.classList.add('projects-horizontal-viewport--pinned')
-      track.classList.add('projects-horizontal-track--pinned')
-
-      const getDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth)
-      if (!getDistance()) {
-        viewport.classList.remove('projects-horizontal-viewport--pinned')
-        track.classList.remove('projects-horizontal-track--pinned')
-        return
-      }
-
-      const horizontalTravel = gsap.to(track, {
-        x: () => -getDistance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: viewport,
-          start: 'top top+=88',
-          end: () => `+=${getDistance()}`,
-          pin: viewport,
-          pinSpacing: true,
-          scrub: 1,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      })
-
-      return () => {
-        horizontalTravel.scrollTrigger?.kill()
-        horizontalTravel.kill()
-        viewport.classList.remove('projects-horizontal-viewport--pinned')
-        track.classList.remove('projects-horizontal-track--pinned')
-      }
-    })
-
-    return () => media.revert()
-  }, [filtered, lowFx, reduceMotion])
-
   const h = { ...DEFAULT_SECTION_HEADINGS.projects, ...(heading || {}) }
-  const hasHorizontalGallery = filtered.length > 1
 
   const shareProject = (p: ProjectItem) => {
     const url = `${window.location.origin}/projects/${encodeURIComponent(p.id)}`
@@ -512,30 +462,19 @@ export default function Projects({
         }}
       />
 
-      <div
-        ref={projectViewportRef}
-        className={hasHorizontalGallery ? 'projects-horizontal-viewport' : undefined}
-        role={hasHorizontalGallery ? 'region' : undefined}
-        aria-label={hasHorizontalGallery ? 'Project gallery. Scroll vertically on desktop or swipe horizontally to explore projects.' : undefined}
-        tabIndex={hasHorizontalGallery ? 0 : undefined}
-      >
-        <div
-          ref={projectGridRef}
-          className={hasHorizontalGallery ? 'projects-horizontal-track items-stretch' : 'grid items-stretch gap-6 md:grid-cols-2'}
-        >
-          {filtered.map((p, idx) => {
-            const isBentoWide = idx === 0 && Boolean(p.featured) && filtered.length > 1
-            return (
-              <Reveal
-                key={p.id || idx}
-                delay={idx * 0.05}
-                className="project-horizontal-slide h-full"
-              >
-                <ProjectCard project={p} isBentoWide={isBentoWide} onOpen={setSelected} />
-              </Reveal>
-            )
-          })}
-        </div>
+      <div ref={projectGridRef} className="grid items-stretch gap-6 md:grid-cols-2">
+        {filtered.map((p, idx) => {
+          const isBentoWide = idx === 0 && Boolean(p.featured) && filtered.length > 1
+          return (
+            <Reveal
+              key={p.id || idx}
+              delay={idx * 0.05}
+              className={`h-full ${isBentoWide ? 'md:col-span-2' : ''}`}
+            >
+              <ProjectCard project={p} isBentoWide={isBentoWide} onOpen={setSelected} />
+            </Reveal>
+          )
+        })}
       </div>
 
       <AnimatePresence>

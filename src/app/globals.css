@@ -156,49 +156,6 @@ body {
   display: block;
 }
 
-.projects-horizontal-viewport {
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-color: var(--accent) var(--line);
-  scrollbar-width: thin;
-}
-
-.projects-horizontal-track {
-  display: flex;
-  width: max-content;
-  min-width: 100%;
-  align-items: stretch;
-  gap: 1rem;
-}
-
-.projects-horizontal-track > .project-horizontal-slide {
-  flex: 0 0 min(86vw, 420px);
-  scroll-snap-align: start;
-}
-
-@media (min-width: 640px) {
-  .projects-horizontal-track > .project-horizontal-slide {
-    flex-basis: min(68vw, 720px);
-  }
-}
-
-@media (min-width: 1024px) {
-  .projects-horizontal-viewport--pinned {
-    overflow: hidden;
-    overscroll-behavior: auto;
-    scroll-snap-type: none;
-    touch-action: pan-y;
-  }
-
-  .projects-horizontal-track--pinned > .project-horizontal-slide {
-    flex-basis: min(58vw, 760px);
-    scroll-snap-align: none;
-  }
-}
-
 .project-marquee {
   position: relative;
   width: 100%;

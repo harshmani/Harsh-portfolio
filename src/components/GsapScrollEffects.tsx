@@ -58,48 +58,7 @@ export default function GsapScrollEffects() {
               trigger: section,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: calmMotion ? 1.6 : 1,
-            },
-          },
-        )
-
-        // Keep the pinned horizontal project gallery stable while the other
-        // full-screen sections gently come into focus and pass the viewport.
-        if (section.id === 'projects') return
-
-        gsap.fromTo(
-          section,
-          {
-            scale: calmMotion ? 0.99 : 0.965,
-            autoAlpha: calmMotion ? 0.97 : 0.88,
-            transformOrigin: 'center center',
-          },
-          {
-            scale: 1,
-            autoAlpha: 1,
-            ease: 'none',
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: section,
-              start: 'top bottom',
-              end: 'top 16%',
-              scrub: calmMotion ? 1.7 : 1,
-            },
-          },
-        )
-        gsap.fromTo(
-          section,
-          { scale: 1, autoAlpha: 1 },
-          {
-            scale: calmMotion ? 1 : 0.985,
-            autoAlpha: calmMotion ? 1 : 0.92,
-            ease: 'none',
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: section,
-              start: 'bottom 82%',
-              end: 'bottom top',
-              scrub: calmMotion ? 1.7 : 1,
+            scrub: calmMotion ? 1.6 : 1,
             },
           },
         )
