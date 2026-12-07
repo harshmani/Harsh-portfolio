@@ -31,13 +31,13 @@ export default function InkEffects({ children }: { children: ReactNode }): React
   const reduceMotion = useSafeReducedMotion()
   const lowFx = useAppSelector((state) => state.theme.lowFx)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [showIntroDrop, setShowIntroDrop] = useState(false)
+  const [showIntroLoader, setShowIntroLoader] = useState(false)
   const isAdmin = pathname.startsWith('/admin')
 
   useEffect(() => {
     if (isAdmin || reduceMotion || lowFx) return
-    setShowIntroDrop(true)
-    const timer = window.setTimeout(() => setShowIntroDrop(false), 3300)
+    setShowIntroLoader(true)
+    const timer = window.setTimeout(() => setShowIntroLoader(false), 900)
     return () => window.clearTimeout(timer)
   }, [isAdmin, pathname, reduceMotion, lowFx])
 
@@ -298,11 +298,13 @@ export default function InkEffects({ children }: { children: ReactNode }): React
 
   return (
     <>
-      <div className={`ink-site-content${!isAdmin && !reduceMotion && !lowFx ? ' ink-site-content--arrival' : ''}`}>
-        {children}
-      </div>
-      {!isAdmin && !reduceMotion && !lowFx && showIntroDrop && (
-        <span className="ink-onload-drop" aria-hidden="true" />
+      {children}
+      {!isAdmin && !reduceMotion && showIntroLoader && (
+        <div className="cosmic-page-loader" role="status" aria-label="Loading portfolio">
+          <span className="cosmic-page-loader__orbit" aria-hidden="true">
+            <span className="cosmic-page-loader__core" />
+          </span>
+        </div>
       )}
       <svg className="ink-filter-definitions" aria-hidden="true" focusable="false">
         <defs>

@@ -221,61 +221,42 @@ select {
   mix-blend-mode: multiply;
 }
 
-.ink-site-content--arrival {
-  animation: cosmic-site-arrival 2.8s cubic-bezier(0.18, 0.7, 0.22, 1) 350ms both;
-}
-
-.ink-site-content--arrival { clip-path: circle(150% at 50% 46%); }
-
-@keyframes cosmic-site-arrival {
-  from { clip-path: circle(0% at 50% 46%); }
-  62% { clip-path: circle(72% at 50% 46%); }
-  to { clip-path: circle(150% at 50% 46%); }
-}
-
-.ink-onload-drop {
+.cosmic-page-loader {
   position: fixed;
-  z-index: 36;
-  top: 3vh;
-  left: 50%;
-  width: min(92vw, 1120px);
-  height: min(84vh, 760px);
-  transform: translateX(-50%);
-  background: url('/images/cosmic-ink-cloud.jpg') center / contain no-repeat;
-  filter: drop-shadow(0 0 50px rgba(0, 240, 255, 0.4));
-  mix-blend-mode: screen;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(3px);
+  animation: cosmic-loader-appear 180ms ease-out both;
   pointer-events: none;
-  animation: cosmic-nebula-impact 3.1s cubic-bezier(0.16, 0.74, 0.18, 1) forwards;
 }
 
-.ink-onload-drop::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: clamp(44px, 7vw, 100px);
-  height: clamp(70px, 11vw, 152px);
-  border-radius: 54% 46% 52% 48% / 64% 64% 36% 36%;
-  background: radial-gradient(ellipse at 32% 22%, #e6ffff 0 5%, #66fff5 20%, #06b6d4 52%, #164e9a 82%, transparent 100%);
-  box-shadow: 0 0 24px #00f0ff, 0 0 75px rgba(0, 240, 255, 0.72), 0 0 150px rgba(125, 55, 245, 0.42);
-  transform: translate(-50%, -120vh) scale(.8, 1.15);
-  animation: cosmic-drop-fall 1.12s cubic-bezier(.46, 0, .8, .5) forwards;
+.cosmic-page-loader__orbit {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 2px solid var(--line);
+  border-top-color: var(--secondary);
+  border-right-color: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 18px var(--accent-soft), inset 0 0 12px var(--secondary-soft);
+  animation: cosmic-loader-spin 850ms linear infinite;
 }
 
-@keyframes cosmic-drop-fall {
-  0% { opacity: 0; transform: translate(-50%, -120vh) scale(.7, 1.3); }
-  18% { opacity: 1; }
-  78% { opacity: 1; transform: translate(-50%, 24vh) scale(1, 1.2); }
-  88% { opacity: 1; transform: translate(-50%, 20vh) scale(1.5, .52); }
-  100% { opacity: 0; transform: translate(-50%, 25vh) scale(2, .18); }
+.cosmic-page-loader__core {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--secondary);
+  box-shadow: 0 0 12px var(--secondary), 0 0 22px var(--secondary-glow);
 }
 
-@keyframes cosmic-nebula-impact {
-  0%, 28% { opacity: 0; transform: translateX(-50%) scale(.035); }
-  40% { opacity: .94; transform: translateX(-50%) scale(.14); }
-  72% { opacity: .72; transform: translateX(-50%) scale(1.12); }
-  100% { opacity: 0; transform: translateX(-50%) scale(1.6); }
-}
+@keyframes cosmic-loader-spin { to { transform: rotate(360deg); } }
+@keyframes cosmic-loader-appear { from { opacity: 0; } to { opacity: 1; } }
 
 .ink-water-contact {
   position: fixed;
@@ -323,13 +304,6 @@ select {
   opacity: 0.52;
 }
 
-@keyframes ink-onload-drop {
-  0% { transform: translate(-50%, -8vh) scale(0.35, 0.7); opacity: 0; }
-  12% { opacity: 1; }
-  82% { transform: translate(-50%, 11vh) scale(1.05, 1.45); opacity: 1; }
-  100% { transform: translate(-50%, 12vh) scale(2.4, 0.55); opacity: 0; }
-}
-
 @keyframes ink-contact-pool {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.22, 0.32); }
   12% { opacity: 0.58; }
@@ -350,9 +324,9 @@ select {
 
 @media (prefers-reduced-motion: reduce) {
   .ink-interaction-canvas { display: none; }
-  .ink-onload-drop { display: none; }
   .ink-water-contact { display: none; }
-  .ink-site-content--arrival { animation: none; clip-path: none; }
+  .cosmic-page-loader,
+  .cosmic-page-loader__orbit { animation: none; }
 }
 
 .font-display {
