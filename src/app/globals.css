@@ -234,28 +234,15 @@ select {
   pointer-events: none;
 }
 
-.cosmic-page-loader__orbit {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border: 2px solid var(--line);
-  border-top-color: var(--secondary);
-  border-right-color: var(--accent);
-  border-radius: 50%;
-  box-shadow: 0 0 18px var(--accent-soft), inset 0 0 12px var(--secondary-soft);
-  animation: cosmic-loader-spin 850ms linear infinite;
+.cosmic-page-loader__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  box-shadow: 0 0 24px var(--accent-glow);
+  animation: cosmic-loader-breathe 1.1s ease-in-out infinite alternate;
 }
 
-.cosmic-page-loader__core {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--secondary);
-  box-shadow: 0 0 12px var(--secondary), 0 0 22px var(--secondary-glow);
-}
-
-@keyframes cosmic-loader-spin { to { transform: rotate(360deg); } }
+@keyframes cosmic-loader-breathe { to { transform: scale(1.06); filter: brightness(1.12); } }
 @keyframes cosmic-loader-appear { from { opacity: 0; } to { opacity: 1; } }
 
 .ink-water-contact {
@@ -287,17 +274,6 @@ select {
   animation-delay: 90ms;
 }
 
-.ink-water-contact--intro {
-  width: 34px;
-  height: 34px;
-  animation-duration: 1.72s;
-}
-
-.ink-water-contact--intro::before,
-.ink-water-contact--intro::after {
-  animation-duration: 1.72s;
-}
-
 .ink-water-contact--calm,
 .ink-water-contact--calm::before,
 .ink-water-contact--calm::after {
@@ -314,7 +290,6 @@ select {
 .cosmic-terminal-backdrop { background: rgba(2, 5, 12, .76); backdrop-filter: blur(14px); }
 .cosmic-modal { border: 1px solid var(--line); background: linear-gradient(145deg, rgba(15, 22, 39, .98), rgba(7, 11, 20, .98)); box-shadow: 0 30px 100px rgba(0, 0, 0, .6), 0 0 40px var(--accent-soft); }
 .cosmic-map-node { box-shadow: 0 0 22px var(--accent-glow); }
-.cosmic-shockwave { transform-origin: center; }
 
 @keyframes ink-contact-ring {
   0% { opacity: 0; transform: scale(0.24, 0.2) rotate(-8deg); }
@@ -326,7 +301,7 @@ select {
   .ink-interaction-canvas { display: none; }
   .ink-water-contact { display: none; }
   .cosmic-page-loader,
-  .cosmic-page-loader__orbit { animation: none; }
+  .cosmic-page-loader__icon { animation: none; }
 }
 
 .font-display {

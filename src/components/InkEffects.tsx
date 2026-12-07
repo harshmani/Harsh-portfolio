@@ -23,7 +23,6 @@ type WaterImpact = {
   life: number
   color: string
   seed: number
-  shockwave?: boolean
 }
 
 export default function InkEffects({ children }: { children: ReactNode }): ReactElement {
@@ -96,12 +95,12 @@ export default function InkEffects({ children }: { children: ReactNode }): React
         .filter(Boolean)
     }
 
-    const showContactRipple = (x: number, y: number, touch: boolean, intro = false) => {
+    const showContactRipple = (x: number, y: number, touch: boolean) => {
       const now = performance.now()
-      if (!intro && now - lastContactAt < (touch ? 150 : 90)) return
+      if (now - lastContactAt < (touch ? 150 : 90)) return
       lastContactAt = now
       const ripple = document.createElement('span')
-      ripple.className = `ink-water-contact${intro ? ' ink-water-contact--intro' : ''}${lowFx ? ' ink-water-contact--calm' : ''}`
+      ripple.className = `ink-water-contact${lowFx ? ' ink-water-contact--calm' : ''}`
       ripple.style.left = `${x}px`
       ripple.style.top = `${y}px`
       ripple.style.setProperty('--ink-contact-color', getColors()[0] || '#e11d48')
@@ -109,7 +108,7 @@ export default function InkEffects({ children }: { children: ReactNode }): React
       const timer = window.setTimeout(() => {
         ripple.remove()
         contactTimers.delete(ripple)
-      }, intro ? 1800 : 1200)
+      }, 1200)
       contactTimers.set(ripple, timer)
       while (contactTimers.size > 14) {
         const oldest = contactTimers.keys().next().value as HTMLElement | undefined
@@ -131,12 +130,13 @@ export default function InkEffects({ children }: { children: ReactNode }): React
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
     }
 
-    const spawn = (x: number, y: number, touch: boolean, intro = false, shockwave = false) => {
+    const spawn = (x: number, y: number, touch: boolean) => {
       const colors = getColors()
       if (!colors.length) return
-      impacts.push({ x, y, age: 0, life: intro ? 1650 : shockwave ? 1420 : touch ? 850 : 1050, color: colors[Math.floor(Math.random() * colors.length)], seed: Math.random() * Math.PI * 2, shockwave })
-      const count = intro ? (lowFx ? 18 : 34) : shockwave ? (lowFx ? 20 : 58) : touch ? (lowFx ? 8 : 15) : (lowFx ? 6 : 10)
-      for (let index = 0; index < count && particles.length < 320; index += 1) {
+      const life = touch ? 850 : 1050
+      impacts.push({ x, y, age: 0, life, color: colors[Math.floor(Math.random() * colors.length)], seed: Math.random() * Math.PI * 2 })
+      const count = lowFx ? 2 : touch ? 4 : 5
+      for (let index = 0; index < count && particles.length < 72; index += 1) {
         const angle = Math.random() * Math.PI * 2
         const speed = 0.12 + Math.random() * (touch ? 0.62 : 0.48)
         particles.push({
@@ -146,7 +146,7 @@ export default function InkEffects({ children }: { children: ReactNode }): React
           vy: Math.sin(angle) * speed,
           age: 0,
           life: 850 + Math.random() * 850,
-          radius: intro ? 8 + Math.random() * (lowFx ? 12 : 18) : 5 + Math.random() * (lowFx ? 8 : 12),
+          radius: 5 + Math.random() * (lowFx ? 5 : 8),
           color: colors[Math.floor(Math.random() * colors.length)],
         })
       }
@@ -173,7 +173,7 @@ export default function InkEffects({ children }: { children: ReactNode }): React
         }
         for (let ring = 0; ring < 3; ring += 1) {
           const phase = (progress + ring * 0.13) % 1
-          const radius = 9 + phase * (impact.shockwave ? Math.max(width, height) * 0.88 : touchRadius(impact.life))
+          const radius = 9 + phase * touchRadius(impact.life)
           context.beginPath()
           for (let point = 0; point <= 40; point += 1) {
             const angle = (point / 40) * Math.PI * 2
@@ -244,12 +244,11 @@ export default function InkEffects({ children }: { children: ReactNode }): React
       const isTouch = event.pointerType === 'touch'
       if (event.pointerType !== 'mouse' && !isTouch) return
       if (isTouch && event.type === 'pointermove' && event.buttons === 0) return
-      const isClick = event.type === 'pointerdown'
-      if (!isClick && now - lastPointerAt < (isTouch ? 85 : 38)) return
+      if (now - lastPointerAt < (isTouch ? 140 : 90)) return
       lastPointerAt = now
       disturb(event.target)
       showContactRipple(event.clientX, event.clientY, isTouch)
-      spawn(event.clientX, event.clientY, isTouch, false, isClick)
+      spawn(event.clientX, event.clientY, isTouch)
     }
     const onVisibilityChange = () => {
       paused = document.hidden
@@ -263,21 +262,12 @@ export default function InkEffects({ children }: { children: ReactNode }): React
     }
 
     resize()
-    const introTimer = window.setTimeout(() => {
-      if (!paused) {
-        showContactRipple(width * 0.5, height * 0.44, false, true)
-        spawn(width * 0.5, height * 0.44, false, true)
-      }
-    }, 1120)
     window.addEventListener('resize', resize, { passive: true })
     window.addEventListener('pointermove', onPointer, { passive: true })
-    window.addEventListener('pointerdown', onPointer, { passive: true })
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
-      window.clearTimeout(introTimer)
       window.removeEventListener('resize', resize)
       window.removeEventListener('pointermove', onPointer)
-      window.removeEventListener('pointerdown', onPointer)
       document.removeEventListener('visibilitychange', onVisibilityChange)
       distortionTimers.forEach((timer, element) => {
         window.clearTimeout(timer)
@@ -301,9 +291,7 @@ export default function InkEffects({ children }: { children: ReactNode }): React
       {children}
       {!isAdmin && !reduceMotion && showIntroLoader && (
         <div className="cosmic-page-loader" role="status" aria-label="Loading portfolio">
-          <span className="cosmic-page-loader__orbit" aria-hidden="true">
-            <span className="cosmic-page-loader__core" />
-          </span>
+          <img className="cosmic-page-loader__icon" src="/icon-192.png" alt="" width="48" height="48" />
         </div>
       )}
       <svg className="ink-filter-definitions" aria-hidden="true" focusable="false">
