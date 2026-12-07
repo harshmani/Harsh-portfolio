@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useState, ReactElement } from 'react'
-import { motion } from 'framer-motion'
 import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
 import { Profile, ReorderableSectionKey } from '@/types/content'
 
@@ -94,34 +93,31 @@ export default function SectionProgressRail({
             type="button"
             onClick={() => jumpTo(s.id)}
             aria-label={`Jump to ${s.label}`}
-            className="group relative flex min-h-10 items-center gap-2 px-1.5"
-            aria-current={isActive ? 'location' : undefined}
+            className="group relative flex items-center gap-2 py-0.5 px-1"
           >
             <span
               className={`pointer-events-none rounded-md border border-[var(--line)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10px] font-bold shadow-md transition-all ${
                 isActive
-                  ? 'opacity-100 text-[var(--accent)]'
+                  ? 'opacity-0 group-hover:opacity-100 text-[var(--accent)]'
                   : 'opacity-0 group-hover:opacity-100 text-[var(--text)]'
               } absolute right-full mr-2 whitespace-nowrap`}
             >
               {s.code} · {s.label}
             </span>
             <span
-                className={`font-mono text-[11px] font-bold transition-colors ${
+              className={`font-mono text-[9px] font-bold transition-colors ${
                 isActive ? 'text-[var(--accent)]' : 'text-[var(--muted)] group-hover:text-[var(--text)]'
               }`}
             >
               {s.code}
             </span>
-            {isActive ? (
-              <motion.span
-                layoutId="section-progress-marker"
-                className="h-2 w-4 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent-glow)]"
-                transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-              />
-            ) : (
-              <span className="h-2 w-2 rounded-full bg-[var(--line)] transition-colors group-hover:bg-[var(--secondary)]" />
-            )}
+            <span
+              className={`h-2 rounded-full transition-all ${
+                isActive
+                  ? 'w-4 bg-[var(--accent)] shadow-[0_0_8px_var(--accent-glow)]'
+                  : 'w-2 bg-[var(--line)] group-hover:bg-[var(--secondary)]'
+              }`}
+            />
           </button>
         )
       })}

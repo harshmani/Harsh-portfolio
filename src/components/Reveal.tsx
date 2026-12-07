@@ -1,6 +1,8 @@
 'use client'
 
 import { ReactNode, CSSProperties, ReactElement } from 'react'
+import { motion } from 'framer-motion'
+import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 
 interface RevealProps {
   children: ReactNode
@@ -15,15 +17,18 @@ export default function Reveal({
   delay = 0,
   style,
 }: RevealProps): ReactElement {
+  const reduce = useSafeReducedMotion()
+
   return (
-    <div
-      data-gsap-content
-      data-project-flip
+    <motion.div
       className={className}
       style={style}
-      data-gsap-delay={delay || undefined}
+      initial={reduce ? false : { opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.48, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
-    </div>
+    </motion.div>
   )
 }

@@ -13,23 +13,17 @@ import {
   User,
   X,
 } from 'lucide-react'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, ReactElement } from 'react'
+import { useEffect, useMemo, useRef, useState, ReactElement } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import axios from 'axios'
-import { gsap } from 'gsap'
-import { Flip } from 'gsap/Flip'
 import SpotlightCard from './SpotlightCard'
 import TitleCard from './TitleCard'
 import Reveal from './Reveal'
 import ProjectBlueprintVisual from './ProjectBlueprintVisual'
-import ProjectShowreel from './ProjectShowreel'
 import { useSiteToast } from './SiteToast'
-import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { ProjectItem, SectionHeadingConfig } from '@/types/content'
-
-gsap.registerPlugin(Flip)
 
 function trackProjectClick(id: string) {
   axios.post('/api/analytics', { type: 'project', id }).catch(() => {})
@@ -66,22 +60,19 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
         trackProjectClick(project.id)
         onOpen(project)
       }}
-      className="group w-full min-w-0 cursor-pointer"
+      className="cursor-pointer w-full min-w-0"
     >
       {project.image ? (
-        <div data-gsap-image className="project-screenshot w-full overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg-elevated)] aspect-[16/9] shadow-md">
+        <div className="w-full overflow-hidden rounded-xl border border-[var(--line)] bg-[#090d16] aspect-[16/9] shadow-md">
           <img
             src={project.image}
             alt={project.title}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
+            className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
             loading="lazy"
-            decoding="async"
           />
         </div>
       ) : (
-        <div data-gsap-image className="project-screenshot w-full aspect-[16/9] overflow-hidden">
-          <ProjectBlueprintVisual project={project} compact={!isBentoWide} />
-        </div>
+        <ProjectBlueprintVisual project={project} compact={!isBentoWide} />
       )}
     </div>
   )
@@ -89,7 +80,7 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
   return (
     <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)]">
       <div
-        className={`flex h-full flex-col p-4 sm:p-6 md:p-7 ${
+        className={`flex h-full flex-col p-5 sm:p-6 md:p-7 ${
           isBentoWide ? 'lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:items-center' : ''
         }`}
       >
@@ -102,31 +93,31 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
                 {isCompany && (
-                  <span className="anime-badge anime-badge--cyan text-[10px] py-1 px-2">
+                  <span className="anime-badge anime-badge--cyan text-[9px] sm:text-[10px] py-0.5 px-2">
                     <Building2 size={10} />
                     <span>COMPANY BUILD</span>
                   </span>
                 )}
                 {isIndividual && (
-                  <span className="anime-badge anime-badge--purple text-[10px] py-1 px-2">
+                  <span className="anime-badge anime-badge--purple text-[9px] sm:text-[10px] py-0.5 px-2">
                     <User size={10} />
                     <span>INDEPENDENT BUILD</span>
                   </span>
                 )}
                 {isOpenSource && (
-                  <span className="anime-badge text-[10px] py-1 px-2">
+                  <span className="anime-badge text-[9px] sm:text-[10px] py-0.5 px-2">
                     <Globe size={10} />
                     <span>OPEN SOURCE</span>
                   </span>
                 )}
                 {!isCompany && !isIndividual && !isOpenSource && (
-                  <span className="anime-badge text-[10px] py-1 px-2">
+                  <span className="anime-badge text-[9px] sm:text-[10px] py-0.5 px-2">
                     SHIPPED BUILD
                   </span>
                 )}
 
                 {project.featured && (
-                  <span className="anime-badge anime-badge--purple text-[10px] py-1 px-2">
+                  <span className="anime-badge anime-badge--purple text-[9px] sm:text-[10px] py-0.5 px-2">
                     FEATURED
                   </span>
                 )}
@@ -146,7 +137,7 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
               {project.showCommentary && project.commentary ? (
                 <button
                   type="button"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] border border-[var(--line-glow)] text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+                  className="rounded-xl p-2 bg-[var(--accent-soft)] border border-[var(--line-glow)] text-[var(--accent)] transition-all hover:scale-105"
                   aria-label="Creator notes"
                   onClick={() => setTip(!tip)}
                   onMouseEnter={() => setTip(true)}
@@ -163,7 +154,7 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
                 }}
                 aria-label={`Inspect ${project.title}`}
                 title="Inspect details"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--secondary)] transition-all"
+                className="rounded-xl p-2 border border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--secondary)] transition-all"
               >
                 <Maximize2 size={14} />
               </button>
@@ -171,9 +162,9 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
           </div>
 
           <div className="mb-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/70 p-2.5">
-            <span className="mr-1 inline-flex min-h-8 items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-1 text-[11px] font-mono font-bold text-[var(--accent)]"><span className="opacity-80">ROLE</span>{projectRole}</span>
-            {primaryImpact && <span className="inline-flex min-h-8 items-center gap-1 rounded-md bg-[var(--secondary-soft)] px-2 py-1 text-[11px] font-mono font-bold text-[var(--secondary)]"><span className="text-sm">{primaryImpact.value}</span><span>{primaryImpact.metric}</span></span>}
-            {(project.tech || []).map((technology) => <span key={technology} className="rounded-md border border-[var(--line)] px-2 py-1 text-[11px] font-mono text-[var(--text-secondary)]">{technology}</span>)}
+            <span className="mr-1 inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-1 text-[10px] font-mono font-bold text-[var(--accent)]"><span className="opacity-70">ROLE</span>{projectRole}</span>
+            {primaryImpact && <span className="inline-flex items-center gap-1 rounded-md bg-[var(--secondary-soft)] px-2 py-1 text-[10px] font-mono font-bold text-[var(--secondary)]"><span className="text-sm">{primaryImpact.value}</span><span>{primaryImpact.metric}</span></span>}
+            {(project.tech || []).map((technology) => <span key={technology} className="rounded-md border border-[var(--line)] px-2 py-1 text-[10px] font-mono text-[var(--text-secondary)]">{technology}</span>)}
           </div>
 
           {tip && project.commentary ? (
@@ -200,7 +191,7 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
             </div>
           ) : null}
 
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 pt-4">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 pt-2">
             {isCompany ? (
               <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted)]">
                 <Building2 size={12} className="text-[var(--secondary)] shrink-0" />
@@ -214,7 +205,7 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => trackProjectClick(project.id)}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] border border-[var(--line-glow)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] transition-colors hover:border-[var(--accent)]"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] border border-[var(--line-glow)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] hover:scale-105 transition-transform"
                   >
                     <ExternalLink size={12} />
                     <span>Live System</span>
@@ -226,7 +217,7 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => trackProjectClick(project.id)}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--secondary)] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--secondary)] transition-colors"
                   >
                     <GitBranch size={12} />
                     <span>Repository</span>
@@ -238,7 +229,7 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
             <Link
               href={`/projects/${encodeURIComponent(project.id)}`}
               onClick={() => trackProjectClick(project.id)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-mono font-bold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-mono font-bold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
             >
               <span>Case Study</span>
               <ExternalLink size={11} />
@@ -267,27 +258,13 @@ export default function Projects({
   const [filter, setFilter] = useState('all')
   const [selected, setSelected] = useState<ProjectItem | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
-  const projectGridRef = useRef<HTMLDivElement>(null)
-  const pendingFlip = useRef<Flip.FlipState | null>(null)
   const { showToast } = useSiteToast()
-  const reduceMotion = useSafeReducedMotion()
-
-  const captureProjectLayout = () => {
-    const cards = projectGridRef.current?.querySelectorAll('[data-project-flip]')
-    if (!reduceMotion && cards?.length) pendingFlip.current = Flip.getState(cards)
-  }
-
-  const updateFilter = (nextFilter: string) => {
-    captureProjectLayout()
-    setFilter(nextFilter)
-  }
 
   useEffect(() => {
-    if (externalFilter && externalFilter !== filter) {
-      captureProjectLayout()
+    if (externalFilter) {
       setFilter(externalFilter)
     }
-  }, [externalFilter, filter])
+  }, [externalFilter])
 
   useEffect(() => {
     if (!selected) return
@@ -344,27 +321,6 @@ export default function Projects({
     })
   }, [visibleProjects, search, filter])
 
-  useLayoutEffect(() => {
-    const state = pendingFlip.current
-    pendingFlip.current = null
-    if (!state || reduceMotion) return
-
-    const transition = Flip.from(state, {
-      duration: 0.48,
-      ease: 'power2.inOut',
-      stagger: 0.035,
-      prune: true,
-      onEnter: (elements) => gsap.fromTo(
-        elements,
-        { autoAlpha: 0, scale: 0.98 },
-        { autoAlpha: 1, scale: 1, duration: 0.3, stagger: 0.03, ease: 'power2.out' },
-      ),
-    })
-    return () => {
-      transition.kill()
-    }
-  }, [filtered, reduceMotion])
-
   const h = { ...DEFAULT_SECTION_HEADINGS.projects, ...(heading || {}) }
 
   const shareProject = (p: ProjectItem) => {
@@ -391,10 +347,7 @@ export default function Projects({
             <input
               type="text"
               value={search}
-              onChange={(e) => {
-                captureProjectLayout()
-                setSearch(e.target.value)
-              }}
+              onChange={(e) => setSearch(e.target.value)}
               placeholder="Search systems or tech stack..."
               className="anime-search-input text-xs sm:text-sm"
             />
@@ -410,7 +363,7 @@ export default function Projects({
                 key={chip.id}
                 type="button"
                 onClick={() => {
-                  updateFilter(chip.id)
+                  setFilter(chip.id)
                   onClearExternalFilter?.()
                 }}
                 className={`anime-filter-chip text-[11px] sm:text-xs ${
@@ -425,7 +378,7 @@ export default function Projects({
                 key={t}
                 type="button"
                 onClick={() => {
-                  updateFilter(t)
+                  setFilter(t)
                   onClearExternalFilter?.()
                 }}
                 className={`anime-filter-chip text-[11px] sm:text-xs ${
@@ -442,7 +395,7 @@ export default function Projects({
                 <button
                   type="button"
                   onClick={() => {
-                    updateFilter('all')
+                    setFilter('all')
                     onClearExternalFilter?.()
                   }}
                   className="anime-filter-chip anime-filter-chip--active text-[11px] sm:text-xs"
@@ -454,22 +407,14 @@ export default function Projects({
         </div>
       )}
 
-      <ProjectShowreel
-        projects={filtered}
-        onOpen={(project) => {
-          trackProjectClick(project.id)
-          setSelected(project)
-        }}
-      />
-
-      <div ref={projectGridRef} className="grid items-stretch gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         {filtered.map((p, idx) => {
           const isBentoWide = idx === 0 && Boolean(p.featured) && filtered.length > 1
           return (
             <Reveal
               key={p.id || idx}
               delay={idx * 0.05}
-              className={`h-full ${isBentoWide ? 'md:col-span-2' : ''}`}
+              className={isBentoWide ? 'md:col-span-2' : ''}
             >
               <ProjectCard project={p} isBentoWide={isBentoWide} onOpen={setSelected} />
             </Reveal>
@@ -480,9 +425,9 @@ export default function Projects({
       <AnimatePresence>
         {selected && (
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0 }}
+            initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0 }}
+            exit={{ opacity: 0 }}
             role="dialog"
             aria-modal="true"
             aria-label={selected.title}
@@ -490,9 +435,9 @@ export default function Projects({
             onClick={() => setSelected(null)}
           >
             <motion.div
-              initial={reduceMotion ? false : { opacity: 0, scale: 0.98, y: 8 }}
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, scale: 0.98, y: 8 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
               className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--bg-elevated)] p-5 sm:p-7 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
@@ -517,7 +462,7 @@ export default function Projects({
                     onClick={() => shareProject(selected)}
                     aria-label="Copy project link"
                     title="Share link"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] transition-colors hover:text-[var(--accent)] hover:border-[var(--accent)]"
+                    className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2 text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)]"
                   >
                     <Share2 size={16} />
                   </button>
@@ -526,7 +471,7 @@ export default function Projects({
                     type="button"
                     onClick={() => setSelected(null)}
                     aria-label="Close modal"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] transition-colors hover:text-[var(--text)]"
+                    className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2 text-[var(--muted)] hover:text-[var(--text)]"
                   >
                     <X size={16} />
                   </button>

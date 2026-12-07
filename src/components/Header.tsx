@@ -1,6 +1,6 @@
 'use client'
 
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState, MouseEvent, ReactElement } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -21,7 +21,6 @@ import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { toggleCustomCursor, toggleLowFx, toggleTheme } from '@/store/features/themeSlice'
 import { Profile, ReorderableSectionKey } from '@/types/content'
-import { scrollToSection } from '@/lib/scrollToSection'
 
 interface HeaderProps {
   profile?: Profile | null
@@ -58,7 +57,6 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
   const mode = useAppSelector((s) => s.theme.mode)
   const lowFx = useAppSelector((s) => s.theme.lowFx)
   const customCursor = useAppSelector((s) => s.theme.customCursor)
-  const prefersReducedMotion = useReducedMotion()
 
   const sv = profile?.sectionVisibility
   const order = profile?.sectionOrder?.length ? profile.sectionOrder : DEFAULT_SECTION_ORDER
@@ -80,8 +78,11 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
   const brandTagline = profile?.themeConfig?.brandTagline || '// SOFTWARE ARCHITECT'
 
   const scrollToTarget = (targetId: string) => {
-    scrollToSection(targetId)
-    setActive(targetId)
+    const el = document.getElementById(targetId)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      setActive(targetId)
+    }
   }
 
   const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -163,7 +164,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
               {brandName}
               <span className="text-[var(--accent)]">.DEV</span>
             </span>
-            <span className="font-mono text-[10px] font-bold tracking-wider text-[var(--muted)] uppercase truncate max-w-[125px] sm:max-w-[170px]">
+            <span className="font-mono text-[8px] sm:text-[9px] font-bold tracking-widest text-[var(--muted)] uppercase truncate max-w-[125px] sm:max-w-[170px]">
               {brandTagline}
             </span>
           </div>
@@ -177,17 +178,14 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
           {links.map((l) => {
             const isActive = active === l.href.slice(1)
             return (
-              <motion.a
+              <a
                 key={l.href}
                 href={l.href}
                 onClick={(e) => handleNavClick(e, l.href)}
-                aria-current={isActive ? 'location' : undefined}
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ duration: 0.16, ease: 'easeOut' }}
-                className={`relative min-h-10 px-3 py-2 rounded-full text-[11px] xl:text-xs tracking-wide transition-colors whitespace-nowrap no-underline ${
+                style={isActive ? { color: '#ffffff' } : undefined}
+                className={`relative px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold tracking-wide transition-colors whitespace-nowrap no-underline ${
                   isActive
-                    ? 'font-bold text-[var(--text)]'
+                    ? '!text-white'
                     : 'text-[var(--text)]/80 hover:text-[var(--text)] hover:bg-[var(--surface-soft)]'
                 }`}
               >
@@ -196,15 +194,14 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                     layoutId="activeNavTab"
                     className="absolute inset-0 rounded-full shadow-sm"
                     style={{
-                      background: 'var(--accent-soft)',
-                      border: '1px solid var(--accent)',
-                      boxShadow: '0 4px 14px -2px var(--accent-soft)',
+                      background: 'var(--accent)',
+                      boxShadow: '0 4px 14px -2px var(--accent-glow)',
                     }}
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                   />
                 )}
                 <span className="relative z-10">{l.label}</span>
-              </motion.a>
+              </a>
             )
           })}
         </nav>
@@ -233,7 +230,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
             aria-pressed={lowFx}
             aria-label={lowFx ? 'Calm viewing mode is on. Switch to full space effects' : 'Switch to calm viewing mode'}
             title={lowFx ? 'Calm view on — click for full space effects' : 'Calm view off — click to reduce motion'}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all ${lowFx ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--text)]'}`}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all ${lowFx ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--text)]'}`}
           >
             <Zap size={14} aria-hidden="true" />
           </button>
@@ -246,7 +243,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
               title="Display & FX Preferences"
               aria-label="Display & FX Preferences"
               aria-expanded={prefsOpen}
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-all ${
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all ${
                 prefsOpen || lowFx
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                   : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--text)]'
@@ -335,20 +332,10 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
       </div>
 
       {/* Thin scroll progress indicator */}
-      <div className="relative h-[2px] w-full overflow-hidden bg-[var(--line)]">
+      <div className="h-[2px] w-full bg-[var(--line)]">
         <div
           className="h-full bg-gradient-to-r from-[var(--accent)] via-[var(--secondary)] to-[var(--tertiary)] transition-all duration-100"
           style={{ width: `${progress}%` }}
-        />
-        <motion.span
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 h-full w-20 bg-gradient-to-r from-transparent via-[var(--text)] to-transparent opacity-90 shadow-[0_0_8px_var(--accent-glow)]"
-          animate={prefersReducedMotion ? { x: '-20vw' } : { x: ['-20vw', '100vw'] }}
-          transition={{
-            duration: lowFx ? 9 : 5,
-            ease: 'linear',
-            repeat: prefersReducedMotion ? 0 : Infinity,
-          }}
         />
       </div>
 
@@ -363,17 +350,11 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
             transition={{ duration: 0.25 }}
           >
             <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
-              {links.map((l, index) => (
-                <motion.a
+              {links.map((l) => (
+                <a
                   key={l.href}
                   href={l.href}
                   onClick={(e) => handleNavClick(e, l.href)}
-                  aria-current={active === l.href.slice(1) ? 'location' : undefined}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 5 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ duration: 0.18, delay: index * 0.025, ease: 'easeOut' }}
                   className={`flex items-center justify-between rounded-xl border p-3 text-xs font-semibold uppercase tracking-wider transition-colors no-underline ${
                     active === l.href.slice(1)
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'
@@ -382,7 +363,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                 >
                   <span>{l.label}</span>
                   <span className="font-mono text-[10px] text-[var(--muted)]">{l.jp}</span>
-                </motion.a>
+                </a>
               ))}
 
               <button

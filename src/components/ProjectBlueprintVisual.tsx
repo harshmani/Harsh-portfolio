@@ -17,8 +17,8 @@ export default function ProjectBlueprintVisual({
   return (
     <div
       className={`relative overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg-elevated)] ${
-        compact ? 'p-3' : 'p-5'
-      } flex flex-col justify-between h-full ${compact ? 'min-h-0' : 'min-h-[170px]'}`}
+        compact ? 'p-3.5' : 'p-5'
+      } flex flex-col justify-between h-full min-h-[170px]`}
     >
       {/* Subtle Blueprint Grid */}
       <div

@@ -94,7 +94,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
 
       <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_.9fr] lg:gap-8">
         {/* Left Column */}
-        <div data-gsap-content className="flex flex-col items-start min-w-0">
+        <div className="flex flex-col items-start min-w-0">
           <div className="mb-5 flex flex-wrap items-center gap-2 max-w-full">
             <div className="anime-badge flex items-center gap-2 text-[11px] sm:text-xs py-1 px-3 max-w-full">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
@@ -113,7 +113,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
           </div>
 
           <div className="w-full">
-            <h1 data-gsap-split="chars" className="font-display text-3xl min-[400px]:text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-black tracking-tight leading-[0.95] text-[var(--text)] break-words">
+            <h1 className="font-display text-3xl min-[400px]:text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-black tracking-tight leading-[0.95] text-[var(--text)] break-words">
               {profile.name}
             </h1>
             <div className="mt-3 flex items-center gap-2.5">
@@ -127,7 +127,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
             </div>
           </div>
 
-          <p data-gsap-split="words" className="mt-5 max-w-xl text-sm sm:text-base lg:text-lg leading-relaxed text-[var(--text-secondary)]">
+          <p className="mt-5 max-w-xl text-sm sm:text-base lg:text-lg leading-relaxed text-[var(--text-secondary)]">
             {profile.tagline ||
               'Building high-scale business engines, real-time distributed platforms, and full-stack software architectures with relentless precision.'}
           </p>
@@ -135,7 +135,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
           {/* Metrics Bar */}
           <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-lg">
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-3 text-center">
-              <p data-gsap-counter className="font-display text-lg min-[400px]:text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--accent)]">
+              <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--accent)]">
                 {profile.experienceYears || '2+ Yrs'}
               </p>
               <p className="text-[9px] sm:text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
@@ -143,7 +143,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
               </p>
             </div>
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-3 text-center">
-              <p data-gsap-counter className="font-display text-lg min-[400px]:text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--secondary)]">
+              <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--secondary)]">
                 {profile.systemUptime || '99.9%'}
               </p>
               <p className="text-[9px] sm:text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
@@ -151,7 +151,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
               </p>
             </div>
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-3 text-center">
-              <p data-gsap-counter className="font-display text-lg min-[400px]:text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--tertiary)]">
+              <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--tertiary)]">
                 {profile.animeLogged || '60+'}
               </p>
               <p className="text-[9px] sm:text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
@@ -312,10 +312,10 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
         </div>
 
         {/* Right Column: Portrait Stage */}
-        <div data-gsap-content className="hero-stage flex justify-center w-full relative px-2 sm:px-0">
+        <div className="hero-stage flex justify-center w-full relative px-2 sm:px-0">
           <div className="hero-stage__backdrop" aria-hidden="true" />
 
-          <div data-gsap-hero className="hero-portrait-container w-full max-w-[330px] sm:max-w-[380px]">
+          <div className="hero-portrait-container w-full max-w-[330px] sm:max-w-[380px]">
             <SpotlightCard className="anime-portrait-frame relative p-2.5 sm:p-3">
               {hl.portraitHudTop && (
                 <div className="floating-hud-tag top-3 left-2 sm:top-6 sm:-left-4 text-[10px] sm:text-xs">
@@ -331,7 +331,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
                 </div>
               )}
 
-              <div data-gsap-image className="relative overflow-hidden rounded-xl bg-[var(--bg-elevated)] aspect-[4/4.6]">
+              <div className="relative overflow-hidden rounded-xl bg-[var(--bg-elevated)] aspect-[4/4.6]">
                 <Image
                   src={portraitSrc}
                   alt={profile.name || 'Harsh Mani Singh'}

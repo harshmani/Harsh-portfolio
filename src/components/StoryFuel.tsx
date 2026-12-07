@@ -210,7 +210,6 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
               return (
                 <motion.div
                   key={show.id || show.title}
-                  data-gsap-content
                   initial={reduce ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
