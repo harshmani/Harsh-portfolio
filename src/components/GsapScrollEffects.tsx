@@ -23,6 +23,10 @@ export default function GsapScrollEffects() {
 
     const calmMotion = lowFx
     const revealDuration = calmMotion ? 0.42 : 0.9
+    const imageInteractionCleanups: Array<() => void> = []
+    const splitTextInstances: Array<ReturnType<typeof SplitText.create>> = []
+    const canInteractWithImages =
+      !calmMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
     const context = gsap.context(() => {
       gsap.fromTo(
@@ -88,7 +92,7 @@ export default function GsapScrollEffects() {
 
       gsap.utils.toArray<HTMLElement>('[data-gsap-split]').forEach((element) => {
         const characterReveal = element.dataset.gsapSplit === 'chars'
-        SplitText.create(element, {
+        const splitText = SplitText.create(element, {
           type: characterReveal ? 'chars,lines' : 'words,lines',
           mask: 'lines',
           autoSplit: true,
@@ -114,6 +118,7 @@ export default function GsapScrollEffects() {
             })
           },
         })
+        splitTextInstances.push(splitText)
       })
 
       gsap.utils.toArray<HTMLElement>('[data-gsap-counter]').forEach((counter) => {
@@ -201,6 +206,37 @@ export default function GsapScrollEffects() {
             },
           },
         )
+
+        if (canInteractWithImages) {
+          gsap.set(image, { transformPerspective: 900, transformOrigin: 'center' })
+          const rotateXTo = gsap.quickTo(image, 'rotationX', { duration: 0.42, ease: 'power2.out' })
+          const rotateYTo = gsap.quickTo(image, 'rotationY', { duration: 0.42, ease: 'power2.out' })
+          const onPointerMove = (event: PointerEvent) => {
+            const bounds = image.getBoundingClientRect()
+            const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width))
+            const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height))
+            image.style.setProperty('--pointer-x', `${x * 100}%`)
+            image.style.setProperty('--pointer-y', `${y * 100}%`)
+            image.dataset.pointerActive = 'true'
+            rotateXTo((0.5 - y) * 2.2)
+            rotateYTo((x - 0.5) * 2.2)
+          }
+          const onPointerLeave = () => {
+            rotateXTo(0)
+            rotateYTo(0)
+            delete image.dataset.pointerActive
+          }
+
+          image.addEventListener('pointermove', onPointerMove, { passive: true })
+          image.addEventListener('pointerleave', onPointerLeave, { passive: true })
+          imageInteractionCleanups.push(() => {
+            image.removeEventListener('pointermove', onPointerMove)
+            image.removeEventListener('pointerleave', onPointerLeave)
+            image.style.removeProperty('--pointer-x')
+            image.style.removeProperty('--pointer-y')
+            delete image.dataset.pointerActive
+          })
+        }
       })
 
       gsap.utils.toArray<HTMLElement>('[data-gsap-rule]').forEach((rule) => {
@@ -218,7 +254,11 @@ export default function GsapScrollEffects() {
       })
     })
 
-    return () => context.revert()
+    return () => {
+      imageInteractionCleanups.forEach((cleanup) => cleanup())
+      splitTextInstances.forEach((splitText) => splitText.revert())
+      context.revert()
+    }
   }, [lowFx])
 
   return null

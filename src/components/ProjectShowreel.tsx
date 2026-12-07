@@ -20,7 +20,6 @@ export default function ProjectShowreel({ projects, onOpen }: ProjectShowreelPro
   const trackRef = useRef<HTMLDivElement>(null)
   const tweenRef = useRef<gsap.core.Tween | null>(null)
   const triggerRef = useRef<ScrollTrigger | null>(null)
-  const bendToRef = useRef<gsap.QuickToFunc | null>(null)
   const lowFx = useAppSelector((state) => state.theme.lowFx)
   const reduceMotion = useSafeReducedMotion()
   const shouldAnimate = projects.length > 1 && !lowFx && !reduceMotion
@@ -92,7 +91,6 @@ export default function ProjectShowreel({ projects, onOpen }: ProjectShowreelPro
 
     tweenRef.current = tween
     triggerRef.current = trigger
-    bendToRef.current = bendTo
     const onVisibilityChange = () => {
       if (document.hidden || !trigger.isActive) tween.pause()
       else tween.play()
@@ -110,7 +108,6 @@ export default function ProjectShowreel({ projects, onOpen }: ProjectShowreelPro
       gsap.set(root, { clearProps: 'transform' })
       tweenRef.current = null
       triggerRef.current = null
-      bendToRef.current = null
     }
   }, [shouldAnimate])
 

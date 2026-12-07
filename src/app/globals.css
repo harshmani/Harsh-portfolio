@@ -129,8 +129,27 @@ body {
 }
 
 .project-screenshot {
+  position: relative;
   isolation: isolate;
   box-shadow: 0 14px 36px -24px rgba(0, 0, 0, 0.75), inset 0 0 0 1px var(--line);
+}
+
+.project-screenshot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at var(--pointer-x, 50%) var(--pointer-y, 50%), var(--accent-soft), transparent 48%),
+    linear-gradient(135deg, transparent 35%, rgba(255, 255, 255, 0.055) 50%, transparent 65%);
+  mix-blend-mode: screen;
+  transition: opacity 260ms ease;
+}
+
+.project-screenshot[data-pointer-active="true"]::after {
+  opacity: 0.68;
 }
 
 .project-screenshot img {
