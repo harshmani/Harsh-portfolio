@@ -98,6 +98,47 @@ test.describe('SEO, PWA, OG Cards, and Public Routes', () => {
     expect(pageErrors).toEqual([])
     expect(consoleErrors).toEqual([])
   })
+
+  test('GSAP text, section parallax, and project reel animate in the browser', async ({ page }) => {
+    const { pageErrors, consoleErrors } = attachErrorCollectors(page)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.addInitScript(() => {
+      localStorage.setItem('anime-portfolio-low-fx', 'false')
+    })
+
+    const response = await page.goto('/', { waitUntil: 'domcontentloaded' })
+    expect(response?.status()).toBe(200)
+    await expect(page.locator('h1').first()).toBeVisible()
+    await page.waitForTimeout(1200)
+
+    const splitCharacters = await page.locator('h1 [aria-hidden="true"][style*="inline-block"]').count()
+    expect(splitCharacters).toBeGreaterThan(1)
+
+    const about = page.locator('#about')
+    await about.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(250)
+    const parallaxBefore = await about.evaluate((element) =>
+      getComputedStyle(element).getPropertyValue('--section-parallax').trim(),
+    )
+    await page.evaluate(() => window.scrollBy(0, 180))
+    await page.waitForTimeout(450)
+    const parallaxAfter = await about.evaluate((element) =>
+      getComputedStyle(element).getPropertyValue('--section-parallax').trim(),
+    )
+    expect(parallaxAfter).not.toBe(parallaxBefore)
+
+    const reel = page.locator('.project-marquee')
+    await reel.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(900)
+    const reelTrack = page.locator('.project-marquee__track')
+    const reelPositionBefore = await reelTrack.evaluate((element) => getComputedStyle(element).transform)
+    await page.waitForTimeout(900)
+    const reelPositionAfter = await reelTrack.evaluate((element) => getComputedStyle(element).transform)
+    expect(reelPositionAfter).not.toBe(reelPositionBefore)
+    expect(pageErrors).toEqual([])
+    expect(consoleErrors).toEqual([])
+  })
 })
 
 test.describe('Responsive Layout, Resume, Case Study & Novel Flows', () => {
