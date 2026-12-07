@@ -354,6 +354,11 @@ export default function Projects({
       ease: 'power2.inOut',
       stagger: 0.035,
       prune: true,
+      onEnter: (elements) => gsap.fromTo(
+        elements,
+        { autoAlpha: 0, scale: 0.98 },
+        { autoAlpha: 1, scale: 1, duration: 0.3, stagger: 0.03, ease: 'power2.out' },
+      ),
     })
     return () => {
       transition.kill()

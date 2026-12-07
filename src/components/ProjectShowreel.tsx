@@ -3,11 +3,12 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { Observer } from 'gsap/Observer'
 import { useAppSelector } from '@/store/hooks'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import { ProjectItem } from '@/types/content'
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(ScrollTrigger, Observer)
 
 interface ProjectShowreelProps {
   projects: ProjectItem[]
@@ -27,7 +28,19 @@ export default function ProjectShowreel({ projects, onOpen }: ProjectShowreelPro
   useEffect(() => {
     const track = trackRef.current
     const root = rootRef.current
-    if (!shouldAnimate || !track || !root) return
+    let savedLowFx = false
+    try {
+      savedLowFx = localStorage.getItem('anime-portfolio-low-fx') === 'true'
+    } catch {
+      // Continue to respect the OS motion preference if storage is blocked.
+    }
+    if (
+      !shouldAnimate ||
+      savedLowFx ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      !track ||
+      !root
+    ) return
 
     const tween = gsap.to(track, {
       xPercent: -50,
@@ -56,6 +69,26 @@ export default function ProjectShowreel({ projects, onOpen }: ProjectShowreelPro
       onLeaveBack: () => tween.pause(),
     })
     const bendTo = gsap.quickTo(root, 'rotateY', { duration: 0.34, ease: 'power2.out' })
+    const gestureObserver = Observer.create({
+      target: root,
+      type: 'pointer,touch',
+      preventDefault: false,
+      onMove: (self) => {
+        if (self.event.type.startsWith('touch') || self.x === undefined) return
+        const bounds = root.getBoundingClientRect()
+        const progress = (self.x - bounds.left) / bounds.width
+        bendTo((progress - 0.5) * -2.8)
+      },
+      onHover: () => tween.pause(),
+      onHoverEnd: () => {
+        bendTo(0)
+        if (!document.hidden && trigger.isActive) tween.play()
+      },
+      onPress: () => tween.pause(),
+      onRelease: () => {
+        if (!document.hidden && trigger.isActive) tween.play()
+      },
+    })
 
     tweenRef.current = tween
     triggerRef.current = trigger
@@ -69,6 +102,7 @@ export default function ProjectShowreel({ projects, onOpen }: ProjectShowreelPro
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange)
       trigger.kill()
+      gestureObserver.kill()
       tween.kill()
       scrollDrift.kill()
       bendTo.tween.kill()
@@ -90,17 +124,6 @@ export default function ProjectShowreel({ projects, onOpen }: ProjectShowreelPro
       className={`project-marquee ${shouldAnimate ? 'project-marquee--animated' : ''}`}
       role="region"
       aria-label="Project image reel. Select a preview to open its details."
-      onPointerEnter={() => tweenRef.current?.pause()}
-      onPointerMove={(event) => {
-        if (!shouldAnimate || event.pointerType === 'touch') return
-        const bounds = event.currentTarget.getBoundingClientRect()
-        const progress = (event.clientX - bounds.left) / bounds.width
-        bendToRef.current?.((progress - 0.5) * -2.8)
-      }}
-      onPointerLeave={() => {
-        bendToRef.current?.(0)
-        if (!document.hidden && triggerRef.current?.isActive) tweenRef.current?.play()
-      }}
       onFocus={() => tweenRef.current?.pause()}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null) && triggerRef.current?.isActive) {

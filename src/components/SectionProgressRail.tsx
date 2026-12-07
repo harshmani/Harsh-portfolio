@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState, ReactElement } from 'react'
+import { motion } from 'framer-motion'
 import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
 import { Profile, ReorderableSectionKey } from '@/types/content'
 
@@ -112,13 +113,15 @@ export default function SectionProgressRail({
             >
               {s.code}
             </span>
-            <span
-              className={`h-2 rounded-full transition-all ${
-                isActive
-                  ? 'w-4 bg-[var(--accent)] shadow-[0_0_8px_var(--accent-glow)]'
-                  : 'w-2 bg-[var(--line)] group-hover:bg-[var(--secondary)]'
-              }`}
-            />
+            {isActive ? (
+              <motion.span
+                layoutId="section-progress-marker"
+                className="h-2 w-4 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent-glow)]"
+                transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+              />
+            ) : (
+              <span className="h-2 w-2 rounded-full bg-[var(--line)] transition-colors group-hover:bg-[var(--secondary)]" />
+            )}
           </button>
         )
       })}

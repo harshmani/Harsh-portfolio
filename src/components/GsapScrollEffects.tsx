@@ -1,18 +1,28 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { SplitText } from 'gsap/SplitText'
 import { useAppSelector } from '@/store/hooks'
 
-gsap.registerPlugin(ScrollTrigger)
+gsap.registerPlugin(ScrollTrigger, SplitText)
+
+const useSafeLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
 /** Adds scroll-linked section motion, reveals, and number counters. */
 export default function GsapScrollEffects() {
   const lowFx = useAppSelector((state) => state.theme.lowFx)
 
-  useEffect(() => {
-    if (lowFx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  useSafeLayoutEffect(() => {
+    const systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // Redux is hydrated from the saved Calm / Low-FX preference. Reading
+    // localStorage again here can leave the animation gate out of sync with
+    // the visible toggle, so use that single source of truth.
+    if (systemReducedMotion) return
+
+    const calmMotion = lowFx
+    const revealDuration = calmMotion ? 0.42 : 0.9
 
     const context = gsap.context(() => {
       gsap.fromTo(
@@ -22,7 +32,7 @@ export default function GsapScrollEffects() {
           autoAlpha: 1,
           y: 0,
           scale: 1,
-          duration: 0.95,
+          duration: calmMotion ? 0.45 : 0.95,
           delay: 0.12,
           stagger: 0.16,
           ease: 'power3.out',
@@ -30,20 +40,80 @@ export default function GsapScrollEffects() {
       )
 
       gsap.utils.toArray<HTMLElement>('.portfolio-section').forEach((section) => {
+        const isMobile = window.matchMedia('(max-width: 640px)').matches
+        const parallaxDistance = calmMotion
+          ? isMobile ? 18 : 28
+          : isMobile ? 46 : 92
         gsap.fromTo(
           section,
-          { '--section-parallax': '-72px' },
+          { '--section-parallax': `${-parallaxDistance}px` },
           {
-            '--section-parallax': '72px',
+            '--section-parallax': `${parallaxDistance}px`,
             ease: 'none',
             scrollTrigger: {
               trigger: section,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 1,
+            scrub: calmMotion ? 1.6 : 1,
             },
           },
         )
+      })
+
+      gsap.utils.toArray<HTMLElement>('[data-gsap-zoom]').forEach((heading) => {
+        const section = heading.closest<HTMLElement>('.portfolio-section')
+        if (!section) return
+
+        gsap.fromTo(
+          heading,
+          {
+            scale: calmMotion ? 0.98 : 0.92,
+            autoAlpha: calmMotion ? 0.92 : 0.78,
+            transformOrigin: 'left center',
+          },
+          {
+            scale: calmMotion ? 1 : 1.045,
+            autoAlpha: 1,
+            ease: 'none',
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 86%',
+              end: 'top 38%',
+              scrub: calmMotion ? 1.8 : 1,
+            },
+          },
+        )
+      })
+
+      gsap.utils.toArray<HTMLElement>('[data-gsap-split]').forEach((element) => {
+        const characterReveal = element.dataset.gsapSplit === 'chars'
+        SplitText.create(element, {
+          type: characterReveal ? 'chars,lines' : 'words,lines',
+          mask: 'lines',
+          autoSplit: true,
+          aria: 'auto',
+          onSplit: (split) => {
+            const units = characterReveal ? split.chars : split.words
+            const isParagraph = element.tagName === 'P'
+            return gsap.from(units, {
+              yPercent: characterReveal ? 115 : 75,
+              autoAlpha: 0,
+              duration: calmMotion ? 0.32 : characterReveal ? 0.78 : isParagraph ? 0.54 : 0.68,
+              stagger: calmMotion ? 0.008 : characterReveal ? 0.028 : isParagraph ? 0.018 : 0.045,
+              ease: 'power3.out',
+              ...(characterReveal
+                ? { delay: 0.16 }
+                : {
+                    scrollTrigger: {
+                      trigger: element,
+                      start: 'top 88%',
+                      once: true,
+                    },
+                  }),
+            })
+          },
+        })
       })
 
       gsap.utils.toArray<HTMLElement>('[data-gsap-counter]').forEach((counter) => {
@@ -59,7 +129,7 @@ export default function GsapScrollEffects() {
         const value = { current: 0 }
         gsap.to(value, {
           current: target,
-          duration: 1.25,
+          duration: calmMotion ? 0.55 : 1.25,
           ease: 'power2.out',
           onUpdate: () => {
             const formatted = value.current.toFixed(decimals)
@@ -69,19 +139,26 @@ export default function GsapScrollEffects() {
         })
       })
 
-      gsap.utils.toArray<HTMLElement>('[data-gsap-content]').forEach((content, index) => {
+      gsap.utils.toArray<HTMLElement>('[data-gsap-content]').forEach((content) => {
+        const delay = Number(content.dataset.gsapDelay || 0)
         gsap.fromTo(
           content,
-          { clipPath: 'inset(0 0 10% 0 round 16px)' },
           {
-            clipPath: 'inset(0 0 0% 0 round 0px)',
-            duration: 0.72,
-            delay: (index % 4) * 0.045,
-            ease: 'power2.out',
+            autoAlpha: 0.82,
+            y: 0,
+            clipPath: 'polygon(0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0)',
+          },
+          {
+            autoAlpha: 1,
+            y: 0,
+            clipPath: 'polygon(0 0, 100% 0, 100% 22%, 100% 48%, 100% 76%, 100% 100%, 72% 100%, 45% 100%, 18% 100%, 0 100%)',
+            duration: revealDuration,
+            delay,
+            ease: 'power2.inOut',
             immediateRender: false,
             scrollTrigger: {
               trigger: content,
-              start: 'top 88%',
+              start: 'top 94%',
               once: true,
             },
           },
@@ -91,26 +168,30 @@ export default function GsapScrollEffects() {
       gsap.utils.toArray<HTMLElement>('[data-gsap-image]').forEach((image) => {
         gsap.fromTo(
           image,
-          { clipPath: 'inset(8% 5% 8% 5% round 20px)', scale: 1.035 },
           {
-            clipPath: 'inset(0% 0% 0% 0% round 12px)',
+            clipPath: 'polygon(0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0)',
+            scale: 1.045,
+          },
+          {
+            clipPath: 'polygon(0 0, 100% 0, 100% 24%, 100% 50%, 100% 78%, 100% 100%, 70% 100%, 42% 100%, 16% 100%, 0 100%)',
             scale: 1,
-            duration: 0.95,
+            duration: revealDuration,
             ease: 'power3.out',
             immediateRender: false,
             scrollTrigger: {
               trigger: image,
-              start: 'top 88%',
+              start: 'top 94%',
               once: true,
             },
           },
         )
 
+        if (calmMotion) return
         gsap.fromTo(
           image,
-          { yPercent: 3 },
+          { yPercent: window.matchMedia('(max-width: 640px)').matches ? 1.5 : 3 },
           {
-            yPercent: -3,
+            yPercent: window.matchMedia('(max-width: 640px)').matches ? -1.5 : -3,
             ease: 'none',
             scrollTrigger: {
               trigger: image,
@@ -122,31 +203,13 @@ export default function GsapScrollEffects() {
         )
       })
 
-      gsap.utils.toArray<HTMLElement>('[data-gsap-heading]').forEach((heading) => {
-        gsap.fromTo(
-          heading,
-          { clipPath: 'inset(0 100% 0 0)' },
-          {
-            clipPath: 'inset(0 0% 0 0)',
-            duration: 0.8,
-            ease: 'power2.out',
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: heading,
-              start: 'top 90%',
-              once: true,
-            },
-          },
-        )
-      })
-
       gsap.utils.toArray<HTMLElement>('[data-gsap-rule]').forEach((rule) => {
         gsap.fromTo(
           rule,
           { scaleX: 0.25, transformOrigin: 'left center' },
           {
             scaleX: 1,
-            duration: 0.7,
+            duration: revealDuration,
             ease: 'power2.out',
             immediateRender: false,
             scrollTrigger: { trigger: rule, start: 'top 92%', once: true },

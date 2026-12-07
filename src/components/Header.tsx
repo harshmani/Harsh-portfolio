@@ -1,6 +1,6 @@
 'use client'
 
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState, MouseEvent, ReactElement } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -21,6 +21,7 @@ import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { toggleCustomCursor, toggleLowFx, toggleTheme } from '@/store/features/themeSlice'
 import { Profile, ReorderableSectionKey } from '@/types/content'
+import { scrollToSection } from '@/lib/scrollToSection'
 
 interface HeaderProps {
   profile?: Profile | null
@@ -57,6 +58,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
   const mode = useAppSelector((s) => s.theme.mode)
   const lowFx = useAppSelector((s) => s.theme.lowFx)
   const customCursor = useAppSelector((s) => s.theme.customCursor)
+  const prefersReducedMotion = useReducedMotion()
 
   const sv = profile?.sectionVisibility
   const order = profile?.sectionOrder?.length ? profile.sectionOrder : DEFAULT_SECTION_ORDER
@@ -78,11 +80,8 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
   const brandTagline = profile?.themeConfig?.brandTagline || '// SOFTWARE ARCHITECT'
 
   const scrollToTarget = (targetId: string) => {
-    const el = document.getElementById(targetId)
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      setActive(targetId)
-    }
+    scrollToSection(targetId)
+    setActive(targetId)
   }
 
   const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -178,11 +177,14 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
           {links.map((l) => {
             const isActive = active === l.href.slice(1)
             return (
-              <a
+              <motion.a
                 key={l.href}
                 href={l.href}
                 onClick={(e) => handleNavClick(e, l.href)}
                 aria-current={isActive ? 'location' : undefined}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                transition={{ duration: 0.16, ease: 'easeOut' }}
                 className={`relative min-h-10 px-3 py-2 rounded-full text-[11px] xl:text-xs tracking-wide transition-colors whitespace-nowrap no-underline ${
                   isActive
                     ? 'font-bold text-[var(--text)]'
@@ -202,7 +204,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                   />
                 )}
                 <span className="relative z-10">{l.label}</span>
-              </a>
+              </motion.a>
             )
           })}
         </nav>
@@ -333,10 +335,20 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
       </div>
 
       {/* Thin scroll progress indicator */}
-      <div className="h-[2px] w-full bg-[var(--line)]">
+      <div className="relative h-[2px] w-full overflow-hidden bg-[var(--line)]">
         <div
           className="h-full bg-gradient-to-r from-[var(--accent)] via-[var(--secondary)] to-[var(--tertiary)] transition-all duration-100"
           style={{ width: `${progress}%` }}
+        />
+        <motion.span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 h-full w-20 bg-gradient-to-r from-transparent via-[var(--text)] to-transparent opacity-90 shadow-[0_0_8px_var(--accent-glow)]"
+          animate={prefersReducedMotion ? { x: '-20vw' } : { x: ['-20vw', '100vw'] }}
+          transition={{
+            duration: lowFx ? 9 : 5,
+            ease: 'linear',
+            repeat: prefersReducedMotion ? 0 : Infinity,
+          }}
         />
       </div>
 
@@ -351,12 +363,17 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
             transition={{ duration: 0.25 }}
           >
             <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
-              {links.map((l) => (
-                <a
+              {links.map((l, index) => (
+                <motion.a
                   key={l.href}
                   href={l.href}
                   onClick={(e) => handleNavClick(e, l.href)}
                   aria-current={active === l.href.slice(1) ? 'location' : undefined}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 5 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.18, delay: index * 0.025, ease: 'easeOut' }}
                   className={`flex items-center justify-between rounded-xl border p-3 text-xs font-semibold uppercase tracking-wider transition-colors no-underline ${
                     active === l.href.slice(1)
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'
@@ -365,7 +382,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                 >
                   <span>{l.label}</span>
                   <span className="font-mono text-[10px] text-[var(--muted)]">{l.jp}</span>
-                </a>
+                </motion.a>
               ))}
 
               <button

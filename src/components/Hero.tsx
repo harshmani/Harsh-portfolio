@@ -113,7 +113,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
           </div>
 
           <div className="w-full">
-            <h1 data-gsap-hero className="font-display text-3xl min-[400px]:text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-black tracking-tight leading-[0.95] text-[var(--text)] break-words">
+            <h1 data-gsap-split="chars" className="font-display text-3xl min-[400px]:text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-black tracking-tight leading-[0.95] text-[var(--text)] break-words">
               {profile.name}
             </h1>
             <div className="mt-3 flex items-center gap-2.5">
@@ -127,7 +127,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
             </div>
           </div>
 
-          <p className="mt-5 max-w-xl text-sm sm:text-base lg:text-lg leading-relaxed text-[var(--text-secondary)]">
+          <p data-gsap-split="words" className="mt-5 max-w-xl text-sm sm:text-base lg:text-lg leading-relaxed text-[var(--text-secondary)]">
             {profile.tagline ||
               'Building high-scale business engines, real-time distributed platforms, and full-stack software architectures with relentless precision.'}
           </p>
