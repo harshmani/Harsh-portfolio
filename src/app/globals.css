@@ -196,31 +196,6 @@ select {
   color: #ffffff;
 }
 
-/* Cosmic reveal and gravitational interaction layers. */
-.ink-filter-definitions {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.ink-interaction-canvas {
-  position: fixed;
-  z-index: 35;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  opacity: 0.9;
-}
-
-[data-theme='daybreak'] .ink-interaction-canvas,
-[data-theme='day'] .ink-interaction-canvas {
-  mix-blend-mode: multiply;
-}
-
 .cosmic-page-loader {
   position: fixed;
   z-index: 80;
@@ -245,61 +220,11 @@ select {
 @keyframes cosmic-loader-breathe { to { transform: scale(1.06); filter: brightness(1.12); } }
 @keyframes cosmic-loader-appear { from { opacity: 0; } to { opacity: 1; } }
 
-.ink-water-contact {
-  position: fixed;
-  z-index: 44;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, var(--ink-contact-color) 0 8%, color-mix(in srgb, var(--ink-contact-color) 70%, transparent) 24%, transparent 72%);
-  animation: ink-contact-pool 1.08s cubic-bezier(0.16, 0.62, 0.3, 1) forwards;
-}
-
-.ink-water-contact::before,
-.ink-water-contact::after {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  border: 1px solid var(--ink-contact-color);
-  border-radius: 47% 53% 51% 49% / 52% 45% 55% 48%;
-  box-shadow: 0 0 7px color-mix(in srgb, var(--ink-contact-color) 55%, transparent);
-  animation: ink-contact-ring 1.08s cubic-bezier(0.16, 0.62, 0.3, 1) forwards;
-}
-
-.ink-water-contact::after {
-  inset: -4px;
-  opacity: 0.72;
-  animation-delay: 90ms;
-}
-
-.ink-water-contact--calm,
-.ink-water-contact--calm::before,
-.ink-water-contact--calm::after {
-  opacity: 0.52;
-}
-
-@keyframes ink-contact-pool {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.22, 0.32); }
-  12% { opacity: 0.58; }
-  68% { opacity: 0.28; }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(5.2, 4.2); }
-}
-
 .cosmic-terminal-backdrop { background: rgba(2, 5, 12, .76); backdrop-filter: blur(14px); }
 .cosmic-modal { border: 1px solid var(--line); background: linear-gradient(145deg, rgba(15, 22, 39, .98), rgba(7, 11, 20, .98)); box-shadow: 0 30px 100px rgba(0, 0, 0, .6), 0 0 40px var(--accent-soft); }
 .cosmic-map-node { box-shadow: 0 0 22px var(--accent-glow); }
 
-@keyframes ink-contact-ring {
-  0% { opacity: 0; transform: scale(0.24, 0.2) rotate(-8deg); }
-  12% { opacity: 0.68; }
-  100% { opacity: 0; transform: scale(7.5, 5.4) rotate(18deg); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ink-interaction-canvas { display: none; }
-  .ink-water-contact { display: none; }
   .cosmic-page-loader,
   .cosmic-page-loader__icon { animation: none; }
 }
