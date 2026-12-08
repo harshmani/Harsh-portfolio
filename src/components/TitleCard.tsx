@@ -1,9 +1,9 @@
 'use client'
 
-import { ReactElement } from 'react'
-import { motion } from 'framer-motion'
+import { ReactElement, useEffect, useRef } from 'react'
 import { Sparkles } from 'lucide-react'
-import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
+import { gsap, registerGsapMotion, SplitText } from '@/lib/gsapMotion'
+import { useAppSelector } from '@/store/hooks'
 
 interface TitleCardProps {
   eyebrow?: string
@@ -18,17 +18,63 @@ export default function TitleCard({
   kicker,
   className = 'mb-10 sm:mb-12',
 }: TitleCardProps): ReactElement {
-  const reduce = useSafeReducedMotion()
+  const lowFx = useAppSelector((state) => state.theme.lowFx)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const root = rootRef.current
+    const heading = root?.querySelector('h2')
+    if (!root || !heading || lowFx) return
+
+    registerGsapMotion()
+    let split: SplitText | undefined
+    const context = gsap.context(() => {
+      gsap.fromTo(
+        root,
+        { y: 15 },
+        {
+          y: -15,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: root,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.9,
+            invalidateOnRefresh: true,
+          },
+        },
+      )
+
+      split = new SplitText(heading, { type: 'words,lines', mask: 'lines', aria: 'auto' })
+      const timeline = gsap.timeline({
+        scrollTrigger: { trigger: root, start: 'top 90%', once: true },
+      })
+
+      timeline.from(split.words, {
+        yPercent: 115,
+        autoAlpha: 0,
+        filter: 'blur(6px)',
+        duration: 0.78,
+        stagger: 0.045,
+        ease: 'power3.out',
+      })
+      timeline.from(
+        root.querySelectorAll('[data-title-detail]'),
+        { autoAlpha: 0, y: 12, duration: 0.48, stagger: 0.07, ease: 'power2.out' },
+        '-=0.42',
+      )
+    }, root)
+
+    return () => {
+      context.revert()
+      split?.revert()
+    }
+  }, [lowFx, title])
+
   return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.45, ease: 'easeOut' }}
-    >
+    <div ref={rootRef} className={className}>
       {eyebrow ? (
-        <div className="mb-3 flex items-center gap-2">
+        <div className="mb-3 flex items-center gap-2" data-title-detail>
           <div className="anime-badge max-w-full">
             <Sparkles size={11} className="text-[var(--accent)] shrink-0" />
             <span className="truncate">{eyebrow}</span>
@@ -39,11 +85,11 @@ export default function TitleCard({
         {title}
       </h2>
       {kicker ? (
-        <p className="mt-3 max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed text-[var(--text-secondary)]">
+        <p data-title-detail className="mt-3 max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed text-[var(--text-secondary)]">
           {kicker}
         </p>
       ) : null}
-      <div className="mt-4 h-[2px] w-14 bg-gradient-to-r from-[var(--accent)] via-[var(--secondary)] to-transparent rounded-full" />
-    </motion.div>
+      <div data-title-detail className="mt-4 h-[2px] w-14 bg-gradient-to-r from-[var(--accent)] via-[var(--secondary)] to-transparent rounded-full" />
+    </div>
   )
 }

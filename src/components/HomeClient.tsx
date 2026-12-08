@@ -13,6 +13,7 @@ import SectionProgressRail from '@/components/SectionProgressRail'
 import MobileActionBar from '@/components/MobileActionBar'
 import DeveloperTerminal from '@/components/DeveloperTerminal'
 import RecruiterQuickView from '@/components/RecruiterQuickView'
+import PortfolioScrollEffects from '@/components/PortfolioScrollEffects'
 
 const CommandPalette = dynamic(() => import('@/components/CommandPalette'), {
   ssr: false,
@@ -198,6 +199,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
     <div className="min-h-screen relative selection:bg-[var(--accent-glow)] selection:text-white">
       <CosmicSpaceBg />
       <KineticTypographyBg profile={content.profile} />
+      <PortfolioScrollEffects />
 
       <Header profile={content.profile} onOpenPalette={() => setPaletteOpen(true)} />
       <SectionProgressRail profile={content.profile} />

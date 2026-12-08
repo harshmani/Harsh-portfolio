@@ -112,6 +112,23 @@ body {
 .portfolio-section {
   min-height: calc(100svh - 4rem);
   scroll-margin-top: 4.5rem;
+  isolation: isolate;
+}
+
+.reveal-parallax-layer {
+  position: relative;
+  z-index: 0;
+}
+
+.portfolio-section::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8% 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 44% 34% at 18% calc(24% + var(--section-parallax, 0px)), var(--accent-soft), transparent 72%),
+    radial-gradient(ellipse 42% 36% at 84% calc(74% - var(--section-parallax, 0px)), var(--secondary-soft), transparent 74%);
 }
 
 @supports (height: 100dvh) {
@@ -276,6 +293,22 @@ select {
   align-items: center;
   justify-content: center;
   min-height: 28rem;
+}
+
+.cosmic-three-accent {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.72;
+  mask-image: radial-gradient(ellipse 46% 48% at 50% 50%, #000 22%, transparent 100%);
+}
+
+.cosmic-three-accent canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .hero-stage__backdrop {
