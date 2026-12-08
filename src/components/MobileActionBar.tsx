@@ -116,11 +116,11 @@ export default function MobileActionBar({
         )}
       </AnimatePresence>
 
-      <div className="sm:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--bg-elevated)]/95 backdrop-blur-xl px-2 py-1.5 shadow-2xl">
+      <div className="mobile-action-bar sm:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--bg-elevated)]/95 backdrop-blur-xl px-2 py-1.5 shadow-2xl">
         <button
           type="button"
           onClick={() => setSheetOpen((v) => !v)}
-          className="inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-mono font-bold text-[var(--text)] hover:bg-[var(--accent-soft)]"
+          className="mobile-action-bar__button inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-mono font-bold text-[var(--text)] hover:bg-[var(--accent-soft)]"
           aria-label="Open section jump menu"
         >
           <Compass size={14} className="text-[var(--accent)]" />
@@ -130,11 +130,11 @@ export default function MobileActionBar({
         <a
           href="#contact"
           onClick={(event) => { event.preventDefault(); jump('contact') }}
-          className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--text)]"
+          className="mobile-action-bar__button inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--text)]"
           aria-label="Go to contact section"
         >
           <Mail size={13} className="text-[var(--secondary)]" />
-          <span>Contact</span>
+          <span className="mobile-action-bar__contact-label">Contact</span>
         </a>
 
         <button
@@ -148,7 +148,7 @@ export default function MobileActionBar({
 
         <a
           href="/api/resume"
-          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-2.5 py-1.5 text-[10px] font-bold text-white"
+          className="mobile-action-bar__button inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-2.5 py-1.5 text-[10px] font-bold text-white"
           aria-label="Download CV"
         >
           <Download size={12} />
