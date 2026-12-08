@@ -20,6 +20,7 @@ import ThemeToggle from './ThemeToggle'
 import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { toggleCustomCursor, toggleLowFx, toggleTheme } from '@/store/features/themeSlice'
+import { smoothScrollTo } from '@/lib/smoothScroll'
 import { Profile, ReorderableSectionKey } from '@/types/content'
 
 interface HeaderProps {
@@ -80,7 +81,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
   const scrollToTarget = (targetId: string) => {
     const el = document.getElementById(targetId)
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      smoothScrollTo(el)
       setActive(targetId)
     }
   }

@@ -5,6 +5,7 @@ import { ArrowUp, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import { DEFAULT_FOOTER_CONFIG } from '@/lib/defaults'
 import { Profile } from '@/types/content'
+import { smoothScrollTo } from '@/lib/smoothScroll'
 
 interface FooterProps {
   profile?: Profile | null
@@ -21,7 +22,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
   const currentYear = new Date().getFullYear()
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    smoothScrollTo(0)
   }
 
   return (

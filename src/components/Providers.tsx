@@ -8,6 +8,7 @@ import { hydrateAuth } from '@/store/features/authSlice'
 import { applyFxDefaults, hydrateTheme, setThemeSchedule } from '@/store/features/themeSlice'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { store } from '@/store/store'
+import LenisSmoothScroll from '@/components/LenisSmoothScroll'
 
 const ArcCursor = dynamic(() => import('@/components/ArcCursor'), { ssr: false })
 
@@ -79,6 +80,7 @@ function ThemeConfigBridge({ children }: { children: ReactNode }) {
   return (
     <SiteToastProvider>
       <ArcCursor />
+      <LenisSmoothScroll />
       {children}
     </SiteToastProvider>
   )

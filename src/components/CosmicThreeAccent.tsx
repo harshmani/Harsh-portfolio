@@ -12,7 +12,9 @@ export default function CosmicThreeAccent(): ReactElement {
   useEffect(() => {
     const host = hostRef.current
     if (!host || lowFx) return
-    if (window.matchMedia('(max-width: 640px)').matches || navigator.hardwareConcurrency <= 4) return
+    const compactDevice = window.matchMedia('(max-width: 640px)').matches
+    const lowerPowerDevice = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4
+    const lightweightMode = compactDevice || lowerPowerDevice
     if ('connection' in navigator && (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return
 
     let renderer: THREE.WebGLRenderer
@@ -22,7 +24,7 @@ export default function CosmicThreeAccent(): ReactElement {
       return
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lightweightMode ? 1 : 1.35))
     renderer.setSize(host.clientWidth, host.clientHeight)
     renderer.setClearColor(0x000000, 0)
     host.appendChild(renderer.domElement)
@@ -41,7 +43,30 @@ export default function CosmicThreeAccent(): ReactElement {
     rimLight.position.set(-3, -1.5, 1.5)
     scene.add(rimLight)
 
-    const coreGeometry = new THREE.IcosahedronGeometry(1.08, 4)
+    // Small, deterministic star field shares the hero renderer and stops
+    // drawing whenever the hero leaves view.
+    const starCount = lightweightMode ? 56 : 150
+    const starPositions = new Float32Array(starCount * 3)
+    for (let i = 0; i < starCount; i += 1) {
+      const seed = i + 1
+      starPositions[i * 3] = Math.sin(seed * 127.1) * 3.8
+      starPositions[i * 3 + 1] = Math.sin(seed * 311.7) * 3.2
+      starPositions[i * 3 + 2] = -1.5 - ((seed * 37) % 100) / 22
+    }
+    const starsGeometry = new THREE.BufferGeometry()
+    starsGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3))
+    const starsMaterial = new THREE.PointsMaterial({
+      color: 0xb8c9ff,
+      size: 0.022,
+      transparent: true,
+      opacity: 0.62,
+      sizeAttenuation: true,
+      depthWrite: false,
+    })
+    const stars = new THREE.Points(starsGeometry, starsMaterial)
+    scene.add(stars)
+
+    const coreGeometry = new THREE.IcosahedronGeometry(1.08, lightweightMode ? 3 : 4)
     const coreMaterial = new THREE.ShaderMaterial({
       uniforms: { uTime: { value: 0 } },
       vertexShader: `
@@ -87,25 +112,55 @@ export default function CosmicThreeAccent(): ReactElement {
     })
     planet.add(new THREE.Mesh(shellGeometry, shellMaterial))
 
-    const ringGeometry = new THREE.TorusGeometry(1.48, 0.012, 5, 96)
+    const ringGeometry = new THREE.TorusGeometry(1.48, 0.012, 5, lightweightMode ? 64 : 96)
     const ringMaterial = new THREE.MeshBasicMaterial({ color: 0x97a4ff, transparent: true, opacity: 0.46 })
     const ring = new THREE.Mesh(ringGeometry, ringMaterial)
     ring.rotation.set(1.08, 0.12, -0.22)
     planet.add(ring)
+    const farRingGeometry = new THREE.TorusGeometry(1.76, 0.008, 4, lightweightMode ? 64 : 96)
+    const farRingMaterial = new THREE.MeshBasicMaterial({
+      color: 0x6c7dff,
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+    })
+    const farRing = new THREE.Mesh(farRingGeometry, farRingMaterial)
+    farRing.rotation.set(0.74, -0.3, 0.58)
+    planet.add(farRing)
     planet.scale.setScalar(0.74)
 
     let frame = 0
     let visible = true
     let disposed = false
     let previousTime = 0
+    let pointerX = 0
+    let pointerY = 0
+    let targetX = 0
+    let targetY = 0
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return
+      const rect = host.getBoundingClientRect()
+      const within = event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom
+      targetX = within ? ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) : 0
+      targetY = within ? ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) : 0
+    }
     const draw = (time: number) => {
       if (disposed || !visible || document.hidden) return
-      if (time - previousTime >= 32) {
+      if (time - previousTime >= (lightweightMode ? 40 : 32)) {
         previousTime = time
+        pointerX += (targetX - pointerX) * 0.035
+        pointerY += (targetY - pointerY) * 0.035
         coreMaterial.uniforms.uTime.value = time * 0.001
-        planet.rotation.y += 0.0016
-        planet.rotation.x = Math.sin(time * 0.00018) * 0.08
+        planet.rotation.y += (time * 0.00009 + pointerX * 0.14 - planet.rotation.y) * 0.018
+        planet.rotation.x += (Math.sin(time * 0.00018) * 0.08 + pointerY * 0.14 - planet.rotation.x) * 0.035
         ring.rotation.z += 0.00025
+        farRing.rotation.z -= 0.00018
+        stars.rotation.z += 0.000025
+        camera.position.x += (pointerX * 0.12 - camera.position.x) * 0.025
+        camera.position.y += (-pointerY * 0.12 - camera.position.y) * 0.025
+        camera.lookAt(0, 0, 0)
+        keyLight.position.x = 2 + pointerX * 0.32
         renderer.render(scene, camera)
       }
       frame = window.requestAnimationFrame(draw)
@@ -120,6 +175,7 @@ export default function CosmicThreeAccent(): ReactElement {
       }
     }, { threshold: 0.01 })
     observer.observe(host)
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
 
     const resizeObserver = new ResizeObserver(() => {
       const width = host.clientWidth
@@ -147,6 +203,7 @@ export default function CosmicThreeAccent(): ReactElement {
       disposed = true
       observer.disconnect()
       resizeObserver.disconnect()
+      window.removeEventListener('pointermove', onPointerMove)
       document.removeEventListener('visibilitychange', onVisibility)
       if (frame) window.cancelAnimationFrame(frame)
       coreGeometry.dispose()
@@ -155,6 +212,10 @@ export default function CosmicThreeAccent(): ReactElement {
       shellMaterial.dispose()
       ringGeometry.dispose()
       ringMaterial.dispose()
+      farRingGeometry.dispose()
+      farRingMaterial.dispose()
+      starsGeometry.dispose()
+      starsMaterial.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       renderer.domElement.remove()

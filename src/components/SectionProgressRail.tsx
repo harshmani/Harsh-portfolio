@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, ReactElement } from 'react'
 import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
 import { Profile, ReorderableSectionKey } from '@/types/content'
+import { smoothScrollTo } from '@/lib/smoothScroll'
 
 interface SectionProgressRailProps {
   profile?: Profile | null
@@ -73,11 +74,11 @@ export default function SectionProgressRail({
 
   const jumpTo = (id: string) => {
     if (id === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      smoothScrollTo(0)
       return
     }
     const el = document.getElementById(id)
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (el) smoothScrollTo(el)
   }
 
   return (

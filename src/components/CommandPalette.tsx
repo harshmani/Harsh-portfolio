@@ -18,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { smoothScrollTo } from '@/lib/smoothScroll'
 import { toggleLowFx, toggleTheme } from '@/store/features/themeSlice'
 import { PublicContent } from '@/types/content'
 
@@ -60,7 +61,7 @@ export default function CommandPalette({
     const jump = (hash: string) => {
       onClose()
       const el = document.getElementById(hash)
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      if (el) smoothScrollTo(el)
       else router.push(`/#${hash}`)
     }
 

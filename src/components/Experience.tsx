@@ -23,7 +23,12 @@ export default function Experience({ items = [], heading }: ExperienceProps): Re
     >
       <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 
-      <div className="relative border-l border-[var(--line)] pl-5 sm:pl-8 ml-2 sm:ml-4 space-y-8 sm:space-y-10">
+      <div data-experience-track className="relative border-l border-[var(--line)] pl-5 sm:pl-8 ml-2 sm:ml-4 space-y-8 sm:space-y-10">
+        <span
+          data-experience-progress
+          className="pointer-events-none absolute -left-px top-0 h-full w-[2px] origin-top scale-y-0 bg-gradient-to-b from-[var(--accent)] via-[var(--secondary)] to-[var(--tertiary)] shadow-[0_0_10px_var(--secondary-glow)]"
+          aria-hidden="true"
+        />
         {items.map((job, idx) => (
           <Reveal key={job.id || idx} delay={idx * 0.08} className="relative">
             <div className="absolute -left-[27px] sm:-left-[39px] top-6 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full border border-[var(--line-glow)] bg-[var(--bg)] shadow-[0_0_12px_var(--accent-glow)]">

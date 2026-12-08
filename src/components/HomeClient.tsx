@@ -14,6 +14,7 @@ import MobileActionBar from '@/components/MobileActionBar'
 import DeveloperTerminal from '@/components/DeveloperTerminal'
 import RecruiterQuickView from '@/components/RecruiterQuickView'
 import PortfolioScrollEffects from '@/components/PortfolioScrollEffects'
+import { smoothScrollTo } from '@/lib/smoothScroll'
 
 const CommandPalette = dynamic(() => import('@/components/CommandPalette'), {
   ssr: false,
@@ -55,7 +56,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
     const hash = window.location.hash.replace('#', '')
     if (!hash) return
     const el = document.getElementById(hash)
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (el) smoothScrollTo(el)
   }, [])
 
   useEffect(() => {
@@ -114,7 +115,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
   const handleSelectTech = (tech: string) => {
     setSelectedTech(tech)
     const el = document.getElementById('projects')
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (el) smoothScrollTo(el)
   }
 
   const renderSection = (key: ReorderableSectionKey) => {
