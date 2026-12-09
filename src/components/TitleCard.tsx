@@ -50,13 +50,12 @@ export default function TitleCard({
       })
 
       timeline.from(split.words, {
-        yPercent: 110,
+        yPercent: 105,
         autoAlpha: 0,
-        filter: 'blur(5px)',
         duration: 0.72,
-        stagger: 0.04,
+        stagger: 0.038,
         ease: 'power3.out',
-        clearProps: 'filter,transform,opacity,visibility',
+        clearProps: 'transform,opacity,visibility',
       })
       timeline.from(
         root.querySelectorAll('[data-title-detail]'),

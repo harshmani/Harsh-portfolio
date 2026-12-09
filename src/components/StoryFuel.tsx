@@ -110,8 +110,8 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
       className="portfolio-section relative overflow-hidden mx-auto max-w-6xl px-4 sm:px-6"
     >
       <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[800px] sm:h-[500px] rounded-full blur-[160px] opacity-15"
-        style={{ background: 'var(--accent)' }}
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[780px] sm:h-[480px] rounded-full opacity-20"
+        style={{ background: 'radial-gradient(circle, var(--accent-soft) 0%, transparent 70%)' }}
       />
 
       <div className="watchlist-heading mb-6 relative z-10">
@@ -123,7 +123,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
         />
       </div>
 
-      <div data-scroll-bar className="relative z-10 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-3.5 shadow-xl">
+      <div data-scroll-bar className="relative z-10 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-3 sm:p-3.5 shadow-xl">
         <div className="relative flex-1 sm:max-w-md">
           <Search
             size={15}
@@ -227,7 +227,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                           <img
                             src={show.poster}
                             alt={show.title}
-                            className="h-full w-full object-cover"
+                            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.04]"
                             loading="lazy"
                           />
                         </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, ReactElement } from 'react'
+import { useEffect, useRef, ReactElement } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import { useAppSelector } from '@/store/hooks'
@@ -17,7 +17,7 @@ export default function KineticTypographyBg({
   const lowFx = useAppSelector((state) => state.theme.lowFx)
   const calm = reduce || lowFx
   const { scrollY } = useScroll()
-  const [mousePos, setMousePos] = useState<{ x: number; y: number }>({ x: 0, y: 0 })
+  const parallaxLayerRef = useRef<HTMLDivElement>(null)
   const kinetic = profile?.kineticTypography
 
   const watermarks: string[] = kinetic?.watermarks || ['ARCHITECT', 'SYSTEMS', 'FULLSTACK']
@@ -53,15 +53,38 @@ export default function KineticTypographyBg({
   ]
 
   useEffect(() => {
-    if (calm) return
+    if (calm || !window.matchMedia('(pointer: fine)').matches) return
+    let rafId = 0
+    let targetX = 0
+    let targetY = 0
+    let currentX = 0
+    let currentY = 0
+
+    const tick = () => {
+      currentX += (targetX - currentX) * 0.08
+      currentY += (targetY - currentY) * 0.08
+      if (parallaxLayerRef.current) {
+        parallaxLayerRef.current.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`
+      }
+      if (Math.abs(targetX - currentX) > 0.05 || Math.abs(targetY - currentY) > 0.05) {
+        rafId = window.requestAnimationFrame(tick)
+      } else {
+        rafId = 0
+      }
+    }
+
     const handleMouseMove = (e: MouseEvent) => {
       const { innerWidth, innerHeight } = window
-      const x = (e.clientX / innerWidth - 0.5) * 30
-      const y = (e.clientY / innerHeight - 0.5) * 30
-      setMousePos({ x, y })
+      targetX = (e.clientX / Math.max(1, innerWidth) - 0.5) * 24
+      targetY = (e.clientY / Math.max(1, innerHeight) - 0.5) * 24
+      if (!rafId) rafId = window.requestAnimationFrame(tick)
     }
-    window.addEventListener('mousemove', handleMouseMove)
-    return () => window.removeEventListener('mousemove', handleMouseMove)
+
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      if (rafId) window.cancelAnimationFrame(rafId)
+    }
   }, [calm])
 
   const y1 = useTransform(scrollY, [0, 3000], [0, -260])
@@ -87,23 +110,19 @@ export default function KineticTypographyBg({
       }}
     >
       <div
-        className="absolute -top-40 -left-40 h-[400px] w-[400px] sm:h-[600px] sm:w-[600px] rounded-full blur-[180px] opacity-15 transition-all duration-700"
-        style={{ background: 'var(--accent)' }}
+        className="absolute -top-40 -left-40 h-[420px] w-[420px] sm:h-[620px] sm:w-[620px] rounded-full opacity-25"
+        style={{ background: 'radial-gradient(circle, var(--accent-soft) 0%, transparent 68%)' }}
       />
       <div
-        className="absolute top-1/3 -right-40 h-[450px] w-[450px] sm:h-[700px] sm:w-[700px] rounded-full blur-[200px] opacity-12 transition-all duration-700"
-        style={{ background: 'var(--secondary)' }}
+        className="absolute top-1/3 -right-40 h-[460px] w-[460px] sm:h-[720px] sm:w-[720px] rounded-full opacity-22"
+        style={{ background: 'radial-gradient(circle, var(--secondary-soft) 0%, transparent 68%)' }}
       />
       <div
-        className="absolute bottom-10 left-1/4 h-[400px] w-[400px] sm:h-[650px] sm:w-[650px] rounded-full blur-[190px] opacity-10 transition-all duration-700"
-        style={{ background: 'var(--tertiary)' }}
+        className="absolute bottom-10 left-1/4 h-[420px] w-[420px] sm:h-[640px] sm:w-[640px] rounded-full opacity-20"
+        style={{ background: 'radial-gradient(circle, var(--tertiary-soft) 0%, transparent 68%)' }}
       />
 
-      <motion.div
-        className="relative h-full w-full"
-        animate={calm ? {} : { x: mousePos.x, y: mousePos.y }}
-        transition={{ type: 'spring', damping: 40, stiffness: 60 }}
-      >
+      <div ref={parallaxLayerRef} className="relative h-full w-full">
         {watermarks[0] && (
           <motion.div
             style={{ y: calm ? 0 : y1 }}
@@ -207,7 +226,7 @@ export default function KineticTypographyBg({
             ))}
           </div>
         )}
-      </motion.div>
+      </div>
     </div>
   )
 }

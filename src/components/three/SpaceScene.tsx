@@ -34,16 +34,18 @@ export class WebGLSafeBoundary extends Component<{ children: ReactNode }, { fail
 
 interface SpaceSceneProps {
   compact: boolean
+  active?: boolean
   pointerRef: MutableRefObject<{ x: number; y: number; tx: number; ty: number }>
 }
 
 /** Shared Hero 3D Space Canvas combining the GLSL planet, orbital system, and starfield. */
-export default function SpaceScene({ compact, pointerRef }: SpaceSceneProps): ReactElement {
+export default function SpaceScene({ compact, active = true, pointerRef }: SpaceSceneProps): ReactElement {
   return (
     <WebGLSafeBoundary>
       <Suspense fallback={null}>
         <Canvas
-          dpr={[1, compact ? 1 : 1.35]}
+          frameloop={active ? 'always' : 'never'}
+          dpr={[1, compact ? 1 : 1.25]}
           camera={{ position: [0, 0, 5.2], fov: 36 }}
           gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}
           style={{ width: '100%', height: '100%', pointerEvents: 'none' }}

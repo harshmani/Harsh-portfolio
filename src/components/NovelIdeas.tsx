@@ -215,15 +215,15 @@ export default function NovelIdeas({
       className="portfolio-section relative overflow-hidden mx-auto max-w-6xl px-4 sm:px-6"
     >
       <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[600px] sm:h-[400px] rounded-full blur-[160px] opacity-10"
-        style={{ background: 'var(--secondary)' }}
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[600px] sm:h-[400px] rounded-full opacity-18"
+        style={{ background: 'radial-gradient(circle, var(--secondary-soft) 0%, transparent 70%)' }}
       />
 
       <div className="relative z-10">
         <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
       </div>
 
-      <div data-scroll-bar className="relative z-10 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-3.5 shadow-xl">
+      <div data-scroll-bar className="relative z-10 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-3 sm:p-3.5 shadow-xl">
         <div className="relative flex-1 sm:max-w-md">
           <Search
             size={15}

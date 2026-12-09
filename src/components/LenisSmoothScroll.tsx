@@ -29,6 +29,7 @@ export default function LenisSmoothScroll(): ReactElement | null {
     setActiveLenis(lenis)
     lenis.on('scroll', updateScrollTriggers)
     gsap.ticker.add(onTick)
+    gsap.ticker.lagSmoothing(0)
 
     return () => {
       gsap.ticker.remove(onTick)

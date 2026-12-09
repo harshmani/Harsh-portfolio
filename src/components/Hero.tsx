@@ -119,30 +119,43 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
         })
       }
 
-      const intro = gsap.timeline({ delay: 0.08 })
+      const intro = gsap.timeline({ delay: 0.04 })
       intro.from(split.chars, {
-        yPercent: 110,
-        rotateX: -40,
+        yPercent: 105,
         autoAlpha: 0,
-        filter: 'blur(6px)',
-        duration: 0.78,
-        stagger: 0.02,
+        duration: 0.76,
+        stagger: 0.018,
         ease: 'power4.out',
-        clearProps: 'filter,transform,opacity,visibility',
+        clearProps: 'transform,opacity,visibility',
       })
       intro.from(
         root.querySelectorAll('[data-hero-enter]'),
         {
           autoAlpha: 0,
           y: 16,
-          filter: 'blur(3px)',
           duration: 0.56,
-          stagger: 0.06,
+          stagger: 0.055,
           ease: 'power3.out',
-          clearProps: 'filter,transform,opacity,visibility',
+          clearProps: 'transform,opacity,visibility',
         },
-        '-=0.45',
+        '-=0.48',
       )
+
+      const portraitMedia = root.querySelector<HTMLElement>('[data-hero-portrait-media]')
+      if (portraitMedia) {
+        intro.fromTo(
+          portraitMedia,
+          { clipPath: 'inset(10% 0% 0% 0%)', scale: 1.06 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            scale: 1,
+            duration: 0.9,
+            ease: 'power4.out',
+            clearProps: 'clipPath,transform',
+          },
+          0.12,
+        )
+      }
 
       return () => {
         split.revert()
@@ -160,13 +173,13 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
   return (
     <section id="hero" ref={heroRef} className="portfolio-section relative overflow-hidden">
       <div
-        className="pointer-events-none absolute top-1/4 -left-32 h-[300px] w-[300px] sm:h-[460px] sm:w-[460px] rounded-full blur-[140px] opacity-20"
-        style={{ background: 'var(--accent)' }}
+        className="pointer-events-none absolute top-1/4 -left-32 h-[320px] w-[320px] sm:h-[480px] sm:w-[480px] rounded-full opacity-25"
+        style={{ background: 'radial-gradient(circle, var(--accent-soft) 0%, transparent 70%)' }}
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute top-1/3 -right-32 h-[340px] w-[340px] sm:h-[540px] sm:w-[540px] rounded-full blur-[160px] opacity-15"
-        style={{ background: 'var(--secondary)' }}
+        className="pointer-events-none absolute top-1/3 -right-32 h-[360px] w-[360px] sm:h-[540px] sm:w-[540px] rounded-full opacity-20"
+        style={{ background: 'radial-gradient(circle, var(--secondary-soft) 0%, transparent 70%)' }}
         aria-hidden="true"
       />
 
@@ -212,7 +225,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
 
           {/* Metrics Bar */}
           <div data-hero-enter className="mt-4 sm:mt-5 grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-lg">
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]">
               <p className="font-display text-base min-[400px]:text-lg sm:text-xl font-semibold text-[var(--accent)]">
                 {profile.experienceYears || '2+ Yrs'}
               </p>
@@ -220,7 +233,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
                 {hl.experienceLabel}
               </p>
             </div>
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--secondary)]">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--secondary)]">
               <p className="font-display text-base min-[400px]:text-lg sm:text-xl font-semibold text-[var(--secondary)]">
                 {profile.systemUptime || '99.9%'}
               </p>
@@ -228,7 +241,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
                 {hl.systemUptimeLabel}
               </p>
             </div>
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--tertiary)]">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--tertiary)]">
               <p className="font-display text-base min-[400px]:text-lg sm:text-xl font-semibold text-[var(--tertiary)]">
                 {profile.animeLogged || '60+'}
               </p>
@@ -416,7 +429,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
                 </div>
               )}
 
-              <div className="relative overflow-hidden rounded-xl bg-[var(--bg-elevated)] aspect-[4/4.6]">
+              <div data-hero-portrait-media className="relative overflow-hidden rounded-xl bg-[var(--bg-elevated)] aspect-[4/4.6]">
                 <Image
                   src={portraitSrc}
                   alt={profile.name || 'Harsh Mani Singh'}

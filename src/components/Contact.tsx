@@ -93,8 +93,8 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
       className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
       <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[700px] rounded-full blur-[150px] opacity-15"
-        style={{ background: 'radial-gradient(circle, var(--accent), var(--secondary), transparent)' }}
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[680px] rounded-full opacity-20"
+        style={{ background: 'radial-gradient(circle, var(--accent-soft) 0%, var(--secondary-soft) 45%, transparent 72%)' }}
         aria-hidden="true"
       />
       <div className="relative z-10 mx-auto w-full max-w-4xl">

@@ -11,6 +11,10 @@ interface ScrollRevealProps {
   style?: CSSProperties
 }
 
+/**
+ * Lumen-inspired smooth gallery reveal using GPU-only transforms and clip-path curtain
+ * unveils (no expensive CSS blur filters during scroll).
+ */
 export default function ScrollReveal({
   children,
   className = '',
@@ -29,9 +33,9 @@ export default function ScrollReveal({
       if (parallaxRef.current) {
         gsap.fromTo(
           parallaxRef.current,
-          { y: 12 },
+          { y: 10 },
           {
-            y: -12,
+            y: -10,
             ease: 'none',
             scrollTrigger: {
               trigger: element,
@@ -49,21 +53,16 @@ export default function ScrollReveal({
         {
           autoAlpha: 0,
           y: 26,
-          scale: 0.974,
-          rotateX: 4,
-          transformPerspective: 1000,
-          filter: 'blur(4px)',
+          scale: 0.982,
         },
         {
           autoAlpha: 1,
           y: 0,
           scale: 1,
-          rotateX: 0,
-          filter: 'blur(0px)',
           duration: ANIMATION_CONFIG.duration.reveal,
-          delay: Math.min(delay, 0.28),
+          delay: Math.min(delay, 0.24),
           ease: ANIMATION_CONFIG.ease.entrance,
-          clearProps: 'filter,transform,opacity,visibility',
+          clearProps: 'transform,opacity,visibility',
           scrollTrigger: {
             trigger: element,
             start: 'top 92%',
@@ -72,17 +71,18 @@ export default function ScrollReveal({
         },
       )
 
+      // Lumen-inspired gallery curtain unveil on images and visual showcases
       const images = element.querySelectorAll<HTMLElement>('img, video')
       if (images.length) {
         gsap.fromTo(
           images,
-          { scale: 1.06, filter: 'saturate(.86)' },
+          { clipPath: 'inset(12% 0% 0% 0%)', scale: 1.07 },
           {
+            clipPath: 'inset(0% 0% 0% 0%)',
             scale: 1,
-            filter: 'saturate(1)',
-            duration: ANIMATION_CONFIG.duration.reveal,
-            ease: ANIMATION_CONFIG.ease.subtle,
-            clearProps: 'transform,filter',
+            duration: 0.95,
+            ease: 'power4.out',
+            clearProps: 'clipPath,transform',
             scrollTrigger: {
               trigger: element,
               start: 'top 92%',
@@ -102,9 +102,9 @@ export default function ScrollReveal({
           {
             y: 0,
             autoAlpha: 1,
-            duration: 0.52,
+            duration: 0.5,
             stagger: ANIMATION_CONFIG.stagger.tight,
-            delay: Math.min(delay, 0.28) + 0.14,
+            delay: Math.min(delay, 0.24) + 0.12,
             ease: ANIMATION_CONFIG.ease.subtle,
             clearProps: 'transform,opacity,visibility',
             scrollTrigger: {

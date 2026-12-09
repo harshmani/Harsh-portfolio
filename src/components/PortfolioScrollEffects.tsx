@@ -4,7 +4,7 @@ import { ReactElement } from 'react'
 import { useAppSelector } from '@/store/hooks'
 import { gsap, registerGsapMotion, useGSAP } from '@/lib/gsapMotion'
 
-/** Shared ScrollTrigger choreography powered by @gsap/react across every portfolio section. */
+/** Shared ScrollTrigger choreography powered by @gsap/react (GPU-composited only). */
 export default function PortfolioScrollEffects(): ReactElement | null {
   const lowFx = useAppSelector((state) => state.theme.lowFx)
 
@@ -14,26 +14,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
 
       registerGsapMotion()
 
-      // 1. Ambient radial glow parallax behind every portfolio section
-      gsap.utils.toArray<HTMLElement>('main .portfolio-section').forEach((section) => {
-        gsap.fromTo(
-          section,
-          { '--section-parallax': '-36px' },
-          {
-            '--section-parallax': '36px',
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.7,
-              invalidateOnRefresh: true,
-            },
-          },
-        )
-      })
-
-      // 2. Chapter dividers expand cleanly from center when entering the viewport
+      // 1. Chapter dividers expand cleanly from center when entering the viewport
       gsap.utils.toArray<HTMLElement>('main .anime-hud-divider').forEach((divider) => {
         const lines = divider.querySelectorAll<HTMLElement>('.anime-hud-divider__line')
         const center = divider.querySelector<HTMLElement>('.anime-hud-divider__center')
@@ -69,7 +50,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         }
       })
 
-      // 3. Search bars, filter bars, and interactive skill map panels glide in on scroll
+      // 2. Search bars, filter bars, and interactive skill map panels glide in on scroll
       gsap.utils.toArray<HTMLElement>('main [data-scroll-bar]').forEach((bar) => {
         gsap.fromTo(
           bar,
@@ -86,7 +67,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         )
       })
 
-      // 4. Interactive skill map pipeline nodes stagger in sequentially
+      // 3. Interactive skill map pipeline nodes stagger in sequentially
       const skillMapNodes = gsap.utils.toArray<HTMLElement>('main .cosmic-map-node')
       if (skillMapNodes.length) {
         gsap.fromTo(
@@ -97,7 +78,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
             y: 0,
             scale: 1,
             duration: 0.45,
-            stagger: 0.06,
+            stagger: 0.055,
             ease: 'back.out(1.3)',
             clearProps: 'transform,opacity,visibility',
             scrollTrigger: {
@@ -109,7 +90,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         )
       }
 
-      // 5. Experience vertical progress beam + timeline node pop-ins
+      // 4. Experience vertical progress beam + timeline node pop-ins
       const experienceTrack = document.querySelector<HTMLElement>('[data-experience-track]')
       const experienceProgress = document.querySelector<HTMLElement>('[data-experience-progress]')
       if (experienceTrack && experienceProgress) {
@@ -145,12 +126,12 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         )
       })
 
-      // 6. Scroll-triggered stagger for anime cards, chapter cards, and novel cards
+      // 5. Scroll-triggered stagger for chapter cards with gallery unveil pacing
       const animatedCards = gsap.utils.toArray<HTMLElement>('main [data-scroll-card]')
       animatedCards.forEach((card, idx) => {
         gsap.fromTo(
           card,
-          { autoAlpha: 0, y: 24, scale: 0.975 },
+          { autoAlpha: 0, y: 24, scale: 0.978 },
           {
             autoAlpha: 1,
             y: 0,
@@ -164,7 +145,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         )
       })
 
-      // 7. Footer links & status reveal
+      // 6. Footer links & status reveal
       const footer = document.querySelector<HTMLElement>('footer')
       const footerItems = footer?.querySelectorAll<HTMLElement>('a, button, p')
       if (footer && footerItems?.length) {

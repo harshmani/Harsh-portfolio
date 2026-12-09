@@ -54,6 +54,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('')
   const prefsRef = useRef<HTMLDivElement>(null)
+  const progressBarRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
   const router = useRouter()
   const dispatch = useAppDispatch()
@@ -111,19 +112,33 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
   }, [])
 
   useEffect(() => {
+    let rafId = 0
     const updateProgress = () => {
+      rafId = 0
       const max = document.documentElement.scrollHeight - window.innerHeight
-      setProgress(max > 0 ? Math.round((window.scrollY / max) * 100) : 0)
-      setScrolled(window.scrollY > 16)
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`
+      }
+      const nextScrolled = window.scrollY > 16
+      setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled))
+      if (prefsOpen) {
+        const pct = Math.round(ratio * 100)
+        setProgress((prev) => (prev === pct ? prev : pct))
+      }
+    }
+    const onScrollOrResize = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateProgress)
     }
     updateProgress()
-    window.addEventListener('scroll', updateProgress, { passive: true })
-    window.addEventListener('resize', updateProgress)
+    window.addEventListener('scroll', onScrollOrResize, { passive: true })
+    window.addEventListener('resize', onScrollOrResize, { passive: true })
     return () => {
-      window.removeEventListener('scroll', updateProgress)
-      window.removeEventListener('resize', updateProgress)
+      window.removeEventListener('scroll', onScrollOrResize)
+      window.removeEventListener('resize', onScrollOrResize)
+      if (rafId) window.cancelAnimationFrame(rafId)
     }
-  }, [])
+  }, [prefsOpen])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -337,11 +352,12 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
         </div>
       </div>
 
-      {/* Thin scroll progress indicator */}
-      <div className="h-[2px] w-full bg-[var(--line)]">
+      {/* Thin GPU-composited scroll progress indicator */}
+      <div className="h-[2px] w-full bg-[var(--line)] overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-[var(--accent)] via-[var(--secondary)] to-[var(--tertiary)] transition-all duration-100"
-          style={{ width: `${progress}%` }}
+          ref={progressBarRef}
+          className="h-full w-full origin-left bg-gradient-to-r from-[var(--accent)] via-[var(--secondary)] to-[var(--tertiary)]"
+          style={{ transform: 'scaleX(0)' }}
         />
       </div>
 

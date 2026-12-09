@@ -68,7 +68,7 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
           <img
             src={project.image}
             alt={project.title}
-            className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.04]"
             loading="lazy"
           />
         </div>
@@ -343,7 +343,7 @@ export default function Projects({
       <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 
       {visibleProjects.length > 2 && (
-        <div data-scroll-bar className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-3.5 shadow-xl">
+        <div data-scroll-bar className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-3 sm:p-3.5 shadow-xl">
           <div className="relative flex-1 sm:max-w-sm">
             <Search
               size={15}

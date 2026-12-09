@@ -81,6 +81,7 @@ export default function CosmicShaderBackdrop(): ReactElement | null {
   const reduce = useSafeReducedMotion()
   const [ready, setReady] = useState(false)
   const [compact, setCompact] = useState(false)
+  const [tabHidden, setTabHidden] = useState(false)
 
   useEffect(() => {
     if (lowFx || reduce) return
@@ -91,8 +92,16 @@ export default function CosmicShaderBackdrop(): ReactElement | null {
       return
     }
     if (!supportsWebGL()) return
-    setCompact(window.matchMedia('(max-width: 768px)').matches)
+    const isSmall = window.matchMedia('(max-width: 768px)').matches
+    const lowPower = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4
+    // Skip full-viewport WebGL shader on compact/low-core devices to keep scrolling silky
+    if (isSmall && lowPower) return
+    setCompact(isSmall)
     setReady(true)
+
+    const onVisibility = () => setTabHidden(document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [lowFx, reduce])
 
   if (!ready || lowFx || reduce) return null
@@ -104,13 +113,14 @@ export default function CosmicShaderBackdrop(): ReactElement | null {
       <div className="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
         <Suspense fallback={null}>
           <Canvas
-            dpr={[1, compact ? 1 : 1.35]}
+            frameloop={tabHidden ? 'never' : 'always'}
+            dpr={compact ? 0.75 : 1}
             camera={{ position: [0, 0, 4], fov: 45 }}
             gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}
             style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
           >
             <ShaderAuroraPlane lightMode={lightMode} />
-            <StarField compact={compact} count={compact ? 24 : 56} lightMode={lightMode} />
+            <StarField compact={compact} count={compact ? 22 : 48} lightMode={lightMode} />
           </Canvas>
         </Suspense>
       </div>
