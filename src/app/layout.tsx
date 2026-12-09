@@ -4,6 +4,7 @@ import Providers from '@/components/Providers'
 import InkEffects from '@/components/InkEffects'
 import { DEFAULT_SITE_META } from '@/lib/defaults'
 import { readThrough } from '@/lib/server/store'
+import { ThemeConfig } from '@/types/content'
 import './globals.css'
 
 const GOOGLE_FONTS_HREF =
@@ -66,12 +67,47 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-const headInitScript = `
+function buildHeadInitScript(tc?: ThemeConfig): string {
+  const startH = typeof tc?.nightStartHour === 'number' ? tc.nightStartHour : 19
+  const endH = typeof tc?.nightEndHour === 'number' ? tc.nightEndHour : 8
+  const hexRgba = (hex: string | undefined, alpha: number) => {
+    if (!hex || !hex.startsWith('#')) return ''
+    const c = hex.replace('#', '')
+    const r = parseInt(c.substring(0, 2), 16) || 0
+    const g = parseInt(c.substring(2, 4), 16) || 0
+    const b = parseInt(c.substring(4, 6), 16) || 0
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`
+  }
+  const colorVars: Array<[string, string]> = []
+  if (tc?.accentColor) {
+    colorVars.push(['--accent', tc.accentColor])
+    colorVars.push(['--accent-soft', hexRgba(tc.accentColor, 0.15)])
+    colorVars.push(['--accent-glow', hexRgba(tc.accentColor, 0.35)])
+  }
+  if (tc?.secondaryColor) {
+    colorVars.push(['--secondary', tc.secondaryColor])
+    colorVars.push(['--secondary-soft', hexRgba(tc.secondaryColor, 0.15)])
+  }
+  if (tc?.tertiaryColor) {
+    colorVars.push(['--tertiary', tc.tertiaryColor])
+    colorVars.push(['--tertiary-soft', hexRgba(tc.tertiaryColor, 0.15)])
+  }
+
+  return `
 (function() {
   try {
+    var root = document.documentElement;
     var override = localStorage.getItem('anime-portfolio-theme-override');
-    var theme = override === 'night' || override === 'daybreak' ? override : (new Date().getHours() >= 19 || new Date().getHours() < 8 ? 'night' : 'daybreak');
-    document.documentElement.setAttribute('data-theme', theme);
+    var h = new Date().getHours();
+    var start = ${startH};
+    var end = ${endH};
+    var isNight = start > end ? (h >= start || h < end) : (h >= start && h < end);
+    var theme = override === 'night' || override === 'daybreak' ? override : (isNight ? 'night' : 'daybreak');
+    root.setAttribute('data-theme', theme);
+    var vars = ${JSON.stringify(colorVars)};
+    for (var i = 0; i < vars.length; i++) {
+      if (vars[i][1]) root.style.setProperty(vars[i][0], vars[i][1]);
+    }
     var l = document.createElement('link');
     l.rel = 'stylesheet';
     l.href = '${GOOGLE_FONTS_HREF}';
@@ -79,8 +115,17 @@ const headInitScript = `
   } catch (e) {}
 })();
 `
+}
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  let themeConfig: ThemeConfig | undefined
+  try {
+    themeConfig = readThrough('profile')?.themeConfig
+  } catch {
+    // Use default theme config
+  }
+  const headInitScript = buildHeadInitScript(themeConfig)
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

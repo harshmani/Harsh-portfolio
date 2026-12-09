@@ -175,6 +175,43 @@ test.describe('Responsive Layout, Resume, Case Study & Novel Flows', () => {
     await expect(page.getByText('Jump to Section')).toBeHidden()
   })
 
+  test('mobile Back to top button scrolls back to top cleanly', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    const backTopBtn = page.getByRole('button', { name: 'Back to top' })
+    await backTopBtn.scrollIntoViewIfNeeded()
+    await expect.poll(async () => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBeGreaterThan(500)
+
+    await backTopBtn.click()
+    await expect.poll(async () => page.evaluate(() => window.scrollY), { timeout: 5000 }).toBeLessThan(20)
+  })
+
+  test('initial theme override applies without flashing back to night', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('anime-portfolio-theme-override', 'daybreak')
+    })
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    const initialTheme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'))
+    expect(initialTheme).toBe('daybreak')
+    await page.waitForTimeout(300)
+    const hydratedTheme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'))
+    expect(hydratedTheme).toBe('daybreak')
+  })
+
+  test('custom 404 and maintenance pages render cleanly', async ({ page }) => {
+    const { pageErrors } = attachErrorCollectors(page)
+    await page.setViewportSize({ width: 375, height: 812 })
+
+    const res404 = await page.goto('/non-existent-sector-404', { waitUntil: 'domcontentloaded' })
+    expect(res404?.status()).toBe(404)
+    await expect(page.getByText('Lost in Deep Space')).toBeVisible()
+
+    const resMaint = await page.goto('/maintenance', { waitUntil: 'domcontentloaded' })
+    expect(resMaint?.status()).toBe(200)
+    await expect(page.getByText('Scheduled Maintenance in Progress')).toBeVisible()
+    expect(pageErrors).toEqual([])
+  })
+
   test('desktop command palette opens with Ctrl+K and closes on Escape', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/', { waitUntil: 'domcontentloaded' })

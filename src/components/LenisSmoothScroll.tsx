@@ -6,19 +6,20 @@ import { gsap, registerGsapMotion, ScrollTrigger } from '@/lib/gsapMotion'
 import { setActiveLenis } from '@/lib/smoothScroll'
 import { useAppSelector } from '@/store/hooks'
 
-/** Keeps wheel scrolling fluid while leaving touch scrolling native. */
+/** Keeps desktop wheel scrolling fluid while leaving mobile/touch scrolling 100% native. */
 export default function LenisSmoothScroll(): ReactElement | null {
   const lowFx = useAppSelector((state) => state.theme.lowFx)
 
   useEffect(() => {
     if (lowFx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!window.matchMedia('(pointer: fine)').matches) return
 
     registerGsapMotion()
     const lenis = new Lenis({
       autoRaf: false,
       smoothWheel: true,
       syncTouch: false,
-      lerp: 0.085,
+      lerp: 0.1,
       wheelMultiplier: 0.9,
       anchors: { offset: -84, duration: 1.05 },
       respectReducedMotion: true,

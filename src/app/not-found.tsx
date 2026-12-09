@@ -1,25 +1,39 @@
 import Link from 'next/link'
-import { ArrowLeft, Compass } from 'lucide-react'
+import { ArrowLeft, BookOpen, Compass, Mail } from 'lucide-react'
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-5 bg-[var(--bg)] px-4 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--line-glow)] bg-[var(--accent-soft)] text-[var(--accent)]">
-        <Compass size={26} />
+    <main className="min-h-[100dvh] flex flex-col items-center justify-center gap-5 bg-[var(--bg)] px-4 py-12 text-center">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--line-glow)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-[0_0_28px_var(--accent-glow)]">
+        <Compass size={28} />
       </div>
-      <p className="font-mono text-xs font-bold uppercase tracking-widest text-[var(--accent)]">
-        ERR // 404
-      </p>
-      <h1 className="font-display text-3xl sm:text-5xl font-black text-[var(--text)]">
-        Sector Not Found
+
+      <span className="anime-badge text-[11px] py-1 px-3">
+        ERR // 404 · SECTOR NOT FOUND
+      </span>
+
+      <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text)]">
+        Lost in Deep Space
       </h1>
-      <p className="max-w-md text-sm text-[var(--text-secondary)]">
-        The route you requested does not exist in this archive.
+
+      <p className="max-w-md text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
+        The route you requested does not exist or was moved during a recent system update.
       </p>
-      <Link href="/" className="framer-btn-primary text-xs sm:text-sm">
-        <ArrowLeft size={14} />
-        <span>Return to Portfolio</span>
-      </Link>
-    </div>
+
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-3 w-full max-w-md">
+        <Link href="/" className="framer-btn-primary w-full sm:w-auto text-xs sm:text-sm">
+          <ArrowLeft size={14} />
+          <span>Return to Portfolio</span>
+        </Link>
+        <Link href="/notes" className="framer-btn-secondary w-full sm:w-auto text-xs sm:text-sm">
+          <BookOpen size={14} className="text-[var(--secondary)]" />
+          <span>Engineering Notes</span>
+        </Link>
+        <Link href="/#contact" className="framer-btn-secondary w-full sm:w-auto text-xs sm:text-sm">
+          <Mail size={14} className="text-[var(--accent)]" />
+          <span>Contact</span>
+        </Link>
+      </div>
+    </main>
   )
 }

@@ -136,11 +136,12 @@ export default function Footer({ profile }: FooterProps): ReactElement {
             )}
           </div>
 
-          <MagneticButton className="w-full md:w-auto" strength={0.2}>
+          <MagneticButton className="w-full md:w-auto relative z-10" strength={0.2}>
             <button
               type="button"
               onClick={scrollToTop}
-              className="flex w-full md:w-auto items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 sm:py-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all shrink-0"
+              aria-label="Back to top"
+              className="flex w-full md:w-auto items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 sm:py-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all shrink-0 cursor-pointer touch-manipulation"
             >
               <span>Back to top</span>
               <ArrowUp size={13} />

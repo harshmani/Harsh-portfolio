@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, ReactElement } from 'react'
+import { useEffect, useState, ReactElement } from 'react'
 import { Moon, Sun, Clock } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { toggleTheme, syncAutoTheme, clearOverride } from '@/store/features/themeSlice'
@@ -9,11 +9,12 @@ export default function ThemeToggle(): ReactElement {
   const mode = useAppSelector((s) => s.theme.mode)
   const isManualOverride = useAppSelector((s) => s.theme.isManualOverride)
   const dispatch = useAppDispatch()
+  const [mounted, setMounted] = useState(false)
   const isNight = mode === 'night'
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', mode)
-  }, [mode])
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -32,10 +33,10 @@ export default function ThemeToggle(): ReactElement {
         className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all hover:scale-110"
         style={{ borderColor: 'var(--line)', background: 'var(--surface)', color: 'var(--text)' }}
       >
-        {isNight ? <Sun size={15} /> : <Moon size={15} />}
+        {mounted ? (isNight ? <Sun size={15} /> : <Moon size={15} />) : <Sun size={15} className="opacity-0" />}
       </button>
 
-      {isManualOverride && (
+      {mounted && isManualOverride && (
         <button
           type="button"
           onClick={() => dispatch(clearOverride())}
