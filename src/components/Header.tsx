@@ -10,6 +10,7 @@ import {
   MousePointer,
   Search,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Sun,
   Terminal,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 import MagneticButton from './animations/MagneticButton'
+import { usePwaInstall } from '@/hooks/usePwaInstall'
 import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { toggleCustomCursor, toggleLowFx, toggleTheme } from '@/store/features/themeSlice'
@@ -61,6 +63,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
   const mode = useAppSelector((s) => s.theme.mode)
   const lowFx = useAppSelector((s) => s.theme.lowFx)
   const customCursor = useAppSelector((s) => s.theme.customCursor)
+  const { canInstall, promptInstall } = usePwaInstall()
 
   const sv = profile?.sectionVisibility
   const order = profile?.sectionOrder?.length ? profile.sectionOrder : DEFAULT_SECTION_ORDER
@@ -405,6 +408,20 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                 <Terminal size={14} />
                 <span>Admin Console</span>
               </Link>
+
+              {canInstall && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false)
+                    promptInstall()
+                  }}
+                  className="col-span-full flex items-center justify-center gap-2 rounded-xl border border-[var(--line-glow)] bg-[var(--accent-soft)] p-3 text-xs font-bold font-mono text-[var(--accent)] uppercase tracking-wider"
+                >
+                  <Smartphone size={14} />
+                  <span>Install Mobile App</span>
+                </button>
+              )}
             </div>
           </motion.nav>
         )}

@@ -68,6 +68,10 @@ test.describe('SEO, PWA, OG Cards, and Public Routes', () => {
     expect(icon192.status()).toBe(200)
     const icon512 = await request.get('/icon-512.png')
     expect(icon512.status()).toBe(200)
+
+    const swRes = await request.get('/sw.js')
+    expect(swRes.status()).toBe(200)
+    expect(await swRes.text()).toContain('CACHE_NAME')
   })
 
   test('dynamic Open Graph image endpoints render PNG cards', async ({ request }) => {
@@ -343,6 +347,10 @@ test.describe('Admin Authentication, Edit History & CMS Console', () => {
     await page.goto('/admin', { waitUntil: 'domcontentloaded' })
     await expect(page).toHaveURL(/\/admin\/login/)
 
+    const backLink = page.getByRole('link', { name: /Back to Portfolio/i })
+    await expect(backLink).toBeVisible()
+    await expect(backLink).toHaveAttribute('href', '/')
+
     const usernameInput = page.locator('input[autocomplete="username"]')
     const passwordInput = page.locator('input[type="password"]')
     await expect(usernameInput).toBeVisible()
@@ -359,6 +367,7 @@ test.describe('Admin Authentication, Edit History & CMS Console', () => {
     await expect(page.getByText('Edit History & 1-Click Rollback')).toBeVisible()
 
     for (const adminRoute of [
+      '/admin/profile',
       '/admin/sections',
       '/admin/seo',
       '/admin/notes',
@@ -370,6 +379,9 @@ test.describe('Admin Authentication, Edit History & CMS Console', () => {
       const res = await page.goto(adminRoute, { waitUntil: 'domcontentloaded' })
       expect(res?.status()).toBe(200)
     }
+
+    await page.goto('/admin/profile', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByText('Browser Favicon & Mobile App (PWA) Icon')).toBeVisible()
 
     await page.goto('/admin/seo', { waitUntil: 'domcontentloaded' })
     await expect(page.getByText('SEO, Sitemaps & Testing Factor')).toBeVisible()

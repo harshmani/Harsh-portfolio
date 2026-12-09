@@ -1,10 +1,16 @@
 'use client'
 
 import { useEffect, useState, ReactElement } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import axios from 'axios'
 import { Button, Card, Form, Input, Typography, App } from 'antd'
-import { LockOutlined, UserOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
+import {
+  ArrowLeftOutlined,
+  LockOutlined,
+  UserOutlined,
+  SafetyCertificateOutlined,
+} from '@ant-design/icons'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { setCredentials } from '@/store/features/authSlice'
 import ThemeToggle from '@/components/ThemeToggle'
@@ -57,9 +63,17 @@ export default function AdminLoginPage(): ReactElement {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-[var(--bg)] relative">
-      <div className="absolute top-4 right-4 z-10">
+      <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between gap-2">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] transition-colors no-underline"
+        >
+          <ArrowLeftOutlined />
+          <span>Back to Portfolio</span>
+        </Link>
         <ThemeToggle />
       </div>
+
       <Card
         className="w-full max-w-md shadow-2xl border border-[var(--line)]"
         title={

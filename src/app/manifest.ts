@@ -1,37 +1,81 @@
 import type { MetadataRoute } from 'next'
+import { DEFAULT_SITE_META } from '@/lib/defaults'
+import { readThrough } from '@/lib/server/store'
+
+export const dynamic = 'force-dynamic'
 
 export default function manifest(): MetadataRoute.Manifest {
+  let name = DEFAULT_SITE_META.appName
+  let shortName = DEFAULT_SITE_META.appShortName
+  let description = DEFAULT_SITE_META.siteDescription
+  let customFavicon = ''
+  let themeColor = '#3B82F6'
+
+  try {
+    const profile = readThrough('profile')
+    name = profile?.siteMeta?.appName || profile?.siteMeta?.siteTitle || name
+    shortName = profile?.siteMeta?.appShortName || profile?.themeConfig?.brandShort || shortName
+    description = profile?.siteMeta?.siteDescription || description
+    customFavicon = (profile?.siteMeta?.faviconUrl || '').trim()
+    themeColor = profile?.themeConfig?.accentColor || themeColor
+  } catch {
+    // Use defaults
+  }
+
+  const icons: MetadataRoute.Manifest['icons'] = []
+  if (customFavicon) {
+    icons.push(
+      {
+        src: customFavicon,
+        sizes: '192x192',
+        purpose: 'any',
+      },
+      {
+        src: customFavicon,
+        sizes: '512x512',
+        purpose: 'any',
+      },
+    )
+  }
+
+  icons.push(
+    {
+      src: '/icon-192.png',
+      sizes: '192x192',
+      type: 'image/png',
+      purpose: 'any',
+    },
+    {
+      src: '/icon-512.png',
+      sizes: '512x512',
+      type: 'image/png',
+      purpose: 'any',
+    },
+    {
+      src: '/icon-512.png',
+      sizes: '512x512',
+      type: 'image/png',
+      purpose: 'maskable',
+    },
+    {
+      src: '/favicon.svg',
+      sizes: 'any',
+      type: 'image/svg+xml',
+      purpose: 'any',
+    },
+  )
+
   return {
-    name: 'Harsh Mani Singh — Full-Stack Engineer & Author',
-    short_name: 'Harsh.dev',
-    description:
-      'Production-grade Full-Stack Engineering portfolio, technical showcase, and interactive Novel Reader.',
+    name,
+    short_name: shortName,
+    description,
     start_url: '/',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait-primary',
-    background_color: '#07090e',
-    theme_color: '#ff2d55',
+    background_color: '#05070D',
+    theme_color: themeColor,
     categories: ['portfolio', 'technology', 'books'],
-    icons: [
-      {
-        src: '/icon-192.png',
-        sizes: '192x192',
-        type: 'image/png',
-        purpose: 'any',
-      },
-      {
-        src: '/icon-512.png',
-        sizes: '512x512',
-        type: 'image/png',
-        purpose: 'maskable',
-      },
-      {
-        src: '/favicon.svg',
-        sizes: 'any',
-        type: 'image/svg+xml',
-        purpose: 'any',
-      },
-    ],
+    icons,
   }
 }

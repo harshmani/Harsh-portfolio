@@ -142,6 +142,9 @@ export const DEFAULT_SITE_META: Required<SiteMetaConfig> = {
   siteTitle: 'Harsh Mani Singh — Software Engineer',
   siteDescription:
     'Harsh Mani Singh — Full-Stack Software Engineer. ERP, HRMS, and real-time platforms.',
+  faviconUrl: '',
+  appName: 'Harsh Mani Singh — Full-Stack Engineer & Author',
+  appShortName: 'Harsh.dev',
 }
 
 export const DEFAULT_SEO_CONFIG: Required<SeoConfig> = {

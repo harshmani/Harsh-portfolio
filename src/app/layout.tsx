@@ -27,13 +27,23 @@ export async function generateMetadata(): Promise<Metadata> {
 
   let title = DEFAULT_SITE_META.siteTitle
   let description = DEFAULT_SITE_META.siteDescription
+  let customFavicon = ''
+  let appShortName = DEFAULT_SITE_META.appShortName
   try {
     const profile = readThrough('profile')
     title = profile?.siteMeta?.siteTitle || title
     description = profile?.siteMeta?.siteDescription || description
+    customFavicon = (profile?.siteMeta?.faviconUrl || '').trim()
+    appShortName = profile?.siteMeta?.appShortName || appShortName
   } catch {
     // Use default metadata
   }
+
+  const defaultIcons = [
+    { url: '/favicon.svg', type: 'image/svg+xml' },
+    { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+  ]
 
   return {
     metadataBase: new URL(siteUrl),
@@ -54,15 +64,12 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: {
       capable: true,
       statusBarStyle: 'black-translucent',
-      title: 'Harsh.dev',
+      title: appShortName,
     },
     icons: {
-      icon: [
-        { url: '/favicon.svg', type: 'image/svg+xml' },
-        { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-        { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-      ],
-      apple: '/apple-touch-icon.png',
+      icon: customFavicon ? [{ url: customFavicon }, ...defaultIcons] : defaultIcons,
+      shortcut: customFavicon || '/favicon.svg',
+      apple: customFavicon || '/apple-touch-icon.png',
     },
   }
 }

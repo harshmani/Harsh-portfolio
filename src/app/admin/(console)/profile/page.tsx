@@ -46,6 +46,7 @@ export default function AdminProfilePage(): ReactElement {
   const [form] = Form.useForm<Profile>()
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [uploadingFavicon, setUploadingFavicon] = useState(false)
   const [dirty, setDirty] = useState(false)
   const { message } = App.useApp()
 
@@ -466,6 +467,87 @@ export default function AdminProfilePage(): ReactElement {
           <Form.Item name={['themeConfig', 'brandTagline']} label="Header Brand Subtitle">
             <Input placeholder="// SOFTWARE ARCHITECT" />
           </Form.Item>
+        </div>
+
+        <div className="mt-4 pt-4 border-t border-[var(--line)] space-y-4">
+          <Typography.Text strong style={{ fontSize: '13px', display: 'block' }}>
+            Browser Favicon &amp; Mobile App (PWA) Icon
+          </Typography.Text>
+          <div className="grid gap-4 sm:grid-cols-[1fr_auto_auto] items-start">
+            <Form.Item
+              name={['siteMeta', 'faviconUrl']}
+              label="Favicon / App Icon URL"
+              extra="Upload a PNG/ICO/WebP icon (recommended 512x512 PNG) or leave blank for default."
+            >
+              <Input placeholder="/favicon.svg or /api/uploads/..." />
+            </Form.Item>
+
+            <Form.Item label="Upload Icon">
+              <Upload
+                accept="image/png,image/jpeg,image/webp,image/gif,image/x-icon,.ico"
+                showUploadList={false}
+                customRequest={async (options: CustomRequestOption) => {
+                  const { file, onSuccess, onError } = options
+                  setUploadingFavicon(true)
+                  const body = new FormData()
+                  body.append('file', file as Blob)
+                  try {
+                    const { data } = await adminClient(token).post<{ url: string }>(
+                      '/api/admin/upload',
+                      body,
+                      { headers: { 'Content-Type': 'multipart/form-data' } },
+                    )
+                    form.setFieldValue(['siteMeta', 'faviconUrl'], data.url)
+                    setDirty(true)
+                    message.success('Favicon uploaded — click Save Profile to publish')
+                    onSuccess?.('ok')
+                  } catch (err) {
+                    message.error('Icon upload failed')
+                    onError?.(err as Error)
+                  } finally {
+                    setUploadingFavicon(false)
+                  }
+                }}
+              >
+                <Button icon={<UploadOutlined />} loading={uploadingFavicon}>
+                  Upload Icon
+                </Button>
+              </Upload>
+            </Form.Item>
+
+            <Form.Item
+              shouldUpdate={(prev: Profile, cur: Profile) =>
+                prev.siteMeta?.faviconUrl !== cur.siteMeta?.faviconUrl
+              }
+              label="Icon Preview"
+            >
+              {({ getFieldValue }) => {
+                const iconUrl =
+                  (getFieldValue(['siteMeta', 'faviconUrl']) as string) || '/icon-192.png'
+                return (
+                  <div className="h-12 w-12 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] p-1 shadow-inner">
+                    <img
+                      src={iconUrl}
+                      alt="Favicon preview"
+                      className="h-full w-full object-contain rounded-lg"
+                      onError={(e) => {
+                        e.currentTarget.src = '/icon-192.png'
+                      }}
+                    />
+                  </div>
+                )
+              }}
+            </Form.Item>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Form.Item name={['siteMeta', 'appName']} label="Mobile App Full Name (PWA)">
+              <Input placeholder="Harsh Mani Singh — Full-Stack Engineer & Author" />
+            </Form.Item>
+            <Form.Item name={['siteMeta', 'appShortName']} label="Mobile App Home Screen Name">
+              <Input placeholder="Harsh.dev" />
+            </Form.Item>
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 mt-2 pt-4 border-t border-[var(--line)]">

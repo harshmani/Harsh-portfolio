@@ -1,9 +1,10 @@
 'use client'
 
-import { useMemo, useState, ReactElement } from 'react'
+import { useEffect, useMemo, useState, ReactElement } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Compass, Download, Mail, Search, X } from 'lucide-react'
+import { Compass, Download, Mail, Search, Smartphone, X } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
+import { usePwaInstall } from '@/hooks/usePwaInstall'
 import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
 import { Profile, ReorderableSectionKey } from '@/types/content'
 import { scrollToSection } from '@/lib/scrollToSection'
@@ -29,7 +30,26 @@ export default function MobileActionBar({
   onOpenPalette,
 }: MobileActionBarProps): ReactElement {
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [dismissedBanner, setDismissedBanner] = useState(true)
+  const { canInstall, showIosGuide, setShowIosGuide, promptInstall } = usePwaInstall()
   const sv = profile?.sectionVisibility
+
+  useEffect(() => {
+    try {
+      setDismissedBanner(sessionStorage.getItem('pwa-banner-dismissed') === '1')
+    } catch {
+      setDismissedBanner(false)
+    }
+  }, [])
+
+  const dismissInstallBanner = () => {
+    setDismissedBanner(true)
+    try {
+      sessionStorage.setItem('pwa-banner-dismissed', '1')
+    } catch {
+      // ignore
+    }
+  }
   const order = profile?.sectionOrder?.length ? profile.sectionOrder : DEFAULT_SECTION_ORDER
 
   const sections = useMemo(() => {
@@ -111,6 +131,93 @@ export default function MobileActionBar({
                   </button>
                 ))}
               </div>
+              {canInstall && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSheetOpen(false)
+                    promptInstall()
+                  }}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--line-glow)] bg-[var(--accent-soft)] px-3 py-2.5 text-xs font-bold text-[var(--accent)]"
+                >
+                  <Smartphone size={14} />
+                  <span>Install App on Home Screen</span>
+                </button>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {canInstall && !dismissedBanner && !sheetOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            className="sm:hidden fixed inset-x-3 bottom-[4.25rem] z-40 flex items-center justify-between gap-2 rounded-2xl border border-[var(--line-glow)] bg-[var(--bg-elevated)]/95 px-3 py-2 shadow-2xl backdrop-blur-xl"
+          >
+            <button
+              type="button"
+              onClick={() => promptInstall()}
+              className="flex flex-1 items-center gap-2 text-left text-xs font-semibold text-[var(--text)]"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                <Smartphone size={14} />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-bold">Install Portfolio App</span>
+                <span className="block truncate text-[10px] text-[var(--muted)]">
+                  Add to home screen for app mode
+                </span>
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={dismissInstallBanner}
+              aria-label="Dismiss install banner"
+              className="p-1 text-[var(--muted)] hover:text-[var(--text)]"
+            >
+              <X size={14} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showIosGuide && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+            onClick={() => setShowIosGuide(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 20 }}
+              className="w-full max-w-sm rounded-2xl border border-[var(--line)] bg-[var(--bg-elevated)] p-5 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-[var(--line)]">
+                <span className="font-display text-sm font-bold text-[var(--text)]">
+                  Install on iPhone / iPad
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowIosGuide(false)}
+                  aria-label="Close install instructions"
+                  className="text-[var(--muted)]"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <ol className="mt-3 space-y-2 text-xs text-[var(--text-secondary)] list-decimal pl-4">
+                <li>Tap the <strong>Share</strong> button in Safari&apos;s toolbar.</li>
+                <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+                <li>Tap <strong>Add</strong> to launch it like a native app.</li>
+              </ol>
             </motion.div>
           </motion.div>
         )}

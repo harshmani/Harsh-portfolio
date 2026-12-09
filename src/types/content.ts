@@ -99,6 +99,9 @@ export interface FooterConfig {
 export interface SiteMetaConfig {
   siteTitle?: string
   siteDescription?: string
+  faviconUrl?: string
+  appName?: string
+  appShortName?: string
 }
 
 export interface SeoRuleGroup {

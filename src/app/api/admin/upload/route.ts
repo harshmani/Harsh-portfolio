@@ -13,6 +13,8 @@ const ALLOWED_TYPES: Record<string, string> = {
   'image/png': '.png',
   'image/webp': '.webp',
   'image/gif': '.gif',
+  'image/x-icon': '.ico',
+  'image/vnd.microsoft.icon': '.ico',
 }
 
 export async function POST(req: NextRequest) {
@@ -36,7 +38,7 @@ export async function POST(req: NextRequest) {
     const ext = ALLOWED_TYPES[file.type]
     if (!ext) {
       return NextResponse.json(
-        { error: 'Image must be JPG, PNG, WebP, or GIF.' },
+        { error: 'Image must be JPG, PNG, WebP, GIF, or ICO.' },
         { status: 400 },
       )
     }
