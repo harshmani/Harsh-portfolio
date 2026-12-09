@@ -123,7 +123,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
         />
       </div>
 
-      <div className="relative z-10 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-3.5 shadow-xl">
+      <div data-scroll-bar className="relative z-10 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-3.5 shadow-xl">
         <div className="relative flex-1 sm:max-w-md">
           <Search
             size={15}
@@ -210,10 +210,11 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
               return (
                 <motion.div
                   key={show.id || show.title}
-                  initial={reduce ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={reduce ? false : { opacity: 0, y: 18, scale: 0.97 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true, amount: 0.12 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.3, delay: Math.min(idx * 0.03, 0.25) }}
+                  transition={{ duration: 0.38, delay: Math.min((idx % 3) * 0.05, 0.2) }}
                   layout
                   whileHover={reduce ? undefined : { y: -4 }}
                   onClick={() => setSelectedAnime(show)}
@@ -329,15 +330,12 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
           </div>
 
           <div className="grid gap-4 sm:gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-            {chapters.map((ch, index) => {
+            {chapters.map((ch) => {
               const Icon = iconsMap[ch.icon?.toLowerCase() || ''] || Sparkles
               return (
-                <motion.div
+                <div
                   key={ch.id || ch.title}
-                  initial={reduce ? false : { opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.35, delay: index * 0.04 }}
+                  data-scroll-card
                 >
                   <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-5">
                     <div className="flex items-center gap-3 mb-2.5">
@@ -369,7 +367,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                       ))}
                     </div>
                   </SpotlightCard>
-                </motion.div>
+                </div>
               )
             })}
           </div>

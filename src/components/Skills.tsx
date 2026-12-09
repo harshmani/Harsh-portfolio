@@ -103,7 +103,7 @@ export default function Skills({
         <TitleCard className="mb-0" eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
       </div>
 
-      <div className="mb-5 min-w-0 max-w-full overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5">
+      <div data-scroll-bar className="mb-5 min-w-0 max-w-full overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div><p className="font-mono text-[10px] uppercase tracking-[.18em] text-[var(--accent)]">Interactive skill map</p><h3 className="mt-0.5 font-display text-base sm:text-lg font-semibold text-[var(--text)]">From interface to data layer</h3></div>
           <p className="text-[11px] text-[var(--muted)]">Select a node to find shipped projects</p>

@@ -22,6 +22,9 @@ const CommandPalette = dynamic(() => import('@/components/CommandPalette'), {
 const CosmicSpaceBg = dynamic(() => import('@/components/CosmicSpaceBg'), {
   ssr: false,
 })
+const CosmicShaderBackdrop = dynamic(() => import('@/components/CosmicShaderBackdrop'), {
+  ssr: false,
+})
 import Hero from '@/components/Hero'
 import StoryFuel from '@/components/StoryFuel'
 import About from '@/components/About'
@@ -199,6 +202,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
   return (
     <div className="min-h-screen relative selection:bg-[var(--accent-glow)] selection:text-white">
       <CosmicSpaceBg />
+      <CosmicShaderBackdrop />
       <KineticTypographyBg profile={content.profile} />
       <PortfolioScrollEffects />
 

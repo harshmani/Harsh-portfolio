@@ -19,7 +19,7 @@ import SpotlightCard from './SpotlightCard'
 import { DEFAULT_HERO_LABELS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
 import { scrollToSection } from '@/lib/scrollToSection'
-import { gsap, registerGsapMotion, SplitText } from '@/lib/gsapMotion'
+import { gsap, registerGsapMotion, SplitText, useGSAP } from '@/lib/gsapMotion'
 import { useAppSelector } from '@/store/hooks'
 
 const CosmicThreeAccent = dynamic(() => import('./CosmicThreeAccent'), { ssr: false })
@@ -80,20 +80,20 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
     setPortraitSrc(portraitConfigured)
   }, [portraitConfigured])
 
-  useEffect(() => {
-    const root = heroRef.current
-    const heading = root?.querySelector('h1')
-    if (!root || !heading || lowFx) return
+  useGSAP(
+    () => {
+      const root = heroRef.current
+      const heading = root?.querySelector('h1')
+      if (!root || !heading || lowFx) return
 
-    registerGsapMotion()
-    const split = new SplitText(heading, { type: 'chars', mask: 'chars', aria: 'auto' })
-    const context = gsap.context(() => {
+      registerGsapMotion()
+      const split = new SplitText(heading, { type: 'chars', mask: 'chars', aria: 'auto' })
       const copyColumn = root.querySelector<HTMLElement>('[data-hero-depth="copy"]')
       const portraitColumn = root.querySelector<HTMLElement>('[data-hero-depth="portrait"]')
 
       if (copyColumn) {
         gsap.fromTo(copyColumn, { y: 8 }, {
-          y: -12,
+          y: -14,
           ease: 'none',
           scrollTrigger: {
             trigger: root,
@@ -106,7 +106,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
       }
       if (portraitColumn) {
         gsap.fromTo(portraitColumn, { y: 20 }, {
-          y: -22,
+          y: -24,
           ease: 'none',
           scrollTrigger: {
             trigger: root,
@@ -142,13 +142,13 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
         },
         '-=0.45',
       )
-    }, root)
 
-    return () => {
-      context.revert()
-      split.revert()
-    }
-  }, [lowFx, profile?.name])
+      return () => {
+        split.revert()
+      }
+    },
+    { scope: heroRef, dependencies: [lowFx, profile?.name], revertOnUpdate: true },
+  )
 
   if (!profile) return null
 

@@ -34,7 +34,7 @@ export default function Experience({ items = [], heading }: ExperienceProps): Re
         />
         {items.map((job, idx) => (
           <Reveal key={job.id || idx} delay={idx * 0.08} className="relative group">
-            <div className="absolute -left-[30.5px] sm:-left-[44.5px] top-6 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full border border-[var(--line-glow)] bg-[var(--bg)] shadow-[0_0_12px_var(--accent-glow)] transition-transform duration-300 group-hover:scale-110">
+            <div data-experience-dot className="absolute -left-[30.5px] sm:-left-[44.5px] top-6 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full border border-[var(--line-glow)] bg-[var(--bg)] shadow-[0_0_12px_var(--accent-glow)] transition-transform duration-300 group-hover:scale-110">
               <span className="timeline-node-halo pointer-events-none absolute inset-0 rounded-full border border-[var(--accent)]" aria-hidden="true" />
               <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-[var(--accent)]" />
             </div>

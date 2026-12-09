@@ -1,7 +1,7 @@
 'use client'
 
-import { CSSProperties, ReactElement, ReactNode, useEffect, useRef } from 'react'
-import { gsap, registerGsapMotion } from '@/lib/gsapMotion'
+import { CSSProperties, ReactElement, ReactNode, useRef } from 'react'
+import { gsap, registerGsapMotion, useGSAP } from '@/lib/gsapMotion'
 import { useAppSelector } from '@/store/hooks'
 
 interface RevealProps {
@@ -21,18 +21,18 @@ export default function Reveal({
   const parallaxRef = useRef<HTMLDivElement>(null)
   const lowFx = useAppSelector((state) => state.theme.lowFx)
 
-  useEffect(() => {
-    const element = elementRef.current
-    if (!element || lowFx) return
+  useGSAP(
+    () => {
+      const element = elementRef.current
+      if (!element || lowFx) return
 
-    registerGsapMotion()
-    const context = gsap.context(() => {
+      registerGsapMotion()
       if (parallaxRef.current) {
         gsap.fromTo(
           parallaxRef.current,
-          { y: 10 },
+          { y: 12 },
           {
-            y: -10,
+            y: -12,
             ease: 'none',
             scrollTrigger: {
               trigger: element,
@@ -49,14 +49,17 @@ export default function Reveal({
         element,
         {
           autoAlpha: 0,
-          y: 22,
-          scale: 0.982,
+          y: 26,
+          scale: 0.974,
+          rotateX: 4,
+          transformPerspective: 1000,
           filter: 'blur(4px)',
         },
         {
           autoAlpha: 1,
           y: 0,
           scale: 1,
+          rotateX: 0,
           filter: 'blur(0px)',
           duration: 0.85,
           delay: Math.min(delay, 0.28),
@@ -70,12 +73,11 @@ export default function Reveal({
         },
       )
 
-      // Let project and skill artwork settle into focus while its card enters.
       const images = element.querySelectorAll<HTMLElement>('img, video')
       if (images.length) {
         gsap.fromTo(
           images,
-          { scale: 1.05, filter: 'saturate(.88)' },
+          { scale: 1.06, filter: 'saturate(.86)' },
           {
             scale: 1,
             filter: 'saturate(1)',
@@ -91,18 +93,17 @@ export default function Reveal({
         )
       }
 
-      // Text inside each card arrives in a gentle cascade.
       const copy = element.querySelectorAll<HTMLElement>(
         '.reveal-parallax-layer h3, .reveal-parallax-layer p',
       )
       if (copy.length) {
         gsap.fromTo(
           copy,
-          { y: 8, autoAlpha: 0 },
+          { y: 10, autoAlpha: 0 },
           {
             y: 0,
             autoAlpha: 1,
-            duration: 0.5,
+            duration: 0.52,
             stagger: 0.04,
             delay: Math.min(delay, 0.28) + 0.14,
             ease: 'power2.out',
@@ -115,10 +116,9 @@ export default function Reveal({
           },
         )
       }
-    }, element)
-
-    return () => context.revert()
-  }, [delay, lowFx])
+    },
+    { scope: elementRef, dependencies: [delay, lowFx], revertOnUpdate: true },
+  )
 
   return (
     <div ref={elementRef} className={`min-w-0 ${className}`} style={style}>

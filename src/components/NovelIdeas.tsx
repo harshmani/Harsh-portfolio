@@ -56,11 +56,12 @@ function NovelCard({ novel, idx }: NovelCardProps): ReactElement {
 
   return (
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={reduce ? false : { opacity: 0, y: 18, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.12 }}
       exit={{ opacity: 0, scale: 0.96 }}
       whileHover={reduce ? undefined : { y: -4 }}
-      transition={{ duration: 0.3, delay: Math.min(idx * 0.06, 0.3) }}
+      transition={{ duration: 0.38, delay: Math.min((idx % 2) * 0.07, 0.2) }}
       layout
     >
       <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] hover:border-[var(--accent)] transition-colors">
@@ -222,7 +223,7 @@ export default function NovelIdeas({
         <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
       </div>
 
-      <div className="relative z-10 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-3.5 shadow-xl">
+      <div data-scroll-bar className="relative z-10 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-3.5 shadow-xl">
         <div className="relative flex-1 sm:max-w-md">
           <Search
             size={15}

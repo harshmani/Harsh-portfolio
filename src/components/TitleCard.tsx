@@ -1,8 +1,8 @@
 'use client'
 
-import { ReactElement, useEffect, useRef } from 'react'
+import { ReactElement, useRef } from 'react'
 import { Sparkles } from 'lucide-react'
-import { gsap, registerGsapMotion, SplitText } from '@/lib/gsapMotion'
+import { gsap, registerGsapMotion, SplitText, useGSAP } from '@/lib/gsapMotion'
 import { useAppSelector } from '@/store/hooks'
 
 interface TitleCardProps {
@@ -21,14 +21,13 @@ export default function TitleCard({
   const lowFx = useAppSelector((state) => state.theme.lowFx)
   const rootRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const root = rootRef.current
-    const heading = root?.querySelector('h2')
-    if (!root || !heading || lowFx) return
+  useGSAP(
+    () => {
+      const root = rootRef.current
+      const heading = root?.querySelector('h2')
+      if (!root || !heading || lowFx) return
 
-    registerGsapMotion()
-    let split: SplitText | undefined
-    const context = gsap.context(() => {
+      registerGsapMotion()
       gsap.fromTo(
         root,
         { y: 10 },
@@ -45,7 +44,7 @@ export default function TitleCard({
         },
       )
 
-      split = new SplitText(heading, { type: 'words,lines', mask: 'lines', aria: 'auto' })
+      const split = new SplitText(heading, { type: 'words,lines', mask: 'lines', aria: 'auto' })
       const timeline = gsap.timeline({
         scrollTrigger: { trigger: root, start: 'top 90%', once: true },
       })
@@ -80,13 +79,13 @@ export default function TitleCard({
           '-=0.35',
         )
       }
-    }, root)
 
-    return () => {
-      context.revert()
-      split?.revert()
-    }
-  }, [lowFx, title])
+      return () => {
+        split.revert()
+      }
+    },
+    { scope: rootRef, dependencies: [lowFx, title], revertOnUpdate: true },
+  )
 
   return (
     <div ref={rootRef} className={className}>

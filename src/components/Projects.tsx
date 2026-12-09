@@ -338,7 +338,7 @@ export default function Projects({
       <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 
       {visibleProjects.length > 2 && (
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-3.5 shadow-xl">
+        <div data-scroll-bar className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-3.5 shadow-xl">
           <div className="relative flex-1 sm:max-w-sm">
             <Search
               size={15}
