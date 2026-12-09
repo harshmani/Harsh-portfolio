@@ -5,7 +5,7 @@ import { ArrowUp, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import MagneticButton from './animations/MagneticButton'
 import { DEFAULT_FOOTER_CONFIG } from '@/lib/defaults'
-import { Profile, SocialPlatform } from '@/types/content'
+import { Profile } from '@/types/content'
 import { smoothScrollTo } from '@/lib/smoothScroll'
 import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 
@@ -22,11 +22,27 @@ export default function Footer({ profile }: FooterProps): ReactElement {
     profile?.footerConfig?.copyrightNote || DEFAULT_FOOTER_CONFIG.copyrightNote
   const statusText = profile?.footerConfig?.statusText || DEFAULT_FOOTER_CONFIG.statusText
   const currentYear = new Date().getFullYear()
-  const renderSocialIcon = (platform: SocialPlatform, fallback: string): ReactElement => {
-    const iconName = profile?.socialIcons?.[platform] || fallback
-    const Icon = SOCIAL_ICON_MAP[iconName] || SOCIAL_ICON_MAP[fallback]
-    return <Icon size={16} className="mr-2" aria-hidden="true" />
-  }
+  const socialLinks = profile?.socialLinks !== undefined
+    ? profile.socialLinks.filter((link) => link.label.trim() && link.url.trim())
+    : [
+        { id: 'linkedin', label: 'LinkedIn', url: profile?.linkedin || '', icon: profile?.socialIcons?.linkedin || 'FaLinkedin' },
+        { id: 'github', label: 'GitHub', url: profile?.github || '', icon: profile?.socialIcons?.github || 'FaGithub' },
+        {
+          id: 'whatsapp',
+          label: 'WhatsApp',
+          url: profile?.whatsapp
+            ? profile.whatsapp.startsWith('http')
+              ? profile.whatsapp
+              : `https://wa.me/${profile.whatsapp.replace(/\D/g, '')}`
+            : '',
+          icon: profile?.socialIcons?.whatsapp || 'FaWhatsapp',
+        },
+        { id: 'instagram', label: 'Instagram', url: profile?.instagram || '', icon: profile?.socialIcons?.instagram || 'FaInstagram' },
+        { id: 'facebook', label: 'Facebook', url: profile?.facebook || '', icon: profile?.socialIcons?.facebook || 'FaFacebook' },
+        { id: 'twitter', label: 'X / Twitter', url: profile?.twitter || '', icon: profile?.socialIcons?.twitter || 'FaXTwitter' },
+        { id: 'youtube', label: 'YouTube', url: profile?.youtube || '', icon: profile?.socialIcons?.youtube || 'FaYoutube' },
+        { id: 'discord', label: 'Discord', url: profile?.discord || '', icon: profile?.socialIcons?.discord || 'FaDiscord' },
+      ].filter((link) => link.url.trim())
 
   const scrollToTop = () => {
     smoothScrollTo(0)
@@ -56,92 +72,25 @@ export default function Footer({ profile }: FooterProps): ReactElement {
           </div>
 
           <div className="grid w-full grid-cols-2 min-[400px]:grid-cols-3 sm:flex sm:w-auto sm:flex-wrap items-center justify-center gap-2 text-xs font-mono">
-            {profile?.linkedin && (
-              <a
-                href={profile.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--secondary)] transition-all"
-              >
-                {renderSocialIcon('linkedin', 'FaLinkedin')} LinkedIn
-              </a>
-            )}
-            {profile?.github && (
-              <a
-                href={profile.github}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all"
-              >
-                {renderSocialIcon('github', 'FaGithub')} GitHub
-              </a>
-            )}
-            {profile?.whatsapp && (
-              <a
-                href={
-                  profile.whatsapp.startsWith('http')
-                    ? profile.whatsapp
-                    : `https://wa.me/${profile.whatsapp.replace(/\D/g, '')}`
-                }
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-emerald-500 hover:border-emerald-500 transition-all"
-              >
-                {renderSocialIcon('whatsapp', 'FaWhatsapp')} WhatsApp
-              </a>
-            )}
-            {profile?.instagram && (
-              <a
-                href={profile.instagram}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all"
-              >
-                {renderSocialIcon('instagram', 'FaInstagram')} Instagram
-              </a>
-            )}
-            {profile?.facebook && (
-              <a
-                href={profile.facebook}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-blue-500 hover:border-blue-500 transition-all"
-              >
-                {renderSocialIcon('facebook', 'FaFacebook')} Facebook
-              </a>
-            )}
-            {profile?.twitter && (
-              <a
-                href={profile.twitter}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-slate-300 hover:border-slate-400 transition-all"
-              >
-                {renderSocialIcon('twitter', 'FaXTwitter')} X / Twitter
-              </a>
-            )}
-            {profile?.youtube && (
-              <a
-                href={profile.youtube}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-red-500 hover:border-red-500 transition-all"
-              >
-                {renderSocialIcon('youtube', 'FaYoutube')} YouTube
-              </a>
-            )}
-            {profile?.discord && (
-              <a
-                href={profile.discord}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-indigo-500 hover:border-indigo-500 transition-all"
-              >
-                {renderSocialIcon('discord', 'FaDiscord')} Discord
-              </a>
-            )}
+            {socialLinks.map((link) => {
+              const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
+              const external = /^https?:\/\//i.test(link.url)
+              return (
+                <a
+                  key={link.id}
+                  href={link.url}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noreferrer' : undefined}
+                  aria-label={link.label}
+                  title={link.label}
+                  className="flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--secondary)] transition-all"
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{link.label}</span>
+                </a>
+              )
+            })}
           </div>
-
           <MagneticButton className="w-full md:w-auto relative z-10" strength={0.2}>
             <button
               type="button"

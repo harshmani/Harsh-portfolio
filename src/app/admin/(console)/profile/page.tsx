@@ -27,7 +27,7 @@ import {
   DEFAULT_HERO_LABELS,
   DEFAULT_SITE_META,
 } from '@/lib/defaults'
-import { Profile, PublicContent } from '@/types/content'
+import { Profile, PublicContent, SocialLink } from '@/types/content'
 import { SOCIAL_ICON_OPTIONS } from '@/lib/socialIcons'
 
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => {
@@ -41,6 +41,29 @@ const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => {
 })
 
 type CustomRequestOption = Parameters<NonNullable<UploadProps['customRequest']>>[0]
+
+function getLegacySocialLinks(profile: Profile): SocialLink[] {
+  const items: SocialLink[] = [
+    { id: 'social-linkedin', label: 'LinkedIn', url: profile.linkedin || '', icon: profile.socialIcons?.linkedin || 'FaLinkedin' },
+    { id: 'social-github', label: 'GitHub', url: profile.github || '', icon: profile.socialIcons?.github || 'FaGithub' },
+    {
+      id: 'social-whatsapp',
+      label: 'WhatsApp',
+      url: profile.whatsapp
+        ? profile.whatsapp.startsWith('http')
+          ? profile.whatsapp
+          : `https://wa.me/${profile.whatsapp.replace(/\D/g, '')}`
+        : '',
+      icon: profile.socialIcons?.whatsapp || 'FaWhatsapp',
+    },
+    { id: 'social-instagram', label: 'Instagram', url: profile.instagram || '', icon: profile.socialIcons?.instagram || 'FaInstagram' },
+    { id: 'social-facebook', label: 'Facebook', url: profile.facebook || '', icon: profile.socialIcons?.facebook || 'FaFacebook' },
+    { id: 'social-twitter', label: 'X / Twitter', url: profile.twitter || '', icon: profile.socialIcons?.twitter || 'FaXTwitter' },
+    { id: 'social-youtube', label: 'YouTube', url: profile.youtube || '', icon: profile.socialIcons?.youtube || 'FaYoutube' },
+    { id: 'social-discord', label: 'Discord', url: profile.discord || '', icon: profile.socialIcons?.discord || 'FaDiscord' },
+  ]
+  return items.filter((item) => item.url.trim())
+}
 
 export default function AdminProfilePage(): ReactElement {
   const token = useAppSelector((s) => s.auth.token)
@@ -75,16 +98,9 @@ export default function AdminProfilePage(): ReactElement {
             ...ed,
             id: ed.id || crypto.randomUUID(),
           })),
-          socialIcons: {
-            linkedin: profile.socialIcons?.linkedin || 'FaLinkedin',
-            github: profile.socialIcons?.github || 'FaGithub',
-            whatsapp: profile.socialIcons?.whatsapp || 'FaWhatsapp',
-            instagram: profile.socialIcons?.instagram || 'FaInstagram',
-            facebook: profile.socialIcons?.facebook || 'FaFacebook',
-            twitter: profile.socialIcons?.twitter || 'FaXTwitter',
-            youtube: profile.socialIcons?.youtube || 'FaYoutube',
-            discord: profile.socialIcons?.discord || 'FaDiscord',
-          },
+          socialLinks: Array.isArray(profile.socialLinks)
+            ? profile.socialLinks
+            : getLegacySocialLinks(profile),
         })
         setDirty(false)
       })
@@ -100,6 +116,15 @@ export default function AdminProfilePage(): ReactElement {
         ...existing,
         ...values,
         education: (values.education || []).filter((ed) => ed.degree?.trim()),
+        socialLinks: (values.socialLinks || [])
+          .map((item, index) => ({
+            ...item,
+            id: item.id || `social-${index}-${crypto.randomUUID()}`,
+            label: item.label?.trim() || '',
+            url: item.url?.trim() || '',
+            icon: item.icon || 'FaGlobe',
+          }))
+          .filter((item) => item.label && item.url),
       }
       const { data } = await adminClient(token).put<{ data: Profile }>('/api/admin/profile', payload)
       form.setFieldsValue(data.data)
@@ -369,67 +394,53 @@ export default function AdminProfilePage(): ReactElement {
       </Card>
 
       {/* Contact & Social Links */}
-      <Card title="Social Media & Direct Channels" className="mb-6 shadow-sm">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Form.Item name="linkedin" label="LinkedIn Profile URL">
-            <Input placeholder="https://linkedin.com/in/harshaa11th" />
-          </Form.Item>
-          <Form.Item name="github" label="GitHub Profile URL">
-            <Input placeholder="https://github.com/theHarshaa" />
-          </Form.Item>
-          <Form.Item name="whatsapp" label="WhatsApp Link / Phone Number">
-            <Input placeholder="https://wa.me/917651979477 or +917651979477" />
-          </Form.Item>
-          <Form.Item name="instagram" label="Instagram Profile URL">
-            <Input placeholder="https://instagram.com/harshaa11th" />
-          </Form.Item>
-          <Form.Item name="facebook" label="Facebook Profile URL">
-            <Input placeholder="https://facebook.com/harshaa11th" />
-          </Form.Item>
-          <Form.Item name="twitter" label="X (Twitter) Profile URL">
-            <Input placeholder="https://x.com/harshaa11th" />
-          </Form.Item>
-          <Form.Item name="youtube" label="YouTube Channel URL">
-            <Input placeholder="https://youtube.com/@harshaa11th" />
-          </Form.Item>
-          <Form.Item name="discord" label="Discord Community / Profile URL">
-            <Input placeholder="https://discord.gg/..." />
-          </Form.Item>
-          <Form.Item name="email" label="Email Address">
-            <Input placeholder="harshmanis025@gmail.com" />
-          </Form.Item>
-          <Form.Item name="phone" label="Phone Number">
-            <Input placeholder="+91-7651979477" />
-          </Form.Item>
-        </div>
-        <div className="mt-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
-          <Typography.Text strong style={{ display: 'block', marginBottom: 4 }}>
-            Footer Icon Picker
-          </Typography.Text>
-          <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
-            Choose a React Icons brand icon for each footer link. Links without a URL stay hidden.
-          </Typography.Paragraph>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ['linkedin', 'LinkedIn'],
-              ['github', 'GitHub'],
-              ['whatsapp', 'WhatsApp'],
-              ['instagram', 'Instagram'],
-              ['facebook', 'Facebook'],
-              ['twitter', 'X / Twitter'],
-              ['youtube', 'YouTube'],
-              ['discord', 'Discord'],
-            ].map(([platform, label]) => (
-              <Form.Item key={platform} name={['socialIcons', platform]} label={`${label} icon`} style={{ marginBottom: 0 }}>
-                <Select
-                  showSearch
-                  optionFilterProp="label"
-                  placeholder="Choose icon"
-                  options={SOCIAL_ICON_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
-                />
-              </Form.Item>
-            ))}
-          </div>
+      <Card title="Footer Social Links" className="mb-6 shadow-sm">
+        <Typography.Paragraph type="secondary">
+          Add as many links as you want, including multiple accounts on the same platform. Each row has its own label, URL, and React Icons selection.
+        </Typography.Paragraph>
+        <Form.List name="socialLinks">
+          {(fields, { add, remove, move }) => (
+            <>
+              <div className="space-y-3">
+                {fields.map(({ key, name }, index) => (
+                  <div key={key} className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <Typography.Text strong>Social link {index + 1}</Typography.Text>
+                      <div className="flex items-center gap-2">
+                        <ReorderButtons index={index} total={fields.length} onMoveUp={() => move(index, index - 1)} onMoveDown={() => move(index, index + 1)} />
+                        <Button danger size="small" icon={<DeleteOutlined />} onClick={() => remove(name)}>Remove</Button>
+                      </div>
+                    </div>
+                    <Form.Item name={[name, 'id']} hidden><Input /></Form.Item>
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_2fr_1fr]">
+                      <Form.Item name={[name, 'label']} label="Label" rules={[{ required: true, message: 'Enter a link label' }]}>
+                        <Input placeholder="e.g. WhatsApp Work" />
+                      </Form.Item>
+                      <Form.Item name={[name, 'url']} label="URL" rules={[{ required: true, message: 'Enter a URL' }]}>
+                        <Input placeholder="https://… or mailto:…" />
+                      </Form.Item>
+                      <Form.Item name={[name, 'icon']} label="React Icon" rules={[{ required: true, message: 'Choose an icon' }]}>
+                        <Select showSearch optionFilterProp="label" placeholder="Choose icon" options={SOCIAL_ICON_OPTIONS.map((option) => ({ value: option.value, label: option.label }))} />
+                      </Form.Item>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <Button
+                type="dashed"
+                block
+                icon={<PlusOutlined />}
+                className="mt-4"
+                onClick={() => add({ id: crypto.randomUUID(), label: '', url: '', icon: 'FaGlobe' })}
+              >
+                Add Social Link
+              </Button>
+            </>
+          )}
+        </Form.List>
+        <div className="mt-5 grid gap-4 border-t border-[var(--line)] pt-4 sm:grid-cols-2">
+          <Form.Item name="email" label="Email Address"><Input placeholder="harshmanis025@gmail.com" /></Form.Item>
+          <Form.Item name="phone" label="Phone Number"><Input placeholder="+91-7651979477" /></Form.Item>
         </div>
       </Card>
 

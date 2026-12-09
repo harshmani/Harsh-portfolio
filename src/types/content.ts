@@ -163,6 +163,13 @@ export type SocialPlatform =
 
 export type SocialIconSettings = Partial<Record<SocialPlatform, string>>
 
+export interface SocialLink {
+  id: string
+  label: string
+  url: string
+  icon: string
+}
+
 export interface Profile {
   name: string
   title: string
@@ -185,6 +192,7 @@ export interface Profile {
   youtube?: string
   discord?: string
   socialIcons?: SocialIconSettings
+  socialLinks?: SocialLink[]
   about: string
   education: Education[]
   kineticTypography: KineticTypography
