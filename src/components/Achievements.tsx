@@ -57,15 +57,36 @@ function AnimatedMetricValue({ value }: { value: string }): ReactElement {
 }
 
 function MiniSparkline({ seed }: { seed: number }): ReactElement {
+  const [visible, setVisible] = useState(false)
+  const sparkRef = useRef<HTMLDivElement>(null)
   const bars = [35, 55, 42, 72, 60, 88, 96].map((h, i) => ((h + seed * (i + 3) * 7) % 65) + 32)
+
+  useEffect(() => {
+    const el = sparkRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.2 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <div className="flex items-end gap-1 h-5 opacity-75" aria-hidden="true">
+    <div ref={sparkRef} className="flex items-end gap-1 h-5 opacity-80" aria-hidden="true">
       {bars.map((h, i) => (
         <span
           key={i}
-          className="w-1 rounded-full transition-all"
+          className="w-1 rounded-full origin-bottom transition-transform duration-500 ease-out"
           style={{
             height: `${h}%`,
+            transform: visible ? 'scaleY(1)' : 'scaleY(0.15)',
+            transitionDelay: `${i * 45}ms`,
             background: i === bars.length - 1 ? 'var(--accent)' : 'var(--secondary)',
             opacity: 0.35 + (i / bars.length) * 0.65,
           }}
@@ -82,24 +103,32 @@ interface AchievementsProps {
 
 export default function Achievements({ items = [], heading }: AchievementsProps): ReactElement {
   const h = { ...DEFAULT_SECTION_HEADINGS.achievements, ...(heading || {}) }
+  const useFiveBento = items.length === 5
+  const gridColsClass =
+    items.length === 4
+      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+      : useFiveBento
+        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-6'
+        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
 
   return (
     <section
       id="achievements"
-      className="portfolio-section relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 flex flex-col justify-center"
+      className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
       <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 
-      <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-6">
+      <div className={`grid gap-4 sm:gap-5 ${gridColsClass}`}>
         {items.map((a, idx) => {
-          const isWide = items.length >= 5 && idx < 2
+          const isWide = useFiveBento && idx < 2
+          const spanClass = useFiveBento ? (isWide ? 'lg:col-span-3' : 'lg:col-span-2') : ''
           return (
             <Reveal
               key={a.id || idx}
               delay={idx * 0.04}
-              className={isWide ? 'lg:col-span-3' : 'lg:col-span-2'}
+              className={spanClass}
             >
-              <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-5 sm:p-6 transition-all hover:border-[var(--secondary)]">
+              <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5 transition-all hover:border-[var(--secondary)]">
                 <div className="flex flex-col h-full justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-3">

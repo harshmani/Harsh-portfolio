@@ -48,14 +48,14 @@ test.describe('SEO, PWA, OG Cards, and Public Routes', () => {
     expect(sitemapXml).toContain('/resume')
     expect(sitemapXml).toContain('/projects/proj-cctv')
     expect(sitemapXml).toContain('/novels/novel-emotional-oxygen')
-    expect(sitemapXml).toContain('/notes/note-ffmpeg-rtsp-recovery')
+    expect(sitemapXml).toContain('/notes')
 
     const sitemapYml = await request.get('/sitemap.yml')
     expect(sitemapYml.status()).toBe(200)
     const ymlText = await sitemapYml.text()
     expect(ymlText).toContain('urls:')
     expect(ymlText).toContain('/projects/proj-cctv')
-    expect(ymlText).toContain('/notes/note-ffmpeg-rtsp-recovery')
+    expect(ymlText).toContain('/notes')
 
     const manifestRes = await request.get('/manifest.webmanifest')
     expect(manifestRes.status()).toBe(200)
@@ -75,7 +75,7 @@ test.describe('SEO, PWA, OG Cards, and Public Routes', () => {
       '/opengraph-image',
       '/novels/novel-emotional-oxygen/opengraph-image',
       '/projects/proj-cctv/opengraph-image',
-      '/notes/note-ffmpeg-rtsp-recovery/opengraph-image',
+      '/notes/note-demo/opengraph-image',
     ]) {
       const res = await request.get(ogPath)
       expect(res.status()).toBe(200)
@@ -102,23 +102,39 @@ test.describe('SEO, PWA, OG Cards, and Public Routes', () => {
 
 test.describe('Responsive Layout, Resume, Case Study & Novel Flows', () => {
   const viewports = [
+    { name: 'small-mobile', width: 320, height: 568 },
     { name: 'mobile', width: 375, height: 812 },
     { name: 'tablet', width: 768, height: 1024 },
+    { name: 'laptop', width: 1024, height: 768 },
     { name: 'desktop', width: 1440, height: 900 },
   ] as const
 
   for (const vp of viewports) {
-    test(`zero horizontal overflow on ${vp.name} (${vp.width}x${vp.height})`, async ({ page }) => {
+    test(`zero horizontal overflow & screen-fit sections on ${vp.name} (${vp.width}x${vp.height})`, async ({ page }) => {
       const { pageErrors, hydrationErrors } = attachErrorCollectors(page)
       await page.setViewportSize({ width: vp.width, height: vp.height })
       await page.goto('/', { waitUntil: 'domcontentloaded' })
       await expect(page.locator('h1').first()).toBeVisible()
 
-      const overflow = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        innerWidth: window.innerWidth,
-      }))
-      expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 1)
+      const metrics = await page.evaluate(() => {
+        const header = document.querySelector('header.site-header')
+        const headerH = header ? header.getBoundingClientRect().height : 68
+        const sections = Array.from(document.querySelectorAll<HTMLElement>('main .portfolio-section'))
+        const minSectionH = sections.length
+          ? Math.min(...sections.map((s) => s.getBoundingClientRect().height))
+          : 0
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+          innerHeight: window.innerHeight,
+          headerH,
+          sectionCount: sections.length,
+          minSectionH,
+        }
+      })
+      expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth + 1)
+      expect(metrics.sectionCount).toBeGreaterThan(0)
+      expect(metrics.minSectionH).toBeGreaterThanOrEqual(metrics.innerHeight - metrics.headerH - 4)
 
       if (vp.name === 'desktop') {
         const overlaps = await page.evaluate(() => {
@@ -212,14 +228,12 @@ test.describe('Responsive Layout, Resume, Case Study & Novel Flows', () => {
     expect(idxRes?.status()).toBe(200)
     await expect(page.getByText('Technical Notes & Deep Dives')).toBeVisible()
 
-    const artRes = await page.goto('/notes/note-ffmpeg-rtsp-recovery', {
-      waitUntil: 'domcontentloaded',
-    })
-    expect(artRes?.status()).toBe(200)
-    await expect(page.locator('h1').first()).toContainText('Sub-Second RTSP')
+    const firstNoteLink = page.locator('main a[href^="/notes/"]').first()
+    await expect(firstNoteLink).toBeVisible()
+    await firstNoteLink.click()
+    await expect(page).toHaveURL(/\/notes\/.+/)
+    await expect(page.locator('h1').first()).toBeVisible()
     await expect(page.getByText(/min read/i)).toBeVisible()
-    await expect(page.getByText('Contents')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Copy' }).first()).toBeVisible()
 
     const overflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

@@ -107,14 +107,14 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
   return (
     <section
       id="anime"
-      className="portfolio-section relative overflow-hidden mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 flex flex-col justify-center"
+      className="portfolio-section relative overflow-hidden mx-auto max-w-6xl px-4 sm:px-6"
     >
       <div
         className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[800px] sm:h-[500px] rounded-full blur-[160px] opacity-15"
         style={{ background: 'var(--accent)' }}
       />
 
-      <div className="watchlist-heading mb-8 relative z-10">
+      <div className="watchlist-heading mb-6 relative z-10">
         <TitleCard
           className="mb-0"
           eyebrow={h.eyebrow}
@@ -123,7 +123,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
         />
       </div>
 
-      <div className="relative z-10 mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-4 shadow-xl">
+      <div className="relative z-10 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-3.5 shadow-xl">
         <div className="relative flex-1 sm:max-w-md">
           <Search
             size={15}
@@ -134,7 +134,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search anime by title, Japanese name, tags..."
-            className="anime-search-input text-xs sm:text-sm"
+            className="anime-search-input text-base sm:text-sm"
           />
           {search && (
             <button
@@ -215,6 +215,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.3, delay: Math.min(idx * 0.03, 0.25) }}
                   layout
+                  whileHover={reduce ? undefined : { y: -4 }}
                   onClick={() => setSelectedAnime(show)}
                   className="cursor-pointer"
                 >
@@ -385,7 +386,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
             role="dialog"
             aria-modal="true"
             aria-label={selectedAnime.title}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4"
             onClick={() => setSelectedAnime(null)}
           >
             <motion.div

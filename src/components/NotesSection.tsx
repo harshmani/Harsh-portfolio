@@ -20,10 +20,10 @@ export default function NotesSection({ notes = [] }: NotesSectionProps): ReactEl
   return (
     <section
       id="notes"
-      className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 flex flex-col justify-center"
+      className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
       <div className="flex flex-wrap items-end justify-between gap-4 mb-2">
-        <div className="flex-1 min-w-[260px]">
+        <div className="flex-1 min-w-[240px]">
           <TitleCard
             eyebrow="Technical Writing // 技術ノート"
             title="Engineering Notes"

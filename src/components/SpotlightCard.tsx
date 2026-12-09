@@ -44,7 +44,7 @@ export default function SpotlightCard({
   return (
     <div
       ref={cardRef}
-      className={`framer-card-3d relative overflow-hidden ${className}`}
+      className={`framer-card-3d relative min-w-0 overflow-hidden ${className}`}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
@@ -65,7 +65,7 @@ export default function SpotlightCard({
           padding: '1px',
         }}
       />
-      <div className="relative z-10 h-full">{children}</div>
+      <div className="relative z-10 h-full min-w-0">{children}</div>
     </div>
   )
 }

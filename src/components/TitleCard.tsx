@@ -16,7 +16,7 @@ export default function TitleCard({
   eyebrow,
   title,
   kicker,
-  className = 'mb-10 sm:mb-12',
+  className = 'mb-6 sm:mb-8',
 }: TitleCardProps): ReactElement {
   const lowFx = useAppSelector((state) => state.theme.lowFx)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -31,9 +31,9 @@ export default function TitleCard({
     const context = gsap.context(() => {
       gsap.fromTo(
         root,
-        { y: 15 },
+        { y: 10 },
         {
-          y: -15,
+          y: -10,
           ease: 'none',
           scrollTrigger: {
             trigger: root,
@@ -51,18 +51,35 @@ export default function TitleCard({
       })
 
       timeline.from(split.words, {
-        yPercent: 115,
+        yPercent: 110,
         autoAlpha: 0,
-        filter: 'blur(6px)',
-        duration: 0.78,
-        stagger: 0.045,
+        filter: 'blur(5px)',
+        duration: 0.72,
+        stagger: 0.04,
         ease: 'power3.out',
+        clearProps: 'filter,transform,opacity,visibility',
       })
       timeline.from(
         root.querySelectorAll('[data-title-detail]'),
-        { autoAlpha: 0, y: 12, duration: 0.48, stagger: 0.07, ease: 'power2.out' },
-        '-=0.42',
+        {
+          autoAlpha: 0,
+          y: 10,
+          duration: 0.46,
+          stagger: 0.06,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity,visibility',
+        },
+        '-=0.38',
       )
+      const accentBar = root.querySelector('[data-title-bar]')
+      if (accentBar) {
+        timeline.fromTo(
+          accentBar,
+          { scaleX: 0, transformOrigin: 'left center' },
+          { scaleX: 1, duration: 0.55, ease: 'power3.out', clearProps: 'transform' },
+          '-=0.35',
+        )
+      }
     }, root)
 
     return () => {
@@ -74,22 +91,26 @@ export default function TitleCard({
   return (
     <div ref={rootRef} className={className}>
       {eyebrow ? (
-        <div className="mb-3 flex items-center gap-2" data-title-detail>
+        <div className="mb-2 sm:mb-2.5 flex items-center gap-2" data-title-detail>
           <div className="anime-badge max-w-full">
             <Sparkles size={11} className="text-[var(--accent)] shrink-0" />
             <span className="truncate">{eyebrow}</span>
           </div>
         </div>
       ) : null}
-      <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--text)]">
+      <h2 className="font-display text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[var(--text)]">
         {title}
       </h2>
       {kicker ? (
-        <p data-title-detail className="mt-3 max-w-2xl text-sm sm:text-base lg:text-lg leading-relaxed text-[var(--text-secondary)]">
+        <p data-title-detail className="mt-2 sm:mt-2.5 max-w-2xl text-xs sm:text-sm lg:text-base leading-relaxed text-[var(--text-secondary)]">
           {kicker}
         </p>
       ) : null}
-      <div data-title-detail className="mt-4 h-[2px] w-14 bg-gradient-to-r from-[var(--accent)] via-[var(--secondary)] to-transparent rounded-full" />
+      <div
+        data-title-detail
+        data-title-bar
+        className="mt-3 h-[2px] w-14 bg-gradient-to-r from-[var(--accent)] via-[var(--secondary)] to-transparent rounded-full"
+      />
     </div>
   )
 }

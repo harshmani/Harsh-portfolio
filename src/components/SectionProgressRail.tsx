@@ -23,7 +23,7 @@ const LABELS: Record<ReorderableSectionKey, string> = {
 export default function SectionProgressRail({
   profile,
 }: SectionProgressRailProps): ReactElement | null {
-  const [active, setActive] = useState<string>('hero')
+  const [active, setActive] = useState<string>('top')
   const sv = profile?.sectionVisibility
   const order = profile?.sectionOrder?.length ? profile.sectionOrder : DEFAULT_SECTION_ORDER
 
@@ -84,7 +84,7 @@ export default function SectionProgressRail({
   return (
     <aside
       aria-label="Section progress rail"
-      className="hidden xl:flex fixed right-4 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-1.5 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md px-2 py-2.5 shadow-lg"
+      className="hidden xl:flex fixed right-2.5 2xl:right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-1.5 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md px-2 py-2.5 shadow-lg"
     >
       {sections.map((s) => {
         const isActive = active === s.id

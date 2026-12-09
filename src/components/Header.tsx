@@ -50,6 +50,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
   const [open, setOpen] = useState(false)
   const [prefsOpen, setPrefsOpen] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('')
   const prefsRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
@@ -112,6 +113,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
     const updateProgress = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight
       setProgress(max > 0 ? Math.round((window.scrollY / max) * 100) : 0)
+      setScrolled(window.scrollY > 16)
     }
     updateProgress()
     window.addEventListener('scroll', updateProgress, { passive: true })
@@ -149,8 +151,8 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
   }, [links])
 
   return (
-    <header className="site-header sticky top-0 z-40">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 px-3 py-2.5 sm:px-6 sm:py-3">
+    <header className="site-header sticky top-0 z-40" data-scrolled={scrolled ? 'true' : 'false'}>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 px-3 py-2 sm:px-6 sm:py-2.5">
         {/* Left: Brand */}
         <Link
           href="/"
@@ -184,7 +186,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                 href={l.href}
                 onClick={(e) => handleNavClick(e, l.href)}
                 style={isActive ? { color: '#ffffff' } : undefined}
-                className={`relative px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold tracking-wide transition-colors whitespace-nowrap no-underline ${
+                className={`relative px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold tracking-wide transition-colors whitespace-nowrap no-underline ${
                   isActive
                     ? '!text-white'
                     : 'text-[var(--text)]/80 hover:text-[var(--text)] hover:bg-[var(--surface-soft)]'

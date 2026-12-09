@@ -92,8 +92,8 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
       const portraitColumn = root.querySelector<HTMLElement>('[data-hero-depth="portrait"]')
 
       if (copyColumn) {
-        gsap.fromTo(copyColumn, { y: 12 }, {
-          y: -18,
+        gsap.fromTo(copyColumn, { y: 8 }, {
+          y: -12,
           ease: 'none',
           scrollTrigger: {
             trigger: root,
@@ -105,33 +105,42 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
         })
       }
       if (portraitColumn) {
-        gsap.fromTo(portraitColumn, { y: 34 }, {
-          y: -34,
+        gsap.fromTo(portraitColumn, { y: 20 }, {
+          y: -22,
           ease: 'none',
           scrollTrigger: {
             trigger: root,
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 1.1,
+            scrub: 1.05,
             invalidateOnRefresh: true,
           },
         })
       }
 
-      const intro = gsap.timeline({ delay: 0.12 })
+      const intro = gsap.timeline({ delay: 0.08 })
       intro.from(split.chars, {
-        yPercent: 115,
-        rotateX: -50,
+        yPercent: 110,
+        rotateX: -40,
         autoAlpha: 0,
-        filter: 'blur(8px)',
-        duration: 0.86,
-        stagger: 0.024,
+        filter: 'blur(6px)',
+        duration: 0.78,
+        stagger: 0.02,
         ease: 'power4.out',
+        clearProps: 'filter,transform,opacity,visibility',
       })
       intro.from(
         root.querySelectorAll('[data-hero-enter]'),
-        { autoAlpha: 0, y: 18, filter: 'blur(4px)', duration: 0.62, stagger: 0.075, ease: 'power3.out' },
-        '-=0.5',
+        {
+          autoAlpha: 0,
+          y: 16,
+          filter: 'blur(3px)',
+          duration: 0.56,
+          stagger: 0.06,
+          ease: 'power3.out',
+          clearProps: 'filter,transform,opacity,visibility',
+        },
+        '-=0.45',
       )
     }, root)
 
@@ -148,22 +157,22 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
     portraitSrc.startsWith('data:') || portraitSrc.startsWith('/api/')
 
   return (
-    <section ref={heroRef} className="portfolio-section relative overflow-hidden flex flex-col justify-center pt-6 pb-10 sm:pt-10 sm:pb-14">
+    <section id="hero" ref={heroRef} className="portfolio-section relative overflow-hidden">
       <div
-        className="pointer-events-none absolute top-1/4 -left-32 h-[320px] w-[320px] sm:h-[500px] sm:w-[500px] rounded-full blur-[140px] opacity-20"
+        className="pointer-events-none absolute top-1/4 -left-32 h-[300px] w-[300px] sm:h-[460px] sm:w-[460px] rounded-full blur-[140px] opacity-20"
         style={{ background: 'var(--accent)' }}
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute top-1/3 -right-32 h-[360px] w-[360px] sm:h-[600px] sm:w-[600px] rounded-full blur-[160px] opacity-15"
+        className="pointer-events-none absolute top-1/3 -right-32 h-[340px] w-[340px] sm:h-[540px] sm:w-[540px] rounded-full blur-[160px] opacity-15"
         style={{ background: 'var(--secondary)' }}
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.1fr_.9fr] lg:gap-8">
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-7 sm:gap-8 px-4 sm:px-6 lg:grid-cols-[1.15fr_.85fr] lg:gap-8">
         {/* Left Column */}
         <div data-hero-depth="copy" className="flex flex-col items-start min-w-0">
-          <div className="mb-5 flex flex-wrap items-center gap-2 max-w-full">
+          <div className="mb-3 sm:mb-4 flex flex-wrap items-center gap-2 max-w-full">
             <div data-hero-enter className="anime-badge flex items-center gap-2 text-[11px] sm:text-xs py-1 px-3 max-w-full">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -181,10 +190,10 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
           </div>
 
           <div className="w-full">
-            <h1 className="font-display text-3xl min-[400px]:text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-black tracking-tight leading-[0.95] text-[var(--text)] break-words">
+            <h1 className="font-display text-3xl min-[400px]:text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black tracking-tight leading-[0.96] text-[var(--text)] break-words">
               {profile.name}
             </h1>
-          <div data-hero-enter className="mt-3 flex items-center gap-2.5">
+            <div data-hero-enter className="mt-2.5 flex items-center gap-2.5">
               <span
                 className="h-[2px] w-6 sm:w-8 shrink-0 bg-gradient-to-r from-[var(--accent)] to-[var(--secondary)]"
                 aria-hidden="true"
@@ -195,31 +204,31 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
             </div>
           </div>
 
-          <p data-hero-enter className="mt-5 max-w-xl text-sm sm:text-base lg:text-lg leading-relaxed text-[var(--text-secondary)]">
+          <p data-hero-enter className="mt-3.5 sm:mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
             {profile.tagline ||
               'Building high-scale business engines, real-time distributed platforms, and full-stack software architectures with relentless precision.'}
           </p>
 
           {/* Metrics Bar */}
-          <div data-hero-enter className="mt-6 grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-lg">
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-3 text-center">
-              <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--accent)]">
+          <div data-hero-enter className="mt-4 sm:mt-5 grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-lg">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]">
+              <p className="font-display text-base min-[400px]:text-lg sm:text-2xl font-bold text-[var(--accent)]">
                 {profile.experienceYears || '2+ Yrs'}
               </p>
               <p className="text-[9px] sm:text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
                 {hl.experienceLabel}
               </p>
             </div>
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-3 text-center">
-              <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--secondary)]">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--secondary)]">
+              <p className="font-display text-base min-[400px]:text-lg sm:text-2xl font-bold text-[var(--secondary)]">
                 {profile.systemUptime || '99.9%'}
               </p>
               <p className="text-[9px] sm:text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
                 {hl.systemUptimeLabel}
               </p>
             </div>
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-3 text-center">
-              <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl lg:text-3xl font-bold text-[var(--tertiary)]">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--tertiary)]">
+              <p className="font-display text-base min-[400px]:text-lg sm:text-2xl font-bold text-[var(--tertiary)]">
                 {profile.animeLogged || '60+'}
               </p>
               <p className="text-[9px] sm:text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
@@ -229,36 +238,36 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
           </div>
 
           {/* CTAs */}
-          <div data-hero-enter className="mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3.5">
+          <div data-hero-enter className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2 sm:gap-2.5">
             <TicketButton label={hl.resumeButtonLabel} />
+            <button type="button" onClick={onOpenRecruiterView} className="framer-btn-primary group text-xs sm:text-sm">
+              <span>Recruiter View</span>
+              <ArrowUpRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </button>
             <a href="#contact" onClick={(event) => { event.preventDefault(); scrollToSection('contact') }} className="framer-btn-secondary group text-xs sm:text-sm">
               <Mail size={14} className="text-[var(--secondary)]" aria-hidden="true" />
               <span>Contact Me</span>
-              <ArrowUpRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
-            <button type="button" onClick={onOpenRecruiterView} className="framer-btn-primary group text-xs sm:text-sm">Recruiter View <ArrowUpRight size={13} aria-hidden="true" /></button>
-            <button type="button" onClick={onOpenTerminal} className="framer-btn-secondary group text-xs sm:text-sm"><Terminal size={14} className="text-[var(--accent)]" aria-hidden="true" /><span>Developer Terminal</span></button>
-            <a href="/resume" className="framer-btn-secondary group text-xs sm:text-sm">
+            <button type="button" onClick={onOpenTerminal} className="framer-btn-secondary group text-xs sm:text-sm">
               <Terminal size={14} className="text-[var(--accent)]" aria-hidden="true" />
+              <span>Terminal</span>
+            </button>
+            <a href="/resume" className="framer-btn-secondary group text-xs sm:text-sm">
+              <Code2 size={14} className="text-[var(--secondary)]" aria-hidden="true" />
               <span>Live Resume</span>
             </a>
-            <a href="#projects" className="framer-btn-secondary group text-xs sm:text-sm">
-              <Code2 size={15} className="text-[var(--secondary)]" aria-hidden="true" />
+            <a href="#projects" onClick={(event) => { event.preventDefault(); scrollToSection('projects') }} className="framer-btn-secondary group text-xs sm:text-sm">
+              <Code2 size={14} className="text-[var(--secondary)]" aria-hidden="true" />
               <span>{hl.projectsButtonLabel}</span>
-              <ArrowUpRight
-                size={13}
-                aria-hidden="true"
-                className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
             </a>
-            <a href="#anime" className="framer-btn-secondary group text-xs sm:text-sm">
-              <Sparkles size={15} className="text-[var(--accent)]" aria-hidden="true" />
+            <a href="#anime" onClick={(event) => { event.preventDefault(); scrollToSection('anime') }} className="framer-btn-secondary group text-xs sm:text-sm">
+              <Sparkles size={14} className="text-[var(--accent)]" aria-hidden="true" />
               <span>{hl.animeButtonLabel}</span>
             </a>
           </div>
 
           {/* Social Badges */}
-          <div data-hero-enter className="mt-7 flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
+          <div data-hero-enter className="mt-4 sm:mt-5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-medium text-[var(--text-secondary)]">
             {profile.location && (
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-[var(--muted)] text-[11px] sm:text-xs">
                 <MapPin size={12} className="text-[var(--accent)]" aria-hidden="true" /> {profile.location}
@@ -368,8 +377,9 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
 
           <a data-hero-enter
             href="#about"
+            onClick={(event) => { event.preventDefault(); scrollToSection('about') }}
             aria-label="Scroll to profile section"
-            className="scroll-cue scroll-cue--inline mt-5 hidden sm:inline-flex"
+            className="scroll-cue scroll-cue--inline mt-4 hidden sm:inline-flex"
           >
             <span className="scroll-cue__mouse">
               <span className="scroll-cue__dot" />
@@ -380,21 +390,22 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
         </div>
 
         {/* Right Column: Portrait Stage */}
-        <div data-hero-depth="portrait" className="hero-stage flex justify-center w-full relative px-2 sm:px-0">
+        <div data-hero-depth="portrait" className="hero-stage flex justify-center w-full min-w-0 relative px-2 sm:px-0">
           <div className="hero-stage__backdrop" aria-hidden="true" />
           <CosmicThreeAccent />
 
-          <div data-hero-enter className="hero-portrait-container relative z-10 w-full max-w-[330px] sm:max-w-[380px]">
-            <SpotlightCard className="anime-portrait-frame relative p-2.5 sm:p-3">
+          <div data-hero-enter className="hero-portrait-container relative z-10 w-full max-w-[300px] sm:max-w-[350px] lg:max-w-[365px]">
+            <div className="hero-portrait-aura" aria-hidden="true" />
+            <SpotlightCard className="anime-portrait-frame relative p-2 sm:p-2.5">
               {hl.portraitHudTop && (
-                <div className="floating-hud-tag top-3 left-2 sm:top-6 sm:-left-4 text-[10px] sm:text-xs">
+                <div className="floating-hud-tag floating-hud-tag--top top-3 left-2 sm:top-5 sm:-left-4 text-[10px] sm:text-xs">
                   <Terminal size={12} className="text-[var(--accent)]" aria-hidden="true" />
                   <span>{hl.portraitHudTop}</span>
                 </div>
               )}
 
               {hl.portraitHudBottom && (
-                <div className="floating-hud-tag bottom-2 right-2 sm:-bottom-3 sm:-right-3 text-[10px] sm:text-xs">
+                <div className="floating-hud-tag floating-hud-tag--bottom bottom-2 right-2 sm:-bottom-3 sm:-right-3 text-[10px] sm:text-xs">
                   <Cpu size={12} className="text-[var(--secondary)]" aria-hidden="true" />
                   <span>{hl.portraitHudBottom}</span>
                 </div>

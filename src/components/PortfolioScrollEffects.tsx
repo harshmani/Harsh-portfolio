@@ -31,23 +31,28 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         )
       })
 
-      // The slim chapter dividers drift across the viewport at a second depth.
+      // Expand chapter dividers smoothly from center when entering the viewport.
       gsap.utils.toArray<HTMLElement>('main .anime-hud-divider').forEach((divider) => {
-        gsap.fromTo(
-          divider,
-          { x: -24 },
-          {
-            x: 24,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: divider,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.65,
-              invalidateOnRefresh: true,
-            },
-          },
-        )
+        const lines = divider.querySelectorAll<HTMLElement>('.anime-hud-divider__line')
+        const center = divider.querySelector<HTMLElement>('.anime-hud-divider__center')
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: divider, start: 'top 92%', once: true },
+        })
+        if (lines.length) {
+          tl.fromTo(
+            lines,
+            { scaleX: 0.1, autoAlpha: 0 },
+            { scaleX: 1, autoAlpha: 1, duration: 0.65, ease: 'power3.out', clearProps: 'transform,opacity,visibility' },
+          )
+        }
+        if (center) {
+          tl.fromTo(
+            center,
+            { scale: 0.9, autoAlpha: 0 },
+            { scale: 1, autoAlpha: 1, duration: 0.45, ease: 'back.out(1.4)', clearProps: 'transform,opacity,visibility' },
+            '-=0.45',
+          )
+        }
       })
 
       const experienceTrack = document.querySelector<HTMLElement>('[data-experience-track]')

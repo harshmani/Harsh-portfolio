@@ -88,14 +88,14 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
   return (
     <section
       id="contact"
-      className="portfolio-section relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 flex flex-col justify-center"
+      className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
       <div className="mx-auto w-full max-w-4xl">
-        <TitleCard className="mb-6" eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
+        <TitleCard className="mb-5 sm:mb-6" eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2">
           {/* Left: Quick Contact Links */}
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             <Reveal>
               <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -354,16 +354,16 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
           <Reveal delay={0.1}>
             <SpotlightCard
               tilt={false}
-              className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-5 sm:p-6"
+              className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5"
             >
-              <div className="flex items-center gap-2 mb-4">
+              <div className="flex items-center gap-2 mb-3.5">
                 <span className="anime-badge anime-badge--cyan text-[10px] py-0.5 px-2.5">
                   <Send size={11} />
                   <span>SEND DIRECT TRANSMISSION</span>
                 </span>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-3.5">
+              <form onSubmit={handleSubmit} className="space-y-3">
                 <input
                   type="text"
                   name="website"
@@ -384,7 +384,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Alex Mercer"
-                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-base sm:text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -398,7 +398,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-base sm:text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -411,7 +411,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Role opportunity / Architecture consulting"
-                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-base sm:text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none transition-colors"
                   />
                 </div>
 
@@ -420,12 +420,12 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                     Message
                   </label>
                   <textarea
-                    rows={4}
+                    rows={3}
                     required
                     value={msg}
                     onChange={(e) => setMsg(e.target.value)}
                     placeholder="Share project scope, timeline, or opportunity details..."
-                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none resize-y"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-base sm:text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none resize-y transition-colors"
                   />
                 </div>
 

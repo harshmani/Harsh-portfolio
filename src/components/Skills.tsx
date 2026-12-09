@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, ReactElement } from 'react'
 import Link from 'next/link'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Code2, Cpu, Database, Layers, Palette, Server, Wrench } from 'lucide-react'
 import TitleCard from './TitleCard'
 import SpotlightCard from './SpotlightCard'
@@ -94,29 +95,41 @@ export default function Skills({
   return (
     <section
       id="skills"
-      className="portfolio-section relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 flex flex-col justify-center"
+      className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
-      <div className="mb-8">
+      <div className="mb-5 sm:mb-6">
         <TitleCard className="mb-0" eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
       </div>
 
-      <div className="mb-6 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-          <div><p className="font-mono text-[10px] uppercase tracking-[.2em] text-[var(--accent)]">Interactive skill map</p><h3 className="mt-1 font-display text-xl font-bold text-[var(--text)]">From interface to data layer</h3></div>
+      <div className="mb-5 min-w-0 max-w-full overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div><p className="font-mono text-[10px] uppercase tracking-[.2em] text-[var(--accent)]">Interactive skill map</p><h3 className="mt-0.5 font-display text-lg sm:text-xl font-bold text-[var(--text)]">From interface to data layer</h3></div>
           <p className="text-[11px] text-[var(--muted)]">Select a node to find shipped projects</p>
         </div>
-        <div className="flex snap-x snap-mandatory touch-pan-x gap-2 overflow-x-auto overscroll-x-contain pb-3">
+        <div className="flex snap-x snap-mandatory touch-pan-x gap-2 overflow-x-auto overscroll-x-contain pb-2 md:flex-wrap md:overflow-visible md:pb-0">
           {mapSteps.map((step, index) => (
             <div key={step} className="flex shrink-0 snap-start items-center gap-2">
-              <button type="button" onClick={() => setMapSkill((current) => current === step ? null : step)} className={`cosmic-map-node rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${mapSkill === step ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)]'}`} aria-pressed={mapSkill === step}>{step}</button>
+              <button type="button" onClick={() => setMapSkill((current) => current === step ? null : step)} className={`cosmic-map-node rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 ${mapSkill === step ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] scale-[1.02]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)]'}`} aria-pressed={mapSkill === step}>{step}</button>
               {index < mapSteps.length - 1 && <span className="text-[var(--secondary)]" aria-hidden="true">→</span>}
             </div>
           ))}
         </div>
-        {mapSkill && <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3" aria-live="polite"><span className="w-full text-xs text-[var(--muted)]">{mapProjects.length ? `Case studies using ${mapSkill}:` : `No matching project detail is tagged for ${mapSkill} yet.`}</span>{mapProjects.map((project) => <div key={project.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--line-glow)] bg-[var(--surface)] px-3 py-2"><Link href={`/projects/${encodeURIComponent(project.id)}`} className="text-[11px] font-semibold text-[var(--secondary)] hover:text-[var(--accent)]">{project.title} ↗</Link>{onSelectTech && <button type="button" onClick={() => onSelectTech(mapSkill)} className="border-l border-[var(--line)] pl-2 text-[10px] text-[var(--muted)] hover:text-[var(--text)]">Filter projects</button>}</div>)}</div>}
+        <AnimatePresence>
+          {mapSkill && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22 }}
+              className="overflow-hidden"
+            >
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3" aria-live="polite"><span className="w-full text-xs text-[var(--muted)]">{mapProjects.length ? `Case studies using ${mapSkill}:` : `No matching project detail is tagged for ${mapSkill} yet.`}</span>{mapProjects.map((project) => <div key={project.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--line-glow)] bg-[var(--surface)] px-3 py-2"><Link href={`/projects/${encodeURIComponent(project.id)}`} className="text-[11px] font-semibold text-[var(--secondary)] hover:text-[var(--accent)]">{project.title} ↗</Link>{onSelectTech && <button type="button" onClick={() => onSelectTech(mapSkill)} className="border-l border-[var(--line)] pl-2 text-[10px] text-[var(--muted)] hover:text-[var(--text)]">Filter projects</button>}</div>)}</div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
-      <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
+      <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
         {categories.map((cat, idx) => {
           const Icon = getCategoryIcon(cat.name)
           const activeInCard =
@@ -126,9 +139,9 @@ export default function Skills({
 
           return (
             <Reveal key={cat.id || idx} delay={idx * 0.06}>
-              <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-5 sm:p-6 md:p-7">
-                <div className="flex flex-col h-full">
-                  <div className="flex items-center justify-between gap-2 mb-4">
+              <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5 md:p-6">
+                <div className="flex flex-col h-full min-w-0">
+                  <div className="flex items-center justify-between gap-2 mb-4 min-w-0">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] border border-[var(--line-glow)] text-[var(--accent)]">
                         <Icon size={16} />
@@ -142,7 +155,7 @@ export default function Skills({
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                  <div className="flex flex-wrap gap-1.5 sm:gap-2 min-w-0">
                     {cat.items?.map((item) => {
                       const matches = findMatchingProjects(item)
                       const hasProjects = matches.length > 0
@@ -168,7 +181,7 @@ export default function Skills({
                               ? `Used in ${matches.length} project(s) — click to filter`
                               : item
                           }
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-mono font-medium transition-all ${
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-mono font-medium transition-all duration-200 hover:-translate-y-0.5 ${
                             hasProjects
                               ? 'border-[var(--line)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--secondary)] hover:text-[var(--secondary)] cursor-pointer'
                               : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
@@ -191,13 +204,13 @@ export default function Skills({
                   </div>
 
                   {/* Interactive Project Cross-Reference Hint */}
-                  <div className="mt-auto pt-3 mt-4 border-t border-[var(--line)] min-h-[30px] flex items-center text-[11px] font-mono text-[var(--muted)]">
+                  <div className="mt-auto pt-3 mt-4 border-t border-[var(--line)] min-h-[30px] flex items-center min-w-0 text-[11px] font-mono text-[var(--muted)]">
                     {activeInCard.length > 0 && hoveredSkill ? (
                       <span className="text-[var(--secondary)] truncate">
                         Used in: {activeInCard.join(' · ')}
                       </span>
                     ) : (
-                      <span>Hover or click highlighted tech to inspect shipped builds</span>
+                      <span className="leading-snug">Hover or click highlighted tech to inspect shipped builds</span>
                     )}
                   </div>
                 </div>

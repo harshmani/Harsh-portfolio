@@ -79,10 +79,17 @@
 }
 
 html {
+  --header-h: 3.45rem;
   scroll-behavior: smooth;
-  scroll-padding-top: 5.5rem;
+  scroll-padding-top: calc(var(--header-h) + 0.5rem);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+@media (min-width: 640px) {
+  html {
+    --header-h: 3.85rem;
+  }
 }
 
 html.lenis,
@@ -105,15 +112,17 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
 }
 
 section[id],
+#hero,
 #about,
 #achievements,
 #skills,
 #experience,
 #projects,
+#notes,
 #anime,
 #novels,
 #contact {
-  scroll-margin-top: 85px;
+  scroll-margin-top: calc(var(--header-h) + 0.5rem);
 }
 
 html,
@@ -121,24 +130,31 @@ body {
   min-height: 100%;
 }
 
-/* Main portfolio sections fill the visible area below the sticky header,
-   and grow naturally when their content needs more room. */
+/* Every portfolio section fits at least the full visible viewport below the sticky header,
+   centering cleanly when concise and expanding naturally when content needs more room. */
 .portfolio-section {
-  min-height: calc(100svh - 4rem);
-  scroll-margin-top: 4.5rem;
+  width: 100%;
+  min-height: calc(100svh - var(--header-h));
+  scroll-margin-top: calc(var(--header-h) + 0.5rem);
+  padding-block: clamp(1.5rem, 3.5vh, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-x: clip;
   isolation: isolate;
 }
 
 .reveal-parallax-layer {
   position: relative;
   z-index: 0;
+  min-width: 0;
 }
 
 .portfolio-section::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -8% 0;
+  inset: -6% 0;
   pointer-events: none;
   background:
     radial-gradient(ellipse 44% 34% at 18% calc(24% + var(--section-parallax, 0px)), var(--accent-soft), transparent 72%),
@@ -147,7 +163,7 @@ body {
 
 @supports (height: 100dvh) {
   .portfolio-section {
-    min-height: calc(100dvh - 4rem);
+    min-height: calc(100dvh - var(--header-h));
   }
 }
 
@@ -292,7 +308,13 @@ select {
   .cosmic-page-loader,
   .cosmic-page-loader__mark,
   .cosmic-page-loader__sparkles,
-  .cosmic-page-loader__message { animation: none; }
+  .cosmic-page-loader__message,
+  .floating-hud-tag--top,
+  .floating-hud-tag--bottom,
+  .hero-portrait-aura,
+  .anime-hud-divider__node {
+    animation: none !important;
+  }
 }
 
 .font-display {
@@ -310,7 +332,26 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 28rem;
+  min-height: clamp(20rem, 48vh, 27rem);
+}
+
+.hero-portrait-aura {
+  position: absolute;
+  inset: -8%;
+  z-index: 1;
+  border-radius: 2rem;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 25%, var(--accent-soft) 0%, transparent 55%),
+    radial-gradient(circle at 75% 80%, var(--secondary-soft) 0%, transparent 55%);
+  filter: blur(22px);
+  opacity: 0.7;
+  animation: hero-aura-breathe 7s ease-in-out infinite;
+}
+
+@keyframes hero-aura-breathe {
+  0%, 100% { transform: scale(0.97); opacity: 0.58; }
+  50% { transform: scale(1.04); opacity: 0.88; }
 }
 
 .cosmic-three-accent {
@@ -438,14 +479,15 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
-  padding: 2.5rem 1rem;
-  opacity: 0.85;
+  gap: 1.25rem;
+  padding: 0.9rem 1rem;
+  opacity: 0.88;
 }
 
 .anime-hud-divider__line {
   flex: 1;
   height: 1px;
+  transform-origin: center;
   background: linear-gradient(90deg, transparent, var(--line), var(--line-glow), var(--line), transparent);
 }
 
@@ -453,7 +495,7 @@ select {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.25rem 0.75rem;
+  padding: 0.25rem 0.85rem;
   border-radius: 9999px;
   background: var(--bg-elevated);
   border: 1px solid var(--line);
@@ -463,6 +505,7 @@ select {
   letter-spacing: 0.15em;
   color: var(--muted);
   text-transform: uppercase;
+  box-shadow: 0 4px 16px -6px rgba(0, 0, 0, 0.4);
 }
 
 .anime-hud-divider__node {
@@ -471,6 +514,12 @@ select {
   transform: rotate(45deg);
   background: var(--accent);
   box-shadow: 0 0 8px var(--accent);
+  animation: divider-node-pulse 3.2s ease-in-out infinite;
+}
+
+@keyframes divider-node-pulse {
+  0%, 100% { transform: rotate(45deg) scale(0.9); opacity: 0.7; }
+  50% { transform: rotate(135deg) scale(1.15); opacity: 1; }
 }
 
 /* Modern Anime Hero Portrait */
@@ -534,7 +583,7 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 0.85rem;
+  padding: 0.45rem 0.8rem;
   border-radius: 0.85rem;
   background: var(--surface-glass);
   backdrop-filter: blur(16px);
@@ -542,10 +591,29 @@ select {
   border: 1px solid var(--line);
   box-shadow: var(--shadow);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--text);
   white-space: nowrap;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.floating-hud-tag--top {
+  animation: hud-float-a 5.5s ease-in-out infinite;
+}
+
+.floating-hud-tag--bottom {
+  animation: hud-float-b 6.4s ease-in-out infinite;
+}
+
+@keyframes hud-float-a {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes hud-float-b {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(6px); }
 }
 
 /* Framer Modern Glow Action Button */
@@ -623,7 +691,13 @@ select {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--line);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.24);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.site-header[data-scrolled='true'] {
+  border-bottom-color: var(--line-glow);
+  box-shadow: 0 16px 38px -12px rgba(0, 0, 0, 0.45);
 }
 
 .nav-brand__mark {
@@ -920,35 +994,35 @@ select {
     display: none;
   }
 
-  section[id] {
-    min-height: auto !important;
+  .portfolio-section {
+    padding-block: clamp(1.25rem, 3vh, 2rem);
   }
 
   .hero-stage {
     min-height: auto;
-    padding: 1.25rem 0 0.5rem;
+    padding: 0.75rem 0 0.25rem;
   }
 
   .hero-stage__backdrop {
-    inset: 0.5rem;
+    inset: 0.35rem;
   }
 
   .hero-portrait-container {
-    max-width: min(100%, 22rem);
+    max-width: min(100%, 19.5rem);
   }
 
   .anime-portrait-overlay {
-    padding: 1rem;
+    padding: 0.85rem;
   }
 
   .floating-hud-tag {
-    padding: 0.35rem 0.55rem;
-    font-size: 0.65rem;
+    padding: 0.3rem 0.55rem;
+    font-size: 0.62rem;
   }
 
   .anime-hud-divider {
-    gap: 0.65rem;
-    padding: 1.5rem 0.75rem;
+    gap: 0.6rem;
+    padding: 0.65rem 0.75rem;
   }
 
   .anime-hud-divider__center {

@@ -333,12 +333,12 @@ export default function Projects({
   return (
     <section
       id="projects"
-      className="portfolio-section relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 flex flex-col justify-center"
+      className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
       <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 
       {visibleProjects.length > 2 && (
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-4 shadow-xl">
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-3 sm:p-3.5 shadow-xl">
           <div className="relative flex-1 sm:max-w-sm">
             <Search
               size={15}
@@ -349,8 +349,17 @@ export default function Projects({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search systems or tech stack..."
-              className="anime-search-input text-xs sm:text-sm"
+              className="anime-search-input text-base sm:text-sm"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[var(--muted)] hover:text-[var(--text)]"
+              >
+                CLEAR
+              </button>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {[
@@ -431,7 +440,7 @@ export default function Projects({
             role="dialog"
             aria-modal="true"
             aria-label={selected.title}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4"
             onClick={() => setSelected(null)}
           >
             <motion.div

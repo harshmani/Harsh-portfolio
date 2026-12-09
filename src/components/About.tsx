@@ -24,7 +24,7 @@ export default function About({ profile }: AboutProps): ReactElement | null {
   return (
     <section
       id="about"
-      className="portfolio-section relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 flex flex-col justify-center"
+      className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
       <TitleCard
         eyebrow={heading.eyebrow}
@@ -56,7 +56,7 @@ export default function About({ profile }: AboutProps): ReactElement | null {
         <div className="flex flex-col gap-4">
           {profile.education?.map((ed, idx) => (
             <Reveal key={ed.id || idx} delay={idx * 0.08}>
-              <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-5">
+              <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5 transition-colors hover:border-[var(--secondary)]">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] shrink-0">
                     <GraduationCap size={14} />

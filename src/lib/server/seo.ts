@@ -18,9 +18,15 @@ export function resolveSiteUrl(config?: SeoConfig | null): string {
   } catch {
     // Ignore
   }
+  const validConfigUrl =
+    config?.canonicalBaseUrl && /^https?:\/\//i.test(config.canonicalBaseUrl.trim())
+      ? config.canonicalBaseUrl.trim()
+      : ''
+  const validProfileUrl =
+    profileUrl && /^https?:\/\//i.test(profileUrl.trim()) ? profileUrl.trim() : ''
   const raw =
-    config?.canonicalBaseUrl?.trim() ||
-    profileUrl.trim() ||
+    validConfigUrl ||
+    validProfileUrl ||
     process.env.NEXT_PUBLIC_SITE_URL ||
     'http://localhost:3000'
   return raw.replace(/\/+$/, '')

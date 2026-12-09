@@ -19,23 +19,23 @@ export default function Experience({ items = [], heading }: ExperienceProps): Re
   return (
     <section
       id="experience"
-      className="portfolio-section relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 flex flex-col justify-center"
+      className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
       <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 
-      <div data-experience-track className="relative border-l border-[var(--line)] pl-5 sm:pl-8 ml-2 sm:ml-4 space-y-8 sm:space-y-10">
+      <div data-experience-track className="relative border-l border-[var(--line)] pl-5 sm:pl-8 ml-2 sm:ml-4 space-y-6 sm:space-y-8">
         <span
           data-experience-progress
           className="pointer-events-none absolute -left-px top-0 h-full w-[2px] origin-top scale-y-0 bg-gradient-to-b from-[var(--accent)] via-[var(--secondary)] to-[var(--tertiary)] shadow-[0_0_10px_var(--secondary-glow)]"
           aria-hidden="true"
         />
         {items.map((job, idx) => (
-          <Reveal key={job.id || idx} delay={idx * 0.08} className="relative">
-            <div className="absolute -left-[27px] sm:-left-[39px] top-6 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full border border-[var(--line-glow)] bg-[var(--bg)] shadow-[0_0_12px_var(--accent-glow)]">
+          <Reveal key={job.id || idx} delay={idx * 0.08} className="relative group">
+            <div className="absolute -left-[30.5px] sm:-left-[44.5px] top-6 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full border border-[var(--line-glow)] bg-[var(--bg)] shadow-[0_0_12px_var(--accent-glow)] transition-transform duration-300 group-hover:scale-110">
               <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-[var(--accent)]" />
             </div>
 
-            <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-5 sm:p-6 md:p-7">
+            <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                 <div>
                   <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--text)]">
