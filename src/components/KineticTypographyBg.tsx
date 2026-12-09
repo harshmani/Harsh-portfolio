@@ -107,7 +107,7 @@ export default function KineticTypographyBg({
         {watermarks[0] && (
           <motion.div
             style={{ y: calm ? 0 : y1 }}
-            className="absolute top-16 -left-12 font-display text-[18vw] font-black uppercase tracking-tighter leading-none kinetic-watermark-outline opacity-[0.14]"
+            className="absolute top-16 -left-12 font-display text-[14vw] font-bold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.08]"
           >
             <motion.span
               className="kinetic-watermark-float"
@@ -122,7 +122,7 @@ export default function KineticTypographyBg({
         {watermarks[1] && (
           <motion.div
             style={{ y: calm ? 0 : y2 }}
-            className="absolute top-[42%] -right-16 font-display text-[20vw] font-black uppercase tracking-tighter leading-none kinetic-watermark-outline opacity-[0.13]"
+            className="absolute top-[42%] -right-16 font-display text-[15vw] font-bold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.07]"
           >
             <motion.span
               className="kinetic-watermark-float"
@@ -137,7 +137,7 @@ export default function KineticTypographyBg({
         {watermarks[2] && (
           <motion.div
             style={{ y: calm ? 0 : y3 }}
-            className="absolute top-[75%] -left-8 font-display text-[17vw] font-black uppercase tracking-tighter leading-none kinetic-watermark-outline opacity-[0.13]"
+            className="absolute top-[75%] -left-8 font-display text-[13vw] font-bold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.07]"
           >
             <motion.span
               className="kinetic-watermark-float"
@@ -149,12 +149,12 @@ export default function KineticTypographyBg({
           </motion.div>
         )}
 
-        <div className="absolute top-28 -left-[20%] w-[140%] -rotate-2 overflow-hidden opacity-[0.14] kinetic-track">
-          <div className="flex w-max animate-marquee whitespace-nowrap py-2 font-display text-3xl sm:text-6xl font-black uppercase tracking-widest">
+        <div className="absolute top-28 -left-[20%] w-[140%] -rotate-2 overflow-hidden opacity-[0.08] kinetic-track">
+          <div className="flex w-max animate-marquee whitespace-nowrap py-2 font-display text-2xl sm:text-4xl font-bold uppercase tracking-widest">
             {track1.concat(track1).map((phrase, i) => (
               <span
                 key={i}
-                className={`mr-8 ${i % 2 === 0 ? 'text-[var(--accent)] font-bold' : 'text-stroke-primary'}`}
+                className={`mr-8 ${i % 2 === 0 ? 'text-[var(--accent)] font-semibold' : 'text-stroke-primary'}`}
               >
                 {phrase}
               </span>
@@ -162,8 +162,8 @@ export default function KineticTypographyBg({
           </div>
         </div>
 
-        <div className="absolute top-[52%] -left-[20%] w-[140%] rotate-1 overflow-hidden opacity-[0.12] kinetic-track">
-          <div className="flex w-max animate-marquee-reverse whitespace-nowrap py-2 font-mono text-xl sm:text-4xl font-bold uppercase tracking-widest">
+        <div className="absolute top-[52%] -left-[20%] w-[140%] rotate-1 overflow-hidden opacity-[0.07] kinetic-track">
+          <div className="flex w-max animate-marquee-reverse whitespace-nowrap py-2 font-mono text-lg sm:text-3xl font-semibold uppercase tracking-widest">
             {track2.concat(track2).map((phrase, i) => (
               <span
                 key={i}
@@ -175,8 +175,8 @@ export default function KineticTypographyBg({
           </div>
         </div>
 
-        <div className="absolute top-[82%] -left-[20%] w-[140%] -rotate-1 overflow-hidden opacity-[0.1] kinetic-track">
-          <div className="flex w-max animate-marquee whitespace-nowrap py-2 font-display text-2xl sm:text-5xl font-black uppercase tracking-wider">
+        <div className="absolute top-[82%] -left-[20%] w-[140%] -rotate-1 overflow-hidden opacity-[0.06] kinetic-track">
+          <div className="flex w-max animate-marquee whitespace-nowrap py-2 font-display text-xl sm:text-4xl font-bold uppercase tracking-wider">
             {track3.concat(track3).map((phrase, i) => (
               <span
                 key={i}

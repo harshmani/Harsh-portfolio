@@ -163,7 +163,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
             <Sparkles size={15} />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="font-display text-sm sm:text-base font-black tracking-tight text-[var(--text)] truncate">
+            <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[var(--text)] truncate">
               {brandName}
               <span className="text-[var(--accent)]">.DEV</span>
             </span>

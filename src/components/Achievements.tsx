@@ -49,7 +49,7 @@ function AnimatedMetricValue({ value }: { value: string }): ReactElement {
   return (
     <p
       ref={ref}
-      className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[var(--accent)]"
+      className="font-display text-2xl sm:text-3xl lg:text-[2.25rem] font-bold tracking-tight text-[var(--accent)]"
     >
       {display}
     </p>
@@ -141,7 +141,7 @@ export default function Achievements({ items = [], heading }: AchievementsProps)
                       </div>
                     </div>
                     <AnimatedMetricValue value={a.value} />
-                    <p className="font-display text-sm sm:text-base font-bold text-[var(--text)] mt-1.5">
+                    <p className="font-display text-sm sm:text-[0.95rem] font-semibold text-[var(--text)] mt-1.5">
                       {a.label}
                     </p>
                   </div>

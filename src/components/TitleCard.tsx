@@ -98,11 +98,11 @@ export default function TitleCard({
           </div>
         </div>
       ) : null}
-      <h2 className="font-display text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[var(--text)]">
+      <h2 className="font-display text-xl min-[400px]:text-2xl sm:text-3xl lg:text-[2.25rem] font-bold tracking-tight leading-[1.15] text-[var(--text)]">
         {title}
       </h2>
       {kicker ? (
-        <p data-title-detail className="mt-2 sm:mt-2.5 max-w-2xl text-xs sm:text-sm lg:text-base leading-relaxed text-[var(--text-secondary)]">
+        <p data-title-detail className="mt-2 sm:mt-2.5 max-w-2xl text-xs sm:text-sm lg:text-[0.95rem] leading-relaxed text-[var(--text-secondary)]">
           {kicker}
         </p>
       ) : null}

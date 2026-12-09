@@ -1,6 +1,7 @@
 'use client'
 
 import { FormEvent, useState, ReactElement } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import axios from 'axios'
 import {
   Check,
@@ -107,7 +108,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                       <span className="font-mono text-[10px] font-bold text-[var(--muted)] uppercase tracking-wider block">
                         Direct Email Address
                       </span>
-                      <p className="font-display text-sm sm:text-base font-bold text-[var(--text)] break-all">
+                      <p className="font-display text-sm sm:text-[0.95rem] font-semibold text-[var(--text)] break-all">
                         {profile.email}
                       </p>
                     </div>
@@ -139,9 +140,9 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                 <Reveal delay={0.05}>
                   <a
                     href={`tel:${profile.phone}`}
-                    className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all hover:border-[var(--secondary)] hover:shadow-md"
+                    className="group flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--secondary)] hover:shadow-md"
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--secondary-soft)] text-[var(--secondary)]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--secondary-soft)] text-[var(--secondary)] transition-transform duration-200 group-hover:scale-105">
                       <Phone size={16} />
                     </div>
                     <div className="min-w-0">
@@ -429,17 +430,23 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                   />
                 </div>
 
-                {sentStatus && (
-                  <div
-                    className={`rounded-xl border p-3 text-xs font-medium ${
-                      sentStatus.ok
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
-                        : 'border-rose-500/40 bg-rose-500/10 text-rose-400'
-                    }`}
-                  >
-                    {sentStatus.text}
-                  </div>
-                )}
+                <AnimatePresence>
+                  {sentStatus && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.22 }}
+                      className={`rounded-xl border p-3 text-xs font-medium ${
+                        sentStatus.ok
+                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
+                          : 'border-rose-500/40 bg-rose-500/10 text-rose-400'
+                      }`}
+                    >
+                      {sentStatus.text}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 <button
                   type="submit"

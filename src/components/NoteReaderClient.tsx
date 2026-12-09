@@ -106,7 +106,7 @@ export default function NoteReaderClient({
             </span>
           </div>
 
-          <h1 className="font-display text-2xl sm:text-4xl font-black tracking-tight text-[var(--text)]">
+          <h1 className="font-display text-xl sm:text-3xl font-bold tracking-tight text-[var(--text)]">
             {note.title}
           </h1>
           {note.subtitle && (

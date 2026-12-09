@@ -123,11 +123,11 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
                 )}
               </div>
 
-              <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--text)]">
+              <h3 className="font-display text-base sm:text-lg font-semibold tracking-tight text-[var(--text)]">
                 {project.title}
               </h3>
               {project.subtitle ? (
-                <p className="font-mono text-xs text-[var(--secondary)] mt-0.5 font-semibold">
+                <p className="font-mono text-xs text-[var(--secondary)] mt-0.5 font-medium">
                   {project.subtitle}
                 </p>
               ) : null}
@@ -456,7 +456,7 @@ export default function Projects({
                     <Sparkles size={10} />
                     <span>{String(selected.projectType || 'shipped').toUpperCase()}</span>
                   </span>
-                  <h3 className="font-display text-2xl sm:text-3xl font-black text-[var(--text)]">
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[var(--text)]">
                     {selected.title}
                   </h3>
                   {selected.subtitle && (

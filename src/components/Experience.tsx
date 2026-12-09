@@ -1,7 +1,9 @@
 'use client'
 
 import { ReactElement } from 'react'
+import { motion } from 'framer-motion'
 import { Building, MapPin } from 'lucide-react'
+import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import TitleCard from './TitleCard'
 import SpotlightCard from './SpotlightCard'
 import Reveal from './Reveal'
@@ -15,6 +17,7 @@ interface ExperienceProps {
 
 export default function Experience({ items = [], heading }: ExperienceProps): ReactElement {
   const h = { ...DEFAULT_SECTION_HEADINGS.experience, ...(heading || {}) }
+  const reduce = useSafeReducedMotion()
 
   return (
     <section
@@ -32,17 +35,18 @@ export default function Experience({ items = [], heading }: ExperienceProps): Re
         {items.map((job, idx) => (
           <Reveal key={job.id || idx} delay={idx * 0.08} className="relative group">
             <div className="absolute -left-[30.5px] sm:-left-[44.5px] top-6 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full border border-[var(--line-glow)] bg-[var(--bg)] shadow-[0_0_12px_var(--accent-glow)] transition-transform duration-300 group-hover:scale-110">
+              <span className="timeline-node-halo pointer-events-none absolute inset-0 rounded-full border border-[var(--accent)]" aria-hidden="true" />
               <span className="h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-[var(--accent)]" />
             </div>
 
             <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                 <div>
-                  <h3 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--text)]">
+                  <h3 className="font-display text-base sm:text-lg font-semibold tracking-tight text-[var(--text)]">
                     {job.role}
                   </h3>
                   <div className="flex flex-wrap items-center gap-2.5 mt-1 text-xs font-mono text-[var(--muted)]">
-                    <span className="inline-flex items-center gap-1 font-bold text-[var(--secondary)]">
+                    <span className="inline-flex items-center gap-1 font-semibold text-[var(--secondary)]">
                       <Building size={12} /> {job.company}
                     </span>
                     <span className="inline-flex items-center gap-1">
@@ -51,20 +55,24 @@ export default function Experience({ items = [], heading }: ExperienceProps): Re
                   </div>
                 </div>
 
-                <span className="self-start sm:self-auto rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] sm:text-xs font-bold text-[var(--accent)] shadow-sm">
+                <span className="self-start sm:self-auto rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] sm:text-xs font-semibold text-[var(--accent)] shadow-sm">
                   {job.start} — {job.end}
                 </span>
               </div>
 
               <ul className="space-y-2.5 pt-3 border-t border-[var(--line)]">
                 {job.bullets?.map((b, bIdx) => (
-                  <li
+                  <motion.li
                     key={bIdx}
+                    initial={reduce ? false : { opacity: 0, x: -8 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.32, delay: Math.min(bIdx * 0.05, 0.25) }}
                     className="flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]"
                   >
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--secondary)]" />
                     <span>{b}</span>
-                  </li>
+                  </motion.li>
                 ))}
               </ul>
             </SpotlightCard>

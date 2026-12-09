@@ -118,7 +118,7 @@ export default function ProjectCaseStudyClient({
             )}
           </div>
 
-          <h1 className="font-sans text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[var(--text)]">
+          <h1 className="font-sans text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[var(--text)]">
             {project.title}
           </h1>
           {project.subtitle && (

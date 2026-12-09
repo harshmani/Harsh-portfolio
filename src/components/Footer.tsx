@@ -34,7 +34,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
               <Sparkles size={16} />
             </div>
             <div>
-              <span className="font-display text-lg font-black tracking-tight text-[var(--text)]">
+              <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--text)]">
                 {brandName}
                 <span className="text-[var(--accent)]">.DEV</span>
               </span>

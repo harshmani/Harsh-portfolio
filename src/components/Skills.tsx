@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, ReactElement } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Code2, Cpu, Database, Layers, Palette, Server, Wrench } from 'lucide-react'
+import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import TitleCard from './TitleCard'
 import SpotlightCard from './SpotlightCard'
 import Reveal from './Reveal'
@@ -38,6 +39,7 @@ export default function Skills({
 }: SkillsProps): ReactElement {
   const categories = skills?.categories || []
   const h = { ...DEFAULT_SECTION_HEADINGS.skills, ...(heading || {}) }
+  const reduce = useSafeReducedMotion()
   const [hoveredSkill, setHoveredSkill] = useState<{ catId: string; item: string } | null>(null)
   const [mapSkill, setMapSkill] = useState<string | null>(null)
 
@@ -103,7 +105,7 @@ export default function Skills({
 
       <div className="mb-5 min-w-0 max-w-full overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-          <div><p className="font-mono text-[10px] uppercase tracking-[.2em] text-[var(--accent)]">Interactive skill map</p><h3 className="mt-0.5 font-display text-lg sm:text-xl font-bold text-[var(--text)]">From interface to data layer</h3></div>
+          <div><p className="font-mono text-[10px] uppercase tracking-[.18em] text-[var(--accent)]">Interactive skill map</p><h3 className="mt-0.5 font-display text-base sm:text-lg font-semibold text-[var(--text)]">From interface to data layer</h3></div>
           <p className="text-[11px] text-[var(--muted)]">Select a node to find shipped projects</p>
         </div>
         <div className="flex snap-x snap-mandatory touch-pan-x gap-2 overflow-x-auto overscroll-x-contain pb-2 md:flex-wrap md:overflow-visible md:pb-0">
@@ -146,7 +148,7 @@ export default function Skills({
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] border border-[var(--line-glow)] text-[var(--accent)]">
                         <Icon size={16} />
                       </div>
-                      <h3 className="font-display text-sm sm:text-lg font-bold tracking-wide text-[var(--text)] uppercase truncate">
+                      <h3 className="font-display text-sm sm:text-base font-semibold tracking-normal text-[var(--text)] truncate">
                         {cat.name}
                       </h3>
                     </div>
@@ -156,13 +158,19 @@ export default function Skills({
                   </div>
 
                   <div className="flex flex-wrap gap-1.5 sm:gap-2 min-w-0">
-                    {cat.items?.map((item) => {
+                    {cat.items?.map((item, itemIdx) => {
                       const matches = findMatchingProjects(item)
                       const hasProjects = matches.length > 0
                       return (
-                        <button
+                        <motion.button
                           key={item}
                           type="button"
+                          initial={reduce ? false : { opacity: 0, y: 6 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true, amount: 0.2 }}
+                          transition={{ duration: 0.28, delay: Math.min(itemIdx * 0.025, 0.24) }}
+                          whileHover={reduce ? undefined : { y: -2 }}
+                          whileTap={reduce ? undefined : { scale: 0.97 }}
                           onMouseEnter={() =>
                             setHoveredSkill({ catId: cat.id || String(idx), item })
                           }
@@ -181,7 +189,7 @@ export default function Skills({
                               ? `Used in ${matches.length} project(s) — click to filter`
                               : item
                           }
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-mono font-medium transition-all duration-200 hover:-translate-y-0.5 ${
+                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-mono font-medium transition-colors duration-200 ${
                             hasProjects
                               ? 'border-[var(--line)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--secondary)] hover:text-[var(--secondary)] cursor-pointer'
                               : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
@@ -198,7 +206,7 @@ export default function Skills({
                               {matches.length}
                             </span>
                           )}
-                        </button>
+                        </motion.button>
                       )
                     })}
                   </div>

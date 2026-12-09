@@ -58,7 +58,7 @@ export default function NotesSection({ notes = [] }: NotesSectionProps): ReactEl
                     </span>
                   </div>
 
-                  <h3 className="font-display text-base sm:text-lg font-bold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
+                  <h3 className="font-display text-base font-semibold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
                     {note.title}
                   </h3>
                   {note.subtitle && (
@@ -78,8 +78,8 @@ export default function NotesSection({ notes = [] }: NotesSectionProps): ReactEl
                         </span>
                       ))}
                     </div>
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[var(--accent)]">
-                      Read <ArrowUpRight size={11} />
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--accent)]">
+                      Read <ArrowUpRight size={11} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>
                   </div>
                 </Link>

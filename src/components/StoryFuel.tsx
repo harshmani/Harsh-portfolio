@@ -265,7 +265,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                       </div>
 
                       <div className="mb-2.5">
-                        <h3 className="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--text)]">
+                        <h3 className="font-display text-base font-semibold tracking-tight text-[var(--text)]">
                           {show.title}
                         </h3>
                         {show.jpTitle ? (
@@ -322,7 +322,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                 <Sparkles size={10} />
                 <span>CANON CHAPTERS</span>
               </div>
-              <h3 className="font-display text-xl sm:text-2xl font-black text-[var(--text)]">
+              <h3 className="font-display text-lg sm:text-xl font-bold text-[var(--text)]">
                 Thematic Worlds &amp; Story Arcs
               </h3>
             </div>
@@ -413,7 +413,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                       </span>
                     )}
                   </div>
-                  <h3 className="font-display text-2xl font-black text-[var(--text)]">
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-[var(--text)]">
                     {selectedAnime.title}
                   </h3>
                   {selectedAnime.jpTitle && (

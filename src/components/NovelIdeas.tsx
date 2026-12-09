@@ -100,7 +100,7 @@ function NovelCard({ novel, idx }: NovelCardProps): ReactElement {
             </div>
           </div>
 
-          <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--text)] leading-tight">
+          <h3 className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[var(--text)] leading-tight">
             {novel.title}
           </h3>
           {novel.jpTitle && (

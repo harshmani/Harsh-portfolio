@@ -61,7 +61,7 @@ export default function NotesIndexClient({ notes }: NotesIndexClientProps): Reac
             <BookOpen size={11} />
             <span>ENGINEERING BLOG // NOTES</span>
           </span>
-          <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-[var(--text)]">
+          <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[var(--text)]">
             Technical Notes &amp; Deep Dives
           </h1>
           <p className="mt-2 max-w-2xl text-sm sm:text-base text-[var(--text-secondary)]">
@@ -128,7 +128,7 @@ export default function NotesIndexClient({ notes }: NotesIndexClientProps): Reac
                   </span>
                 )}
 
-                <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
+                <h2 className="font-display text-base sm:text-lg font-semibold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
                   {note.title}
                 </h2>
                 {note.subtitle && (

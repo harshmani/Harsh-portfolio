@@ -42,13 +42,13 @@ export default function About({ profile }: AboutProps): ReactElement | null {
               </span>
             </div>
 
-            <p className="text-sm sm:text-base md:text-lg leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
+            <p className="text-sm sm:text-[0.95rem] md:text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
               {profile.about}
             </p>
 
             <div className="mt-6 pt-5 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-[var(--muted)]">
               <span>{al.specialtyLabel}</span>
-              <span className="text-[var(--accent)] font-bold">{al.levelTag}</span>
+              <span className="text-[var(--accent)] font-semibold">{al.levelTag}</span>
             </div>
           </SpotlightCard>
         </Reveal>
@@ -65,7 +65,7 @@ export default function About({ profile }: AboutProps): ReactElement | null {
                     {al.academicBadge}
                   </span>
                 </div>
-                <h3 className="font-display text-base sm:text-lg font-bold text-[var(--text)]">
+                <h3 className="font-display text-base sm:text-[1.05rem] font-semibold text-[var(--text)]">
                   {ed.degree}
                 </h3>
                 <p className="font-mono text-xs text-[var(--text-secondary)] mt-1">

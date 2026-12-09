@@ -190,7 +190,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
           </div>
 
           <div className="w-full">
-            <h1 className="font-display text-3xl min-[400px]:text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black tracking-tight leading-[0.96] text-[var(--text)] break-words">
+            <h1 className="font-display text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl xl:text-[3.4rem] font-bold tracking-tight leading-[1.06] text-[var(--text)] break-words">
               {profile.name}
             </h1>
             <div data-hero-enter className="mt-2.5 flex items-center gap-2.5">
@@ -198,13 +198,13 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
                 className="h-[2px] w-6 sm:w-8 shrink-0 bg-gradient-to-r from-[var(--accent)] to-[var(--secondary)]"
                 aria-hidden="true"
               />
-              <p className="font-mono text-xs sm:text-sm lg:text-base font-semibold tracking-wide text-[var(--accent)] uppercase">
+              <p className="font-mono text-[11px] sm:text-xs lg:text-sm font-medium tracking-wider text-[var(--accent)] uppercase">
                 {profile.title}
               </p>
             </div>
           </div>
 
-          <p data-hero-enter className="mt-3.5 sm:mt-4 max-w-xl text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
+          <p data-hero-enter className="mt-3.5 sm:mt-4 max-w-xl text-sm sm:text-[0.95rem] leading-relaxed text-[var(--text-secondary)]">
             {profile.tagline ||
               'Building high-scale business engines, real-time distributed platforms, and full-stack software architectures with relentless precision.'}
           </p>
@@ -212,26 +212,26 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
           {/* Metrics Bar */}
           <div data-hero-enter className="mt-4 sm:mt-5 grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-lg">
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]">
-              <p className="font-display text-base min-[400px]:text-lg sm:text-2xl font-bold text-[var(--accent)]">
+              <p className="font-display text-base min-[400px]:text-lg sm:text-xl font-semibold text-[var(--accent)]">
                 {profile.experienceYears || '2+ Yrs'}
               </p>
-              <p className="text-[9px] sm:text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
+              <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
                 {hl.experienceLabel}
               </p>
             </div>
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--secondary)]">
-              <p className="font-display text-base min-[400px]:text-lg sm:text-2xl font-bold text-[var(--secondary)]">
+              <p className="font-display text-base min-[400px]:text-lg sm:text-xl font-semibold text-[var(--secondary)]">
                 {profile.systemUptime || '99.9%'}
               </p>
-              <p className="text-[9px] sm:text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
+              <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
                 {hl.systemUptimeLabel}
               </p>
             </div>
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--tertiary)]">
-              <p className="font-display text-base min-[400px]:text-lg sm:text-2xl font-bold text-[var(--tertiary)]">
+              <p className="font-display text-base min-[400px]:text-lg sm:text-xl font-semibold text-[var(--tertiary)]">
                 {profile.animeLogged || '60+'}
               </p>
-              <p className="text-[9px] sm:text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
+              <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
                 {hl.animeLoggedLabel}
               </p>
             </div>
@@ -437,10 +437,10 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
                 )}
 
                 <div className="anime-portrait-overlay p-4">
-                  <p className="font-mono text-[10px] sm:text-[11px] font-bold tracking-widest text-[var(--secondary)] uppercase">
+                  <p className="font-mono text-[10px] font-semibold tracking-widest text-[var(--secondary)] uppercase">
                     {hl.portraitOverlayLabel}
                   </p>
-                  <p className="font-display text-lg sm:text-2xl font-bold text-white mt-0.5">
+                  <p className="font-display text-base sm:text-xl font-semibold text-white mt-0.5">
                     {profile.name}
                   </p>
                   <p className="text-xs text-slate-300 mt-1 line-clamp-2 leading-relaxed">
