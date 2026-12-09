@@ -28,6 +28,7 @@ import {
   DEFAULT_SITE_META,
 } from '@/lib/defaults'
 import { Profile, PublicContent } from '@/types/content'
+import { SOCIAL_ICON_OPTIONS } from '@/lib/socialIcons'
 
 const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => {
   const ampm = i >= 12 ? 'PM' : 'AM'
@@ -74,6 +75,16 @@ export default function AdminProfilePage(): ReactElement {
             ...ed,
             id: ed.id || crypto.randomUUID(),
           })),
+          socialIcons: {
+            linkedin: profile.socialIcons?.linkedin || 'FaLinkedin',
+            github: profile.socialIcons?.github || 'FaGithub',
+            whatsapp: profile.socialIcons?.whatsapp || 'FaWhatsapp',
+            instagram: profile.socialIcons?.instagram || 'FaInstagram',
+            facebook: profile.socialIcons?.facebook || 'FaFacebook',
+            twitter: profile.socialIcons?.twitter || 'FaXTwitter',
+            youtube: profile.socialIcons?.youtube || 'FaYoutube',
+            discord: profile.socialIcons?.discord || 'FaDiscord',
+          },
         })
         setDirty(false)
       })
@@ -390,6 +401,35 @@ export default function AdminProfilePage(): ReactElement {
           <Form.Item name="phone" label="Phone Number">
             <Input placeholder="+91-7651979477" />
           </Form.Item>
+        </div>
+        <div className="mt-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
+          <Typography.Text strong style={{ display: 'block', marginBottom: 4 }}>
+            Footer Icon Picker
+          </Typography.Text>
+          <Typography.Paragraph type="secondary" style={{ marginBottom: 12 }}>
+            Choose a React Icons brand icon for each footer link. Links without a URL stay hidden.
+          </Typography.Paragraph>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ['linkedin', 'LinkedIn'],
+              ['github', 'GitHub'],
+              ['whatsapp', 'WhatsApp'],
+              ['instagram', 'Instagram'],
+              ['facebook', 'Facebook'],
+              ['twitter', 'X / Twitter'],
+              ['youtube', 'YouTube'],
+              ['discord', 'Discord'],
+            ].map(([platform, label]) => (
+              <Form.Item key={platform} name={['socialIcons', platform]} label={`${label} icon`} style={{ marginBottom: 0 }}>
+                <Select
+                  showSearch
+                  optionFilterProp="label"
+                  placeholder="Choose icon"
+                  options={SOCIAL_ICON_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
+                />
+              </Form.Item>
+            ))}
+          </div>
         </div>
       </Card>
 

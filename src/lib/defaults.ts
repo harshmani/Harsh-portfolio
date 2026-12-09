@@ -16,6 +16,7 @@ export const DEFAULT_SECTION_VISIBILITY: SectionVisibility = {
   about: true,
   achievements: true,
   skills: true,
+  learning: true,
   experience: true,
   projects: true,
   anime: true,
@@ -27,12 +28,27 @@ export const DEFAULT_SECTION_ORDER: ReorderableSectionKey[] = [
   'about',
   'achievements',
   'skills',
+  'learning',
   'experience',
   'projects',
   'anime',
   'novels',
   'contact',
 ]
+
+export function mergeSectionOrder(saved?: readonly ReorderableSectionKey[]): ReorderableSectionKey[] {
+  const merged: ReorderableSectionKey[] = []
+  for (const key of saved || []) {
+    if (DEFAULT_SECTION_ORDER.includes(key) && !merged.includes(key)) merged.push(key)
+  }
+  DEFAULT_SECTION_ORDER.forEach((key, index) => {
+    if (merged.includes(key)) return
+    const nextDefault = DEFAULT_SECTION_ORDER.slice(index + 1).find((next) => merged.includes(next))
+    const insertAt = nextDefault ? merged.indexOf(nextDefault) : merged.length
+    merged.splice(insertAt, 0, key)
+  })
+  return merged
+}
 
 export const DEFAULT_ANALYTICS: AnalyticsData = {
   pageViews: 0,
@@ -71,36 +87,42 @@ export const DEFAULT_SECTION_HEADINGS: Required<{
     kicker:
       'Languages, distributed frameworks, cloud architectures, and databases leveraged across production builds.',
   },
+  learning: {
+    filmStripLabel: 'SEC // 04 · CURRENT STUDIES',
+    eyebrow: 'Learning Log // 学習中',
+    title: 'Currently Learning',
+    kicker: 'New tools, ideas, and systems I’m exploring right now.',
+  },
   experience: {
-    filmStripLabel: 'SEC // 04 · CAREER TIMELINE',
+    filmStripLabel: 'SEC // 05 · CAREER TIMELINE',
     eyebrow: 'Career Timeline // 経歴ログ',
     title: 'Battle-Tested Experience',
     kicker:
       'Track record of architecting, scaling, and maintaining mission-critical platforms across tech enterprises.',
   },
   projects: {
-    filmStripLabel: 'SEC // 05 · SHIPPED PLATFORMS & BUILDS',
+    filmStripLabel: 'SEC // 06 · SHIPPED PLATFORMS & BUILDS',
     eyebrow: 'Architected Platforms // 開発プロジェクト',
     title: 'Featured Systems & Projects',
     kicker:
       'Production platforms, distributed modules, and high-performance business applications engineered from scratch.',
   },
   anime: {
-    filmStripLabel: 'SEC // 06 · ANIME VAULT & STORY CANON',
+    filmStripLabel: 'SEC // 07 · ANIME VAULT & STORY CANON',
     eyebrow: 'Anime Vault // 世界観',
     title: 'Watched Series & Canon',
     kicker:
       'Curated database of masterclass anime series, manga adaptations, and psychological epics that fuel my engineering mindset and creative architecture.',
   },
   novels: {
-    filmStripLabel: 'SEC // 07 · NOVEL CODEX & MANUSCRIPTS',
+    filmStripLabel: 'SEC // 08 · NOVEL CODEX & MANUSCRIPTS',
     eyebrow: 'Novel Codex // 小説',
     title: 'Story Ideas & Original Manuscripts',
     kicker:
       'Original light-novel concepts, cyberpunk thrillers, and philosophical sci-fi — stored page by page as encrypted JSON. Open a title to read the manuscript.',
   },
   contact: {
-    filmStripLabel: 'SEC // 08 · TRANSMISSION LINK',
+    filmStripLabel: 'SEC // 09 · TRANSMISSION LINK',
     eyebrow: 'Transmission Link // 連絡窓口',
     title: 'Initiate Direct Uplink',
     kicker:

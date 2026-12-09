@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, ReactElement } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Code2, Cpu, Database, Layers, Palette, Server, Wrench } from 'lucide-react'
+import { BookOpen, Code2, Cpu, Database, Layers, Palette, Server, Wrench } from 'lucide-react'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import TitleCard from './TitleCard'
 import SpotlightCard from './SpotlightCard'
@@ -297,6 +297,24 @@ export default function Skills({
           )
         })}
       </div>
+
+      {(skills?.currentlyLearning || []).length > 0 && (
+        <Reveal delay={0.12}>
+          <div className="mt-5 rounded-2xl border border-[var(--line-glow)] bg-[var(--surface-glass)] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[.16em] text-[var(--accent)]"><BookOpen size={12} /> Currently learning</p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">Technologies and topics I’m exploring now.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {skills?.currentlyLearning?.map((technology) => (
+                  <span key={technology} className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-mono text-[var(--text)]">{technology}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      )}
 
     </section>
   )

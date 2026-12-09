@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState, ReactElement } from 'react'
-import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
+import { DEFAULT_SECTION_ORDER, mergeSectionOrder } from '@/lib/defaults'
 import { Profile, ReorderableSectionKey } from '@/types/content'
 import { smoothScrollTo } from '@/lib/smoothScroll'
 
@@ -13,6 +13,7 @@ const LABELS: Record<ReorderableSectionKey, string> = {
   about: 'About',
   achievements: 'Wins',
   skills: 'Skills',
+  learning: 'Learning',
   experience: 'Timeline',
   projects: 'Projects',
   anime: 'Anime',
@@ -34,7 +35,7 @@ export default function SectionProgressRail({
     }
     const seen = new Set<ReorderableSectionKey>()
     let num = 1
-    for (const k of [...order, ...DEFAULT_SECTION_ORDER]) {
+    for (const k of mergeSectionOrder(order)) {
       if (seen.has(k) || !LABELS[k]) continue
       seen.add(k)
       if (!sv || sv[k] !== false) {

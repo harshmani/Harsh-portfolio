@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Compass, Download, Mail, Search, Smartphone, X } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 import { usePwaInstall } from '@/hooks/usePwaInstall'
-import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
+import { DEFAULT_SECTION_ORDER, mergeSectionOrder } from '@/lib/defaults'
 import { Profile, ReorderableSectionKey } from '@/types/content'
 import { scrollToSection } from '@/lib/scrollToSection'
 
@@ -18,6 +18,7 @@ const SECTION_LABELS: Record<ReorderableSectionKey, string> = {
   about: 'About',
   achievements: 'Wins',
   skills: 'Skills',
+  learning: 'Learning',
   experience: 'Timeline',
   projects: 'Projects',
   anime: 'Anime Vault',
@@ -56,7 +57,7 @@ export default function MobileActionBar({
     const seen = new Set<ReorderableSectionKey>()
     const list: Array<{ id: string; label: string }> = []
     if (!sv || sv.hero !== false) list.push({ id: 'top', label: 'Top' })
-    for (const k of [...order, ...DEFAULT_SECTION_ORDER]) {
+    for (const k of mergeSectionOrder(order)) {
       if (seen.has(k) || !SECTION_LABELS[k]) continue
       seen.add(k)
       if (!sv || sv[k] !== false) list.push({ id: k, label: SECTION_LABELS[k] })

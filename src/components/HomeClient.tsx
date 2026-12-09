@@ -30,9 +30,10 @@ import Skills from '@/components/Skills'
 import Experience from '@/components/Experience'
 import Projects from '@/components/Projects'
 import NotesSection from '@/components/NotesSection'
+import LearningSection from '@/components/LearningSection'
 import NovelIdeas from '@/components/NovelIdeas'
 import Contact from '@/components/Contact'
-import { DEFAULT_SECTION_HEADINGS, DEFAULT_SECTION_ORDER } from '@/lib/defaults'
+import { DEFAULT_SECTION_HEADINGS, DEFAULT_SECTION_ORDER, DEFAULT_SECTION_VISIBILITY, mergeSectionOrder } from '@/lib/defaults'
 import { PublicContent, ReorderableSectionKey } from '@/types/content'
 
 interface HomeClientProps {
@@ -82,6 +83,9 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
   }, [])
 
   const content = initialContent
+  const learningNotes = (content.notes || []).filter(
+    (note) => note.category === 'learning' && note.visible !== false,
+  )
   const sv = content.profile?.sectionVisibility
   const sh = content.profile?.sectionHeadings
 
@@ -90,27 +94,24 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
     about: sv?.about !== false,
     achievements: sv?.achievements !== false,
     skills: sv?.skills !== false,
+    learning: sv?.learning !== false && learningNotes.length > 0,
     experience: sv?.experience !== false,
     projects: sv?.projects !== false,
     anime: sv?.anime !== false,
     novels: sv?.novels !== false,
     contact: sv?.contact !== false,
   }
-
-  const orderedSections = useMemo(() => {
-    const raw = content.profile?.sectionOrder?.length
-      ? content.profile.sectionOrder
-      : DEFAULT_SECTION_ORDER
-    const seen = new Set<ReorderableSectionKey>()
-    const result: ReorderableSectionKey[] = []
-    for (const k of [...raw, ...DEFAULT_SECTION_ORDER]) {
-      if (!seen.has(k) && DEFAULT_SECTION_ORDER.includes(k)) {
-        seen.add(k)
-        result.push(k)
+  const navigationProfile = content.profile
+    ? {
+        ...content.profile,
+        sectionVisibility: { ...DEFAULT_SECTION_VISIBILITY, ...sv, learning: show.learning },
       }
-    }
-    return result
-  }, [content.profile?.sectionOrder])
+    : null
+
+  const orderedSections = useMemo(
+    () => mergeSectionOrder(content.profile?.sectionOrder),
+    [content.profile?.sectionOrder],
+  )
 
   const handleSelectTech = (tech: string) => {
     setSelectedTech(tech)
@@ -147,6 +148,16 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
               heading={sh?.skills}
               onSelectTech={handleSelectTech}
               selectedSkill={selectedTech}
+            />
+          </div>
+        )
+      case 'learning':
+        return (
+          <div key={key}>
+            <FilmStrip label={strip} />
+            <LearningSection
+              notes={learningNotes}
+              heading={sh?.learning}
             />
           </div>
         )
@@ -202,9 +213,12 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
       <KineticTypographyBg profile={content.profile} />
       <PortfolioScrollEffects />
 
-      <Header profile={content.profile} onOpenPalette={() => setPaletteOpen(true)} />
-      <SectionProgressRail profile={content.profile} />
-      <MobileActionBar profile={content.profile} onOpenPalette={() => setPaletteOpen(true)} />
+      <Header profile={navigationProfile} onOpenPalette={() => setPaletteOpen(true)} />
+      <SectionProgressRail profile={navigationProfile} />
+      <MobileActionBar
+        profile={navigationProfile}
+        onOpenPalette={() => setPaletteOpen(true)}
+      />
 
       <CommandPalette
         open={paletteOpen}

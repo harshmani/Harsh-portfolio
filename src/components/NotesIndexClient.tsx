@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactElement, useMemo, useState } from 'react'
+import { ReactElement, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, ArrowUpRight, BookOpen, Clock, Search, Sparkles } from 'lucide-react'
 import ThemeToggle from '@/components/ThemeToggle'
@@ -14,6 +14,13 @@ interface NotesIndexClientProps {
 export default function NotesIndexClient({ notes }: NotesIndexClientProps): ReactElement {
   const [search, setSearch] = useState('')
   const [tag, setTag] = useState('all')
+  const [category, setCategory] = useState<'all' | 'learning'>('all')
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('category') === 'learning') {
+      setCategory('learning')
+    }
+  }, [])
 
   const visibleNotes = useMemo(
     () => (notes || []).filter((n) => n.visible !== false),
@@ -29,6 +36,7 @@ export default function NotesIndexClient({ notes }: NotesIndexClientProps): Reac
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     return visibleNotes.filter((n) => {
+      if (category === 'learning' && n.category !== 'learning') return false
       if (tag !== 'all' && !(n.tags || []).some((t) => t.toLowerCase() === tag.toLowerCase())) {
         return false
       }
@@ -38,7 +46,7 @@ export default function NotesIndexClient({ notes }: NotesIndexClientProps): Reac
         .toLowerCase()
         .includes(q)
     })
-  }, [visibleNotes, search, tag])
+  }, [visibleNotes, search, tag, category])
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
@@ -59,13 +67,15 @@ export default function NotesIndexClient({ notes }: NotesIndexClientProps): Reac
         <div>
           <span className="anime-badge text-[10px] py-0.5 px-2.5 mb-2">
             <BookOpen size={11} />
-            <span>ENGINEERING BLOG // NOTES</span>
+            <span>{category === 'learning' ? 'CURRENT STUDIES // LEARNING LOG' : 'ENGINEERING BLOG // NOTES'}</span>
           </span>
           <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-[var(--text)]">
-            Technical Notes &amp; Deep Dives
+            {category === 'learning' ? 'Currently Learning' : 'Technical Notes & Deep Dives'}
           </h1>
           <p className="mt-2 max-w-2xl text-sm sm:text-base text-[var(--text-secondary)]">
-            Short, production-grounded engineering writeups covering RTSP streaming recovery, SQL Server locking, and encrypted Next.js systems.
+            {category === 'learning'
+              ? 'Study notes and practical experiments from the technologies and ideas I am exploring now.'
+              : 'Short, production-grounded engineering writeups covering RTSP streaming recovery, SQL Server locking, and encrypted Next.js systems.'}
           </p>
         </div>
 
@@ -85,6 +95,20 @@ export default function NotesIndexClient({ notes }: NotesIndexClientProps): Reac
           </div>
 
           <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setCategory('all')}
+              className={`anime-filter-chip text-xs ${category === 'all' ? 'anime-filter-chip--active' : ''}`}
+            >
+              All articles
+            </button>
+            <button
+              type="button"
+              onClick={() => setCategory('learning')}
+              className={`anime-filter-chip text-xs ${category === 'learning' ? 'anime-filter-chip--active' : ''}`}
+            >
+              Learning log
+            </button>
             <button
               type="button"
               onClick={() => setTag('all')}

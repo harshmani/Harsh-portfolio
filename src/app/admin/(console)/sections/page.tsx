@@ -11,6 +11,7 @@ import {
   DEFAULT_SECTION_HEADINGS,
   DEFAULT_SECTION_ORDER,
   DEFAULT_SECTION_VISIBILITY,
+  mergeSectionOrder,
 } from '@/lib/defaults'
 import type {
   Profile,
@@ -44,6 +45,12 @@ const SECTION_META: Record<ReorderableSectionKey, SectionMeta> = {
     label: 'Arsenal & Tech Stack',
     description: 'Technical skills categories and tools',
     icon: '⚡',
+  },
+  learning: {
+    key: 'learning',
+    label: 'Currently Learning',
+    description: 'Study log and learning articles managed in Tech Notes',
+    icon: '📚',
   },
   experience: {
     key: 'experience',
@@ -100,15 +107,7 @@ export default function AdminSectionsPage(): ReactElement {
           setVisibility({ ...DEFAULT_SECTION_VISIBILITY, ...data.profile.sectionVisibility })
         }
         if (data.profile?.sectionOrder?.length) {
-          const seen = new Set<ReorderableSectionKey>()
-          const mergedOrder: ReorderableSectionKey[] = []
-          for (const k of [...data.profile.sectionOrder, ...DEFAULT_SECTION_ORDER]) {
-            if (!seen.has(k) && SECTION_META[k]) {
-              seen.add(k)
-              mergedOrder.push(k)
-            }
-          }
-          setOrder(mergedOrder)
+          setOrder(mergeSectionOrder(data.profile.sectionOrder))
         }
         const merged: SectionHeadingsMap = { ...DEFAULT_SECTION_HEADINGS }
         const savedHeadings = data.profile?.sectionHeadings || {}
@@ -175,7 +174,7 @@ export default function AdminSectionsPage(): ReactElement {
   }
 
   const hiddenCount = Object.values(visibility).filter((v) => !v).length
-  const visibleCount = 9 - hiddenCount
+  const visibleCount = 10 - hiddenCount
 
   return (
     <div className="max-w-4xl mx-auto">

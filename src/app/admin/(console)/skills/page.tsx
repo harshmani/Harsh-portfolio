@@ -11,6 +11,7 @@ import { SkillCategory, SkillsData, PublicContent } from '@/types/content'
 
 interface FormValues {
   categories: SkillCategory[]
+  currentlyLearning: string[]
 }
 
 export default function AdminSkillsPage(): ReactElement {
@@ -33,6 +34,7 @@ export default function AdminSkillsPage(): ReactElement {
             id: cat.id || crypto.randomUUID(),
             items: Array.isArray(cat.items) ? cat.items : [],
           })),
+          currentlyLearning: skills.currentlyLearning || [],
         })
         setDirty(false)
       })
@@ -44,6 +46,7 @@ export default function AdminSkillsPage(): ReactElement {
     try {
       const payload: SkillsData = {
         categories: (values.categories || []).filter((c) => c.name?.trim()),
+        currentlyLearning: (values.currentlyLearning || []).map((technology) => technology.trim()).filter(Boolean),
       }
       const { data } = await adminClient(token).put<{ data: SkillsData }>('/api/admin/skills', payload)
       form.setFieldsValue(data.data)
@@ -176,6 +179,19 @@ export default function AdminSkillsPage(): ReactElement {
             </>
           )}
         </Form.List>
+      </Card>
+
+      <Card
+        title="Currently Learning Stack"
+        extra={<Tag color="purple">Shown in Skills</Tag>}
+        className="mb-6 shadow-sm"
+      >
+        <Typography.Paragraph type="secondary">
+          List technologies and topics you are actively studying. Add an item and press Enter.
+        </Typography.Paragraph>
+        <Form.Item name="currentlyLearning" label="Learning now (Type and press Enter)" style={{ marginBottom: 0 }}>
+          <Select mode="tags" tokenSeparators={[',']} placeholder="e.g. WebGL, Kubernetes, System Design" />
+        </Form.Item>
       </Card>
 
       <div className="flex justify-end mb-12">

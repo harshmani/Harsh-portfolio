@@ -5,8 +5,9 @@ import { ArrowUp, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import MagneticButton from './animations/MagneticButton'
 import { DEFAULT_FOOTER_CONFIG } from '@/lib/defaults'
-import { Profile } from '@/types/content'
+import { Profile, SocialPlatform } from '@/types/content'
 import { smoothScrollTo } from '@/lib/smoothScroll'
+import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 
 interface FooterProps {
   profile?: Profile | null
@@ -21,6 +22,11 @@ export default function Footer({ profile }: FooterProps): ReactElement {
     profile?.footerConfig?.copyrightNote || DEFAULT_FOOTER_CONFIG.copyrightNote
   const statusText = profile?.footerConfig?.statusText || DEFAULT_FOOTER_CONFIG.statusText
   const currentYear = new Date().getFullYear()
+  const renderSocialIcon = (platform: SocialPlatform, fallback: string): ReactElement => {
+    const iconName = profile?.socialIcons?.[platform] || fallback
+    const Icon = SOCIAL_ICON_MAP[iconName] || SOCIAL_ICON_MAP[fallback]
+    return <Icon size={16} className="mr-2" aria-hidden="true" />
+  }
 
   const scrollToTop = () => {
     smoothScrollTo(0)
@@ -57,7 +63,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 rel="noreferrer"
                 className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--secondary)] transition-all"
               >
-                LinkedIn
+                {renderSocialIcon('linkedin', 'FaLinkedin')} LinkedIn
               </a>
             )}
             {profile?.github && (
@@ -67,7 +73,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 rel="noreferrer"
                 className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all"
               >
-                GitHub
+                {renderSocialIcon('github', 'FaGithub')} GitHub
               </a>
             )}
             {profile?.whatsapp && (
@@ -81,7 +87,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 rel="noreferrer"
                 className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-emerald-500 hover:border-emerald-500 transition-all"
               >
-                WhatsApp
+                {renderSocialIcon('whatsapp', 'FaWhatsapp')} WhatsApp
               </a>
             )}
             {profile?.instagram && (
@@ -91,7 +97,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 rel="noreferrer"
                 className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all"
               >
-                Instagram
+                {renderSocialIcon('instagram', 'FaInstagram')} Instagram
               </a>
             )}
             {profile?.facebook && (
@@ -101,7 +107,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 rel="noreferrer"
                 className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-blue-500 hover:border-blue-500 transition-all"
               >
-                Facebook
+                {renderSocialIcon('facebook', 'FaFacebook')} Facebook
               </a>
             )}
             {profile?.twitter && (
@@ -111,7 +117,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 rel="noreferrer"
                 className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-slate-300 hover:border-slate-400 transition-all"
               >
-                Twitter (𝕏)
+                {renderSocialIcon('twitter', 'FaXTwitter')} X / Twitter
               </a>
             )}
             {profile?.youtube && (
@@ -121,7 +127,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 rel="noreferrer"
                 className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-red-500 hover:border-red-500 transition-all"
               >
-                YouTube
+                {renderSocialIcon('youtube', 'FaYoutube')} YouTube
               </a>
             )}
             {profile?.discord && (
@@ -131,7 +137,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 rel="noreferrer"
                 className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-indigo-500 hover:border-indigo-500 transition-all"
               >
-                Discord
+                {renderSocialIcon('discord', 'FaDiscord')} Discord
               </a>
             )}
           </div>

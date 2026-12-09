@@ -20,7 +20,7 @@ import {
 import ThemeToggle from './ThemeToggle'
 import MagneticButton from './animations/MagneticButton'
 import { usePwaInstall } from '@/hooks/usePwaInstall'
-import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
+import { DEFAULT_SECTION_ORDER, mergeSectionOrder } from '@/lib/defaults'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { toggleCustomCursor, toggleLowFx, toggleTheme } from '@/store/features/themeSlice'
 import { smoothScrollTo } from '@/lib/smoothScroll'
@@ -42,6 +42,7 @@ const NAV_MAP: Record<ReorderableSectionKey, NavItem> = {
   about: { href: '#about', label: 'About', jp: '概要', key: 'about' },
   achievements: { href: '#achievements', label: 'Wins', jp: '実績', key: 'achievements' },
   skills: { href: '#skills', label: 'Skills', jp: 'スキル', key: 'skills' },
+  learning: { href: '#learning', label: 'Learning', jp: '学習', key: 'learning' },
   experience: { href: '#experience', label: 'Timeline', jp: '経歴', key: 'experience' },
   projects: { href: '#projects', label: 'Projects', jp: '開発', key: 'projects' },
   anime: { href: '#anime', label: 'Anime', jp: 'アニメ', key: 'anime' },
@@ -71,7 +72,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
   const links = useMemo(() => {
     const seen = new Set<ReorderableSectionKey>()
     const ordered: NavItem[] = []
-    for (const k of [...order, ...DEFAULT_SECTION_ORDER]) {
+    for (const k of mergeSectionOrder(order)) {
       if (seen.has(k) || !NAV_MAP[k]) continue
       seen.add(k)
       if (!sv || sv[k] !== false) ordered.push(NAV_MAP[k])

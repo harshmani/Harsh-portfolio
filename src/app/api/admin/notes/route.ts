@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
       featured: Boolean(body?.featured),
       readingMinutes: body?.readingMinutes,
       content: body?.content || '',
+      category: body?.category === 'learning' ? 'learning' : 'engineering',
     }
 
     list.unshift(item)

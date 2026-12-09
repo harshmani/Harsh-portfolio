@@ -66,6 +66,7 @@ export default function AdminNotesPage(): ReactElement {
       title: '',
       subtitle: '',
       tags: ['Architecture', 'TypeScript'],
+      category: 'engineering',
       publishedAt: new Date().toISOString().slice(0, 10),
       visible: true,
       featured: false,
@@ -78,6 +79,7 @@ export default function AdminNotesPage(): ReactElement {
     setEditing(record)
     form.setFieldsValue({
       ...record,
+      category: record.category || 'engineering',
       visible: record.visible !== false,
     })
     setOpen(true)
@@ -202,6 +204,16 @@ export default function AdminNotesPage(): ReactElement {
               ),
             },
             {
+              title: 'Area',
+              dataIndex: 'category',
+              width: 140,
+              render: (category: EngineeringNote['category']) => (
+                <Tag color={category === 'learning' ? 'purple' : 'blue'}>
+                  {category === 'learning' ? 'Currently Learning' : 'Engineering Note'}
+                </Tag>
+              ),
+            },
+            {
               title: 'Status',
               render: (r: EngineeringNote) => (
                 <Tag
@@ -258,6 +270,15 @@ export default function AdminNotesPage(): ReactElement {
 
           <Form.Item name="subtitle" label="Short Subtitle / Hook">
             <Input placeholder="One-line takeaway for cards & OG preview" />
+          </Form.Item>
+
+          <Form.Item name="category" label="Publish in">
+            <Select
+              options={[
+                { value: 'engineering', label: 'Engineering Notes / Blog' },
+                { value: 'learning', label: 'Currently Learning section' },
+              ]}
+            />
           </Form.Item>
 
           <div className="grid gap-3 sm:grid-cols-4 items-end">

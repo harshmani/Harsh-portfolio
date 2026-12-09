@@ -32,6 +32,7 @@ export interface SectionVisibility {
   about: boolean
   achievements: boolean
   skills: boolean
+  learning?: boolean
   experience: boolean
   projects: boolean
   anime: boolean
@@ -43,6 +44,7 @@ export type ReorderableSectionKey =
   | 'about'
   | 'achievements'
   | 'skills'
+  | 'learning'
   | 'experience'
   | 'projects'
   | 'anime'
@@ -60,6 +62,7 @@ export interface SectionHeadingsMap {
   about?: SectionHeadingConfig
   achievements?: SectionHeadingConfig
   skills?: SectionHeadingConfig
+  learning?: SectionHeadingConfig
   experience?: SectionHeadingConfig
   projects?: SectionHeadingConfig
   anime?: SectionHeadingConfig
@@ -148,6 +151,18 @@ export interface ResumeTrack {
   accentNote?: string
 }
 
+export type SocialPlatform =
+  | 'linkedin'
+  | 'github'
+  | 'whatsapp'
+  | 'instagram'
+  | 'facebook'
+  | 'twitter'
+  | 'youtube'
+  | 'discord'
+
+export type SocialIconSettings = Partial<Record<SocialPlatform, string>>
+
 export interface Profile {
   name: string
   title: string
@@ -169,6 +184,7 @@ export interface Profile {
   twitter?: string
   youtube?: string
   discord?: string
+  socialIcons?: SocialIconSettings
   about: string
   education: Education[]
   kineticTypography: KineticTypography
@@ -192,6 +208,7 @@ export interface SkillCategory {
 
 export interface SkillsData {
   categories: SkillCategory[]
+  currentlyLearning?: string[]
 }
 
 export interface ExperienceItem {
@@ -340,6 +357,7 @@ export interface EngineeringNote {
   featured?: boolean
   readingMinutes?: number
   content: string
+  category?: 'engineering' | 'learning'
 }
 
 export interface PublicContent {
