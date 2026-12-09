@@ -155,9 +155,17 @@ test.describe('Responsive Layout, Resume, Case Study & Novel Flows', () => {
     })
   }
 
-  test('mobile action bar opens quick section menu cleanly', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 })
+  test('mobile action bar is full-width and opens quick section menu cleanly', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 })
     await page.goto('/', { waitUntil: 'domcontentloaded' })
+
+    const barWidth = await page.evaluate(() => {
+      const bar = document.querySelector('.mobile-action-bar')
+      return bar ? bar.getBoundingClientRect().width : 0
+    })
+    expect(barWidth).toBeGreaterThanOrEqual(359)
+
+    await expect(page.getByRole('link', { name: 'Go to contact section' })).toContainText('Contact')
 
     const menuBtn = page.getByRole('button', { name: 'Open section jump menu' })
     await expect(menuBtn).toBeVisible()

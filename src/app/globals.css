@@ -1059,26 +1059,6 @@ select {
   .anime-filter-chip {
     max-width: 100%;
   }
-
-  .mobile-action-bar > div > button {
-    min-width: 2.25rem;
-    min-height: 2.25rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .mobile-action-bar {
-    gap: 0.125rem;
-    padding-inline: 0.3rem;
-  }
-
-  .mobile-action-bar__button {
-    padding-inline: 0.45rem;
-  }
-
-  .mobile-action-bar__contact-label {
-    display: none;
-  }
 }
 
 @media (max-width: 380px) {

@@ -353,7 +353,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
             </div>
 
             <div className="pt-2">
-              <TicketButton label={resumeLabel} />
+              <TicketButton label={resumeLabel} className="w-full sm:w-auto" />
             </div>
           </div>
 

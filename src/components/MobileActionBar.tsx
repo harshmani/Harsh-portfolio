@@ -116,47 +116,54 @@ export default function MobileActionBar({
         )}
       </AnimatePresence>
 
-      <div className="mobile-action-bar sm:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--bg-elevated)]/95 backdrop-blur-xl px-2 py-1.5 shadow-2xl">
-        <button
-          type="button"
-          onClick={() => setSheetOpen((v) => !v)}
-          className="mobile-action-bar__button inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10px] font-mono font-bold text-[var(--text)] hover:bg-[var(--accent-soft)]"
-          aria-label="Open section jump menu"
-        >
-          <Compass size={14} className="text-[var(--accent)]" />
-          <span>Sections</span>
-        </button>
+      <nav
+        aria-label="Mobile quick actions"
+        className="mobile-action-bar sm:hidden fixed inset-x-0 bottom-0 z-40 w-full border-t border-[var(--line)] bg-[var(--bg-elevated)]/95 backdrop-blur-xl px-2.5 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-10px_rgba(0,0,0,0.45)]"
+      >
+        <div className="mx-auto flex w-full items-center justify-between gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSheetOpen((v) => !v)}
+            className="mobile-action-bar__button inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-[11px] font-mono font-semibold text-[var(--text)] active:border-[var(--accent)]"
+            aria-label="Open section jump menu"
+          >
+            <Compass size={14} className="shrink-0 text-[var(--accent)]" />
+            <span className="truncate">Sections</span>
+          </button>
 
-        <a
-          href="#contact"
-          onClick={(event) => { event.preventDefault(); jump('contact') }}
-          className="mobile-action-bar__button inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--text)]"
-          aria-label="Go to contact section"
-        >
-          <Mail size={13} className="text-[var(--secondary)]" />
-          <span className="mobile-action-bar__contact-label">Contact</span>
-        </a>
+          <a
+            href="#contact"
+            onClick={(event) => { event.preventDefault(); jump('contact') }}
+            className="mobile-action-bar__button inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-[11px] font-semibold text-[var(--text)] no-underline active:border-[var(--secondary)]"
+            aria-label="Go to contact section"
+          >
+            <Mail size={14} className="shrink-0 text-[var(--secondary)]" />
+            <span className="truncate">Contact</span>
+          </a>
 
-        <button
-          type="button"
-          onClick={onOpenPalette}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--text)]"
-          aria-label="Quick search"
-        >
-          <Search size={14} className="text-[var(--secondary)]" />
-        </button>
+          <button
+            type="button"
+            onClick={onOpenPalette}
+            className="inline-flex h-9 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--text)]"
+            aria-label="Quick search"
+          >
+            <Search size={15} className="shrink-0 text-[var(--secondary)]" />
+          </button>
 
-        <a
-          href="/api/resume"
-          className="mobile-action-bar__button inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full bg-[var(--accent)] px-2.5 py-1.5 text-[10px] font-bold text-white"
-          aria-label="Download CV"
-        >
-          <Download size={12} />
-          <span>CV</span>
-        </a>
+          <a
+            href="/api/resume"
+            className="mobile-action-bar__button inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-2 py-1.5 text-[11px] font-semibold text-white no-underline"
+            aria-label="Download CV"
+          >
+            <Download size={13} className="shrink-0" />
+            <span>CV</span>
+          </a>
 
-        <ThemeToggle />
-      </div>
+          <div className="shrink-0">
+            <ThemeToggle />
+          </div>
+        </div>
+      </nav>
     </>
   )
 }

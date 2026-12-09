@@ -32,9 +32,9 @@ export default function Footer({ profile }: FooterProps): ReactElement {
         className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[1px] w-2/3 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-60"
         aria-hidden="true"
       />
-      <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:py-12 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 pt-10 pb-28 sm:py-12 sm:px-6">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-[var(--line)]">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 w-full md:w-auto justify-center md:justify-start">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--line-glow)] shrink-0">
               <Sparkles size={16} />
             </div>
@@ -49,13 +49,13 @@ export default function Footer({ profile }: FooterProps): ReactElement {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
+          <div className="grid w-full grid-cols-2 min-[400px]:grid-cols-3 sm:flex sm:w-auto sm:flex-wrap items-center justify-center gap-2 text-xs font-mono">
             {profile?.linkedin && (
               <a
                 href={profile.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--secondary)] transition-all"
+                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--secondary)] transition-all"
               >
                 LinkedIn
               </a>
@@ -65,7 +65,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 href={profile.github}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all"
+                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all"
               >
                 GitHub
               </a>
@@ -79,7 +79,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 }
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-emerald-500 hover:border-emerald-500 transition-all"
+                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-emerald-500 hover:border-emerald-500 transition-all"
               >
                 WhatsApp
               </a>
@@ -89,7 +89,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 href={profile.instagram}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all"
+                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-all"
               >
                 Instagram
               </a>
@@ -99,7 +99,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 href={profile.facebook}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-blue-500 hover:border-blue-500 transition-all"
+                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-blue-500 hover:border-blue-500 transition-all"
               >
                 Facebook
               </a>
@@ -109,7 +109,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 href={profile.twitter}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-slate-300 hover:border-slate-400 transition-all"
+                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-slate-300 hover:border-slate-400 transition-all"
               >
                 Twitter (𝕏)
               </a>
@@ -119,7 +119,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 href={profile.youtube}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-red-500 hover:border-red-500 transition-all"
+                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-red-500 hover:border-red-500 transition-all"
               >
                 YouTube
               </a>
@@ -129,18 +129,18 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                 href={profile.discord}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text-secondary)] hover:text-indigo-500 hover:border-indigo-500 transition-all"
+                className="flex items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-indigo-500 hover:border-indigo-500 transition-all"
               >
                 Discord
               </a>
             )}
           </div>
 
-          <MagneticButton strength={0.2}>
+          <MagneticButton className="w-full md:w-auto" strength={0.2}>
             <button
               type="button"
               onClick={scrollToTop}
-              className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all shrink-0"
+              className="flex w-full md:w-auto items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 sm:py-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all shrink-0"
             >
               <span>Back to top</span>
               <ArrowUp size={13} />
