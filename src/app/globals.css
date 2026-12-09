@@ -3,31 +3,31 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk", ui-sans-serif, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root,
 [data-theme="night"] {
-  --bg: #07090e;
-  --bg-elevated: #0e121d;
-  --surface: #121726;
+  --bg: #05070D;
+  --bg-elevated: #0A1020;
+  --surface: #0D1529;
   --surface-soft: rgba(255, 255, 255, 0.04);
-  --surface-glass: rgba(15, 20, 34, 0.84);
-  --text: #f1f5f9;
-  --text-secondary: #a3b3c6;
-  --muted: #8b9cb3;
-  --accent: #ff2d55;
-  --accent-soft: rgba(255, 45, 85, 0.12);
-  --accent-glow: rgba(255, 45, 85, 0.45);
-  --secondary: #00f0ff;
-  --secondary-soft: rgba(0, 240, 255, 0.12);
-  --secondary-glow: rgba(0, 240, 255, 0.45);
-  --tertiary: #a855f7;
-  --tertiary-soft: rgba(168, 85, 247, 0.14);
-  --line: rgba(255, 255, 255, 0.09);
-  --line-glow: rgba(255, 45, 85, 0.35);
-  --shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.7);
-  --spot: rgba(255, 45, 85, 0.15);
+  --surface-glass: rgba(10, 16, 32, 0.82);
+  --text: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --muted: #94A3B8;
+  --accent: #3B82F6;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-glow: rgba(59, 130, 246, 0.42);
+  --secondary: #22D3EE;
+  --secondary-soft: rgba(34, 211, 238, 0.12);
+  --secondary-glow: rgba(34, 211, 238, 0.4);
+  --tertiary: #8B5CF6;
+  --tertiary-soft: rgba(139, 92, 246, 0.14);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-glow: rgba(59, 130, 246, 0.36);
+  --shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.72);
+  --spot: rgba(59, 130, 246, 0.15);
   --status-ongoing-bg: rgba(16, 185, 129, 0.12);
   --status-ongoing-text: #34d399;
   --status-ongoing-border: rgba(16, 185, 129, 0.35);
@@ -192,17 +192,20 @@ select {
   touch-action: manipulation;
 }
 
-/* Original space grid and ambient nebula */
+/* Subtle ambient space grid + fine noise grain */
 body::before {
   content: "";
   position: fixed;
   z-index: -2;
   inset: 0;
-  opacity: 0.28;
+  opacity: 0.24;
   pointer-events: none;
-  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 60%, transparent 100%);
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.08) 0.5px, transparent 0.5px),
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 6px 6px, 44px 44px, 44px 44px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 30%, #000 55%, transparent 100%);
 }
 
 /* Ambient nebula light */
@@ -686,17 +689,24 @@ select {
   box-shadow: 0 8px 20px -4px var(--secondary-soft);
 }
 
-/* Smoked-glass portfolio header */
+/* Transparent at top, frosted smoked-glass navbar on scroll */
 .site-header {
-  background: var(--surface-glass);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--line);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.24);
-  transition: box-shadow 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+  background: transparent;
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+  transition:
+    background-color 0.35s ease,
+    backdrop-filter 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
 }
 
 .site-header[data-scrolled='true'] {
+  background: var(--surface-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-bottom-color: var(--line-glow);
   box-shadow: 0 16px 38px -12px rgba(0, 0, 0, 0.45);
 }

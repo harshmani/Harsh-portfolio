@@ -19,6 +19,7 @@ import TitleCard from './TitleCard'
 import SpotlightCard from './SpotlightCard'
 import Reveal from './Reveal'
 import TicketButton from './TicketButton'
+import MagneticButton from './animations/MagneticButton'
 import { useSiteToast } from './SiteToast'
 import { DEFAULT_HERO_LABELS, DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
@@ -91,7 +92,12 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
       id="contact"
       className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
-      <div className="mx-auto w-full max-w-4xl">
+      <div
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[700px] rounded-full blur-[150px] opacity-15"
+        style={{ background: 'radial-gradient(circle, var(--accent), var(--secondary), transparent)' }}
+        aria-hidden="true"
+      />
+      <div className="relative z-10 mx-auto w-full max-w-4xl">
         <TitleCard className="mb-5 sm:mb-6" eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 
         <div className="grid gap-5 lg:grid-cols-2">
@@ -448,14 +454,16 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                   )}
                 </AnimatePresence>
 
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="framer-btn-primary w-full py-2.5 text-xs sm:text-sm disabled:opacity-60"
-                >
-                  <Send size={14} />
-                  <span>{sending ? 'Transmitting...' : 'Send Message'}</span>
-                </button>
+                <MagneticButton className="w-full" strength={0.14}>
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="framer-btn-primary w-full py-2.5 text-xs sm:text-sm disabled:opacity-60"
+                  >
+                    <Send size={14} />
+                    <span>{sending ? 'Transmitting...' : 'Send Message'}</span>
+                  </button>
+                </MagneticButton>
               </form>
             </SpotlightCard>
           </Reveal>

@@ -20,6 +20,7 @@ import axios from 'axios'
 import SpotlightCard from './SpotlightCard'
 import TitleCard from './TitleCard'
 import Reveal from './Reveal'
+import StaggerReveal from './animations/StaggerReveal'
 import ProjectBlueprintVisual from './ProjectBlueprintVisual'
 import { useSiteToast } from './SiteToast'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
@@ -78,7 +79,11 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
   )
 
   return (
-    <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)]">
+    <SpotlightCard className="group h-full border border-[var(--line)] bg-[var(--surface-glass)]">
+      <div
+        className="pointer-events-none absolute inset-x-6 top-0 h-[1.5px] origin-center scale-x-0 bg-gradient-to-r from-transparent via-[var(--secondary)] to-transparent transition-transform duration-500 group-hover:scale-x-100"
+        aria-hidden="true"
+      />
       <div
         className={`flex h-full flex-col p-5 sm:p-6 md:p-7 ${
           isBentoWide ? 'lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:items-center' : ''
@@ -161,11 +166,11 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
             </div>
           </div>
 
-          <div className="mb-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/70 p-2.5">
-            <span className="mr-1 inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-1 text-[10px] font-mono font-bold text-[var(--accent)]"><span className="opacity-70">ROLE</span>{projectRole}</span>
-            {primaryImpact && <span className="inline-flex items-center gap-1 rounded-md bg-[var(--secondary-soft)] px-2 py-1 text-[10px] font-mono font-bold text-[var(--secondary)]"><span className="text-sm">{primaryImpact.value}</span><span>{primaryImpact.metric}</span></span>}
-            {(project.tech || []).map((technology) => <span key={technology} className="rounded-md border border-[var(--line)] px-2 py-1 text-[10px] font-mono text-[var(--text-secondary)]">{technology}</span>)}
-          </div>
+          <StaggerReveal stagger={0.03} className="mb-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/70 p-2.5">
+            <span data-stagger-item className="mr-1 inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-1 text-[10px] font-mono font-bold text-[var(--accent)]"><span className="opacity-70">ROLE</span>{projectRole}</span>
+            {primaryImpact && <span data-stagger-item className="inline-flex items-center gap-1 rounded-md bg-[var(--secondary-soft)] px-2 py-1 text-[10px] font-mono font-bold text-[var(--secondary)]"><span className="text-sm">{primaryImpact.value}</span><span>{primaryImpact.metric}</span></span>}
+            {(project.tech || []).map((technology) => <span data-stagger-item key={technology} className="rounded-md border border-[var(--line)] px-2 py-1 text-[10px] font-mono text-[var(--text-secondary)] transition-colors hover:border-[var(--secondary)] hover:text-[var(--text)]">{technology}</span>)}
+          </StaggerReveal>
 
           {tip && project.commentary ? (
             <div className="mb-4 rounded-xl border border-[var(--line-glow)] bg-[var(--surface)] p-3 text-xs italic text-[var(--text)] shadow-md">

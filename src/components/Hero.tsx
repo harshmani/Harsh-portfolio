@@ -16,6 +16,7 @@ import { ReactElement, useEffect, useRef, useState } from 'react'
 
 import TicketButton from './TicketButton'
 import SpotlightCard from './SpotlightCard'
+import MagneticButton from './animations/MagneticButton'
 import { DEFAULT_HERO_LABELS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
 import { scrollToSection } from '@/lib/scrollToSection'
@@ -239,11 +240,15 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
 
           {/* CTAs */}
           <div data-hero-enter className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2 sm:gap-2.5">
-            <TicketButton label={hl.resumeButtonLabel} />
-            <button type="button" onClick={onOpenRecruiterView} className="framer-btn-primary group text-xs sm:text-sm">
-              <span>Recruiter View</span>
-              <ArrowUpRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
+            <MagneticButton strength={0.2}>
+              <TicketButton label={hl.resumeButtonLabel} />
+            </MagneticButton>
+            <MagneticButton strength={0.2}>
+              <button type="button" onClick={onOpenRecruiterView} className="framer-btn-primary group text-xs sm:text-sm">
+                <span>Recruiter View</span>
+                <ArrowUpRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
+            </MagneticButton>
             <a href="#contact" onClick={(event) => { event.preventDefault(); scrollToSection('contact') }} className="framer-btn-secondary group text-xs sm:text-sm">
               <Mail size={14} className="text-[var(--secondary)]" aria-hidden="true" />
               <span>Contact Me</span>

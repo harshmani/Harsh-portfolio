@@ -7,11 +7,11 @@ import { readThrough } from '@/lib/server/store'
 import './globals.css'
 
 const GOOGLE_FONTS_HREF =
-  'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap'
+  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap'
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#07090e' },
+    { media: '(prefers-color-scheme: dark)', color: '#05070D' },
     { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
   ],
   width: 'device-width',

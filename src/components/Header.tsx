@@ -17,6 +17,7 @@ import {
   Zap,
 } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
+import MagneticButton from './animations/MagneticButton'
 import { DEFAULT_SECTION_ORDER } from '@/lib/defaults'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { toggleCustomCursor, toggleLowFx, toggleTheme } from '@/store/features/themeSlice'
@@ -315,13 +316,15 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
             </AnimatePresence>
           </div>
 
-          <Link
-            href="/admin"
-            className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold font-mono text-[var(--text-secondary)] uppercase tracking-wider transition-all hover:border-[var(--accent)] hover:text-[var(--text)]"
-          >
-            <Terminal size={12} className="text-[var(--accent)]" />
-            <span>Admin</span>
-          </Link>
+          <MagneticButton strength={0.18}>
+            <Link
+              href="/admin"
+              className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold font-mono text-[var(--text-secondary)] uppercase tracking-wider transition-all hover:border-[var(--accent)] hover:text-[var(--text)]"
+            >
+              <Terminal size={12} className="text-[var(--accent)]" />
+              <span>Admin</span>
+            </Link>
+          </MagneticButton>
 
           <button
             type="button"

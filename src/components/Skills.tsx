@@ -42,6 +42,8 @@ export default function Skills({
   const reduce = useSafeReducedMotion()
   const [hoveredSkill, setHoveredSkill] = useState<{ catId: string; item: string } | null>(null)
   const [mapSkill, setMapSkill] = useState<string | null>(null)
+  const [orbitMode, setOrbitMode] = useState(false)
+  const [orbitPaused, setOrbitPaused] = useState(false)
 
   useEffect(() => {
     setMapSkill(selectedSkill || null)
@@ -73,6 +75,11 @@ export default function Skills({
   }
 
   const mapSteps = ['React.js', 'Redux Toolkit', 'REST API Design', 'ASP.NET Core C#', 'SQL Server']
+  const orbitTechs = useMemo(() => {
+    const all = categories.flatMap((c) => c.items || [])
+    const unique = Array.from(new Set(all))
+    return (unique.length ? unique : mapSteps).slice(0, 8)
+  }, [categories])
   const normalizeTech = (value: string) => value.toLowerCase().replace(/core/g, '').replace(/[^a-z0-9]/g, '')
   const mapProjects = mapSkill
     ? projects.filter((project) => {
@@ -106,16 +113,79 @@ export default function Skills({
       <div data-scroll-bar className="mb-5 min-w-0 max-w-full overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div><p className="font-mono text-[10px] uppercase tracking-[.18em] text-[var(--accent)]">Interactive skill map</p><h3 className="mt-0.5 font-display text-base sm:text-lg font-semibold text-[var(--text)]">From interface to data layer</h3></div>
-          <p className="text-[11px] text-[var(--muted)]">Select a node to find shipped projects</p>
-        </div>
-        <div className="flex snap-x snap-mandatory touch-pan-x gap-2 overflow-x-auto overscroll-x-contain pb-2 md:flex-wrap md:overflow-visible md:pb-0">
-          {mapSteps.map((step, index) => (
-            <div key={step} className="flex shrink-0 snap-start items-center gap-2">
-              <button type="button" onClick={() => setMapSkill((current) => current === step ? null : step)} className={`cosmic-map-node rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 ${mapSkill === step ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] scale-[1.02]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)]'}`} aria-pressed={mapSkill === step}>{step}</button>
-              {index < mapSteps.length - 1 && <span className="text-[var(--secondary)]" aria-hidden="true">→</span>}
+          <div className="flex items-center gap-2">
+            <p className="hidden sm:block text-[11px] text-[var(--muted)]">Select a node to find shipped projects</p>
+            <div className="inline-flex rounded-xl border border-[var(--line)] bg-[var(--surface)] p-0.5 text-[10px] font-mono">
+              <button
+                type="button"
+                onClick={() => setOrbitMode(false)}
+                className={`rounded-lg px-2.5 py-1 transition-colors ${!orbitMode ? 'bg-[var(--accent)] text-white font-semibold' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}
+              >
+                Pipeline
+              </button>
+              <button
+                type="button"
+                onClick={() => setOrbitMode(true)}
+                className={`rounded-lg px-2.5 py-1 transition-colors ${orbitMode ? 'bg-[var(--accent)] text-white font-semibold' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}
+              >
+                3D Orbit
+              </button>
             </div>
-          ))}
+          </div>
         </div>
+        {!orbitMode ? (
+          <div className="flex snap-x snap-mandatory touch-pan-x gap-2 overflow-x-auto overscroll-x-contain pb-2 md:flex-wrap md:overflow-visible md:pb-0">
+            {mapSteps.map((step, index) => (
+              <div key={step} className="flex shrink-0 snap-start items-center gap-2">
+                <button type="button" onClick={() => setMapSkill((current) => current === step ? null : step)} className={`cosmic-map-node rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 ${mapSkill === step ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] scale-[1.02]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)]'}`} aria-pressed={mapSkill === step}>{step}</button>
+                {index < mapSteps.length - 1 && <span className="text-[var(--secondary)]" aria-hidden="true">→</span>}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div
+            className="relative mx-auto my-2 flex h-56 sm:h-64 w-full max-w-md items-center justify-center overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--bg-elevated)]/60"
+            onMouseEnter={() => setOrbitPaused(true)}
+            onMouseLeave={() => setOrbitPaused(false)}
+          >
+            <div className="pointer-events-none absolute h-44 w-44 sm:h-52 sm:w-52 rounded-full border border-dashed border-[var(--line-glow)] opacity-55" />
+            <div className="pointer-events-none absolute h-28 w-28 sm:h-32 sm:w-32 rounded-full border border-[var(--secondary-soft)]" />
+            <div className="z-10 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--line-glow)] bg-[var(--accent-soft)] font-mono text-[10px] font-bold text-[var(--accent)] shadow-[0_0_24px_var(--accent-glow)]">
+              STACK
+            </div>
+            <motion.div
+              className="absolute inset-0"
+              animate={reduce || orbitPaused ? undefined : { rotate: 360 }}
+              transition={{ duration: 36, ease: 'linear', repeat: Infinity }}
+            >
+              {orbitTechs.map((tech, i) => {
+                const angle = (i / orbitTechs.length) * Math.PI * 2
+                const rx = 40
+                const ry = 38
+                const left = `${50 + Math.cos(angle) * rx}%`
+                const top = `${50 + Math.sin(angle) * ry}%`
+                const isSelected = mapSkill === tech
+                return (
+                  <motion.button
+                    key={tech}
+                    type="button"
+                    onClick={() => setMapSkill((current) => (current === tech ? null : tech))}
+                    animate={reduce || orbitPaused ? undefined : { rotate: -360 }}
+                    transition={{ duration: 36, ease: 'linear', repeat: Infinity }}
+                    style={{ left, top, transform: 'translate(-50%, -50%)' }}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border px-2.5 py-1 text-[10px] font-mono font-semibold whitespace-nowrap transition-colors ${
+                      isSelected
+                        ? 'border-[var(--accent)] bg-[var(--accent)] text-white shadow-[0_0_16px_var(--accent-glow)]'
+                        : 'border-[var(--line)] bg-[var(--surface-glass)] text-[var(--text)] hover:border-[var(--secondary)]'
+                    }`}
+                  >
+                    {tech}
+                  </motion.button>
+                )
+              })}
+            </motion.div>
+          </div>
+        )}
         <AnimatePresence>
           {mapSkill && (
             <motion.div

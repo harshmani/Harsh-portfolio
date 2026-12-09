@@ -5,6 +5,7 @@ import { GraduationCap, Terminal } from 'lucide-react'
 import TitleCard from './TitleCard'
 import SpotlightCard from './SpotlightCard'
 import Reveal from './Reveal'
+import TextReveal from './animations/TextReveal'
 import { DEFAULT_ABOUT_LABELS, DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
 
@@ -42,9 +43,11 @@ export default function About({ profile }: AboutProps): ReactElement | null {
               </span>
             </div>
 
-            <p className="text-sm sm:text-[0.95rem] md:text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
-              {profile.about}
-            </p>
+            <TextReveal
+              text={profile.about}
+              mode="lines"
+              className="text-sm sm:text-[0.95rem] md:text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-line"
+            />
 
             <div className="mt-6 pt-5 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-[var(--muted)]">
               <span>{al.specialtyLabel}</span>

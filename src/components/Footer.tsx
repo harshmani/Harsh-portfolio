@@ -3,6 +3,7 @@
 import { ReactElement } from 'react'
 import { ArrowUp, Sparkles } from 'lucide-react'
 import Link from 'next/link'
+import MagneticButton from './animations/MagneticButton'
 import { DEFAULT_FOOTER_CONFIG } from '@/lib/defaults'
 import { Profile } from '@/types/content'
 import { smoothScrollTo } from '@/lib/smoothScroll'
@@ -26,7 +27,11 @@ export default function Footer({ profile }: FooterProps): ReactElement {
   }
 
   return (
-    <footer className="relative border-t border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl">
+    <footer className="relative overflow-hidden border-t border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl">
+      <div
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[1px] w-2/3 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-60"
+        aria-hidden="true"
+      />
       <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:py-12 sm:px-6">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-[var(--line)]">
           <div className="flex items-center gap-3">
@@ -131,14 +136,16 @@ export default function Footer({ profile }: FooterProps): ReactElement {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all shrink-0"
-          >
-            <span>Back to top</span>
-            <ArrowUp size={13} />
-          </button>
+          <MagneticButton strength={0.2}>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all shrink-0"
+            >
+              <span>Back to top</span>
+              <ArrowUp size={13} />
+            </button>
+          </MagneticButton>
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 text-xs font-mono text-[var(--muted)] text-center sm:text-left">
