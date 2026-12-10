@@ -170,6 +170,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                       href={link.url}
                       target={external ? '_blank' : undefined}
                       rel={external ? 'noreferrer' : undefined}
+                      aria-label={`Open ${link.label}`}
                       className="group flex min-w-0 items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--secondary)] hover:shadow-md"
                     >
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--secondary-soft)] text-[var(--secondary)] transition-transform duration-200 group-hover:scale-105">
@@ -177,7 +178,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                       </div>
                       <div className="min-w-0">
                         <span className="font-mono text-[10px] text-[var(--muted)] uppercase block">{link.label}</span>
-                        <p className="font-mono text-xs font-bold text-[var(--text)] break-all">{link.url}</p>
+                        <p className="font-mono text-xs font-bold text-[var(--text)]">Open profile <span aria-hidden="true">↗</span></p>
                       </div>
                     </a>
                   </Reveal>
