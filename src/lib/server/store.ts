@@ -114,6 +114,15 @@ export function readThrough<T = unknown>(name: string): T {
   }
   const raw = fs.readFileSync(encPath(name), 'utf8')
   const value = decryptJson<T>(raw)
+  // Add new default profile features to existing encrypted profiles without
+  // replacing any visitor- or admin-configured profile fields.
+  if (name === 'profile' && value && typeof value === 'object' && !('musicConfig' in value)) {
+    const profileSeedPath = seedPath('profile')
+    if (fs.existsSync(profileSeedPath)) {
+      const seed = JSON.parse(fs.readFileSync(profileSeedPath, 'utf8')) as Profile
+      if (seed.musicConfig) (value as unknown as Profile).musicConfig = seed.musicConfig
+    }
+  }
   cache.set(name, { value, at: Date.now() })
   return value
 }

@@ -94,6 +94,11 @@ export default function AdminProfilePage(): ReactElement {
             cursorColor: profile.themeConfig?.cursorColor || '#e11d48',
             cursorHoverColor: profile.themeConfig?.cursorHoverColor || '#0284c7',
           },
+          musicConfig: {
+            enabled: profile.musicConfig?.enabled ?? false,
+            title: profile.musicConfig?.title || 'Featured track',
+            youtubeUrl: profile.musicConfig?.youtubeUrl || '',
+          },
           heroLabels: { ...DEFAULT_HERO_LABELS, ...(profile.heroLabels || {}) },
           aboutLabels: { ...DEFAULT_ABOUT_LABELS, ...(profile.aboutLabels || {}) },
           footerConfig: { ...DEFAULT_FOOTER_CONFIG, ...(profile.footerConfig || {}) },
@@ -665,6 +670,27 @@ export default function AdminProfilePage(): ReactElement {
               <Select options={HOUR_OPTIONS} placeholder="08:00" />
             </Form.Item>
           </div>
+        </div>
+      </Card>
+
+      <Card title="Portfolio Music Player" className="mb-5">
+        <p className="mb-4 text-sm text-[var(--muted)]">
+          Choose the YouTube track visitors can open from the floating stereo disc. Playback starts only after a visitor interacts with the player.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Form.Item
+            name={['musicConfig', 'enabled']}
+            label="Show Music Disc on Site"
+            valuePropName="checked"
+          >
+            <Switch />
+          </Form.Item>
+          <Form.Item name={['musicConfig', 'title']} label="Track Label">
+            <Input placeholder="Featured track" maxLength={80} />
+          </Form.Item>
+          <Form.Item name={['musicConfig', 'youtubeUrl']} label="YouTube Music URL">
+            <Input placeholder="https://www.youtube.com/watch?v=..." />
+          </Form.Item>
         </div>
       </Card>
 

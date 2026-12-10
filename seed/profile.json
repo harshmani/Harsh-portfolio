@@ -19,6 +19,11 @@
   "twitter": "",
   "youtube": "",
   "discord": "",
+  "musicConfig": {
+    "enabled": true,
+    "title": "Featured track",
+    "youtubeUrl": "https://www.youtube.com/watch?v=dNuI6ViswoE"
+  },
   "about": "Software Developer with 2+ years delivering production-grade ERP, HRMS, and real-time systems at scale. Experienced in React.js, Redux, Node.js, and ASP.NET — with a strong focus on modular architecture, REST API design, cross-platform data synchronization, and measurable performance gains. Comfortable owning features end-to-end: from system design and backend services to responsive UIs. Aspiring to grow into a Software Architect by shaping reliable, scalable systems and translating technical depth into real business impact.",
 
   "education": [

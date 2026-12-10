@@ -174,6 +174,12 @@ export interface SocialLink {
   icon: string
 }
 
+export interface MusicConfig {
+  enabled: boolean
+  title: string
+  youtubeUrl: string
+}
+
 export interface Profile {
   name: string
   title: string
@@ -210,6 +216,7 @@ export interface Profile {
   siteMeta?: SiteMetaConfig
   seoConfig?: SeoConfig
   resumeTracks?: ResumeTrack[]
+  musicConfig?: MusicConfig
 }
 
 export interface SkillCategory {
