@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, ReactElement } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Compass, Download, Mail, Search, Smartphone, X } from 'lucide-react'
+import CosmicCompanion from './CosmicCompanion'
 import ThemeToggle from './ThemeToggle'
 import { usePwaInstall } from '@/hooks/usePwaInstall'
 import { DEFAULT_SECTION_ORDER, mergeSectionOrder } from '@/lib/defaults'
@@ -73,22 +74,7 @@ export default function MobileActionBar({
   return (
     <>
       <div className="fixed bottom-5 right-5 z-40 hidden items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg-elevated)]/95 p-2 shadow-2xl backdrop-blur-xl sm:flex">
-        <a
-          href="#contact"
-          onClick={(event) => { event.preventDefault(); jump('contact') }}
-          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-bold text-[var(--text)] transition-colors hover:border-[var(--secondary)]"
-        >
-          <Mail size={14} className="text-[var(--secondary)]" />
-          Contact Me
-        </a>
-        <a
-          href="/api/resume"
-          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-4 text-xs font-bold text-white transition-opacity hover:opacity-90"
-          aria-label="Download résumé"
-        >
-          <Download size={14} />
-          Download résumé
-        </a>
+        <CosmicCompanion />
       </div>
 
       <AnimatePresence>
