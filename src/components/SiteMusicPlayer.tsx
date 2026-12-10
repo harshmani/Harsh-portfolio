@@ -25,7 +25,7 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
   const enabled = config?.enabled === true
   const configuredVolume = typeof config?.volume === 'number' && Number.isFinite(config.volume)
     ? config.volume
-    : 45
+    : 20
   const volume = Math.max(0, Math.min(100, configuredVolume)) / 100
 
   useEffect(() => {

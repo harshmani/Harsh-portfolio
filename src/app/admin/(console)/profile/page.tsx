@@ -73,6 +73,7 @@ export default function AdminProfilePage(): ReactElement {
   const [uploading, setUploading] = useState(false)
   const [uploadingFavicon, setUploadingFavicon] = useState(false)
   const [uploadingMusic, setUploadingMusic] = useState(false)
+  const [musicVolume, setMusicVolume] = useState(20)
   const [dirty, setDirty] = useState(false)
   const { message } = App.useApp()
 
@@ -83,6 +84,8 @@ export default function AdminProfilePage(): ReactElement {
       .get<PublicContent>('/api/admin/content')
       .then((r) => {
         const profile = r.data.profile || ({} as Profile)
+        const savedMusicVolume = profile.musicConfig?.volume ?? 20
+        setMusicVolume(savedMusicVolume)
         form.setFieldsValue({
           ...profile,
           themeConfig: {
@@ -100,7 +103,7 @@ export default function AdminProfilePage(): ReactElement {
             enabled: profile.musicConfig?.enabled ?? true,
             title: profile.musicConfig?.title || 'Featured track',
             audioUrl: profile.musicConfig?.audioUrl || '',
-            volume: profile.musicConfig?.volume ?? 45,
+            volume: savedMusicVolume,
           },
           heroLabels: { ...DEFAULT_HERO_LABELS, ...(profile.heroLabels || {}) },
           aboutLabels: { ...DEFAULT_ABOUT_LABELS, ...(profile.aboutLabels || {}) },
@@ -140,6 +143,7 @@ export default function AdminProfilePage(): ReactElement {
       }
       const { data } = await adminClient(token).put<{ data: Profile }>('/api/admin/profile', payload)
       form.setFieldsValue(data.data)
+      setMusicVolume(data.data.musicConfig?.volume ?? 20)
       setDirty(false)
       message.success('Profile saved successfully')
     } catch {
@@ -695,11 +699,25 @@ export default function AdminProfilePage(): ReactElement {
             <Input placeholder="/api/uploads/your-track.mp3 or https://.../track.mp3" />
           </Form.Item>
           <Form.Item
-            name={['musicConfig', 'volume']}
             label="Site Playback Volume"
-            extra="Default volume for visitors (0–100%). Visitors can still adjust their device volume."
+            extra="Saved default volume for visitors. Stop and Play remain under visitor control."
           >
-            <Slider min={0} max={100} step={1} marks={{ 0: '0%', 50: '50%', 100: '100%' }} />
+            <div>
+              <Slider
+                min={0}
+                max={100}
+                step={1}
+                marks={{ 0: '0%', 20: '20%', 50: '50%', 100: '100%' }}
+                value={musicVolume}
+                onChange={(value) => {
+                  const nextVolume = Array.isArray(value) ? value[0] : value
+                  setMusicVolume(nextVolume)
+                  form.setFieldValue(['musicConfig', 'volume'], nextVolume)
+                  setDirty(true)
+                }}
+              />
+              <span className="font-mono text-xs font-semibold text-[var(--accent)]">{musicVolume}%</span>
+            </div>
           </Form.Item>
           <Form.Item label="Upload Music File" extra="MP3, M4A, OGG, WAV, AAC, or WebM audio · max 20 MB">
             <Upload

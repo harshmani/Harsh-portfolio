@@ -11,7 +11,6 @@ import FilmStrip from '@/components/FilmStrip'
 import KineticTypographyBg from '@/components/KineticTypographyBg'
 import SectionProgressRail from '@/components/SectionProgressRail'
 import MobileActionBar from '@/components/MobileActionBar'
-import SiteMusicPlayer from '@/components/SiteMusicPlayer'
 import DeveloperTerminal from '@/components/DeveloperTerminal'
 import RecruiterQuickView from '@/components/RecruiterQuickView'
 import PortfolioScrollEffects from '@/components/PortfolioScrollEffects'
@@ -220,7 +219,6 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
         profile={navigationProfile}
         onOpenPalette={() => setPaletteOpen(true)}
       />
-      <SiteMusicPlayer config={content.profile?.musicConfig} />
 
       <CommandPalette
         open={paletteOpen}

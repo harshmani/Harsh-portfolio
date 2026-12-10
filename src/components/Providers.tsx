@@ -6,9 +6,11 @@ import { Provider } from 'react-redux'
 import { SiteToastProvider } from '@/components/SiteToast'
 import { hydrateAuth } from '@/store/features/authSlice'
 import { applyFxDefaults, hydrateTheme, setThemeSchedule } from '@/store/features/themeSlice'
+import { fetchContent } from '@/store/features/contentSlice'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { store } from '@/store/store'
 import LenisSmoothScroll from '@/components/LenisSmoothScroll'
+import SiteMusicPlayer from '@/components/SiteMusicPlayer'
 
 const ArcCursor = dynamic(() => import('@/components/ArcCursor'), { ssr: false })
 
@@ -24,12 +26,17 @@ function hexToRgba(hex?: string, alpha = 1): string {
 function ThemeConfigBridge({ children }: { children: ReactNode }) {
   const dispatch = useAppDispatch()
   const profile = useAppSelector((s) => s.content.profile)
+  const contentStatus = useAppSelector((s) => s.content.status)
   const themeConfig = profile?.themeConfig
 
   useEffect(() => {
     dispatch(hydrateTheme())
     dispatch(hydrateAuth())
   }, [dispatch])
+
+  useEffect(() => {
+    if (!profile && contentStatus === 'idle') dispatch(fetchContent())
+  }, [dispatch, profile, contentStatus])
 
   useEffect(() => {
     if (!themeConfig) return
@@ -87,6 +94,7 @@ function ThemeConfigBridge({ children }: { children: ReactNode }) {
     <SiteToastProvider>
       <ArcCursor />
       <LenisSmoothScroll />
+      <SiteMusicPlayer config={profile?.musicConfig} />
       {children}
     </SiteToastProvider>
   )
