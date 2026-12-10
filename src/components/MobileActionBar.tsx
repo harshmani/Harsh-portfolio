@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState, ReactElement } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Compass, Download, Mail, Search, Smartphone, X } from 'lucide-react'
-import CosmicCompanion from './CosmicCompanion'
 import ThemeToggle from './ThemeToggle'
 import { usePwaInstall } from '@/hooks/usePwaInstall'
 import { DEFAULT_SECTION_ORDER, mergeSectionOrder } from '@/lib/defaults'
@@ -73,10 +72,6 @@ export default function MobileActionBar({
 
   return (
     <>
-      <div className="fixed bottom-5 right-5 z-40 hidden items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--bg-elevated)]/95 p-2 shadow-2xl backdrop-blur-xl sm:flex">
-        <CosmicCompanion />
-      </div>
-
       <AnimatePresence>
         {sheetOpen && (
           <motion.div

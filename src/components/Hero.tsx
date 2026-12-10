@@ -14,6 +14,7 @@ import {
 import { ReactElement, useEffect, useRef, useState } from 'react'
 
 import SpotlightCard from './SpotlightCard'
+import TicketButton from './TicketButton'
 import MagneticButton from './animations/MagneticButton'
 import { DEFAULT_HERO_LABELS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
@@ -251,6 +252,9 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
 
           {/* CTAs */}
           <div data-hero-enter className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <MagneticButton strength={0.2}>
+              <TicketButton label={hl.resumeButtonLabel} />
+            </MagneticButton>
             <MagneticButton strength={0.2}>
               <button type="button" onClick={onOpenRecruiterView} className="framer-btn-primary group text-xs sm:text-sm">
                 <span>Recruiter View</span>

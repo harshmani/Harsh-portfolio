@@ -67,8 +67,8 @@
     "statusIndicator": "ONLINE // AVAILABLE FOR ROLES",
     "enableAurora": true,
     "auroraColor": "#7542ff",
-    "cursorColor": "#8b7bff",
-    "cursorHoverColor": "#42d9ff"
+    "cursorColor": "#e11d48",
+    "cursorHoverColor": "#0284c7"
   }
 }
 
