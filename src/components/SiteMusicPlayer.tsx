@@ -23,6 +23,7 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
   const audioRef = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState(false)
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false)
   const [sessionPaused, setSessionPaused] = useState(false)
 
   useEffect(() => {
@@ -53,6 +54,42 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
     if (audioRef.current) audioRef.current.volume = volume
   }, [source, volume])
 
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio || !enabled || !source || !audio.paused) return
+
+    try {
+      if (window.sessionStorage.getItem(SESSION_PAUSE_KEY) === 'true') {
+        setSessionPaused(true)
+        return
+      }
+    } catch {
+      // Try autoplay even when session storage is unavailable.
+    }
+
+    let cancelled = false
+    audio.play().then(() => {
+      if (cancelled) return
+      setAutoplayBlocked(false)
+      setError(false)
+      setSessionPaused(false)
+      try {
+        window.sessionStorage.removeItem(SESSION_PAUSE_KEY)
+      } catch {
+        // Playback can continue without session storage.
+      }
+    }).catch((playError: unknown) => {
+      if (cancelled) return
+      if (playError instanceof DOMException && playError.name === 'NotAllowedError') {
+        setAutoplayBlocked(true)
+      } else {
+        setError(true)
+      }
+    })
+
+    return () => { cancelled = true }
+  }, [enabled, source, sessionPaused])
+
   if (!enabled) return null
 
   const title = config?.title?.trim() || 'Featured track'
@@ -76,6 +113,7 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
       return
     }
 
+    setAutoplayBlocked(false)
     setError(false)
     try {
       await audio.play()
@@ -111,7 +149,7 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
         onClick={togglePlayback}
         aria-label={source ? `${playing ? 'Pause' : 'Play'} music: ${title}` : 'Music disk. Upload an audio file in Admin to enable playback.'}
         aria-pressed={playing}
-        title={!source ? 'Upload an audio file in Admin to enable playback' : error ? 'Audio could not be played' : `${playing ? 'Pause' : 'Play'} ${title}`}
+        title={!source ? 'Upload an audio file in Admin to enable playback' : error ? 'Audio could not be played' : autoplayBlocked ? 'Tap to start music (your browser blocked autoplay)' : `${playing ? 'Pause' : 'Play'} ${title}`}
       >
         <span className="site-music-disc" aria-hidden="true">
           <span className="site-music-disc__label">
@@ -120,7 +158,7 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
           <span className="site-music-disc__hole" />
         </span>
         <span className="sr-only" aria-live="polite">
-          {!source ? 'Upload an audio file in the admin music settings to enable playback.' : error ? 'Music could not be played. Check the audio file in the admin music settings.' : playing ? 'Music is playing and will repeat.' : sessionPaused ? 'Music is paused for this browsing session.' : 'Music is ready to play.'}
+          {!source ? 'Upload an audio file in the admin music settings to enable playback.' : error ? 'Music could not be played. Check the audio file in the admin music settings.' : playing ? 'Music is playing and will repeat.' : sessionPaused ? 'Music is paused for this browsing session.' : autoplayBlocked ? 'Your browser blocked automatic music. Press Play to start.' : 'Music is ready to play.'}
         </span>
       </button>
     </>
