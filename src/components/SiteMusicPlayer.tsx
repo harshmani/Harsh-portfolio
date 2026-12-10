@@ -1,8 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState, type ReactElement } from 'react'
-import { Play, Square } from 'lucide-react'
+import { Pause, Play } from 'lucide-react'
 import type { MusicConfig } from '@/types/content'
+
+const SESSION_PAUSE_KEY = 'site-music-paused'
 
 function getAudioSource(value: string): string | null {
   const source = value.trim()
@@ -21,6 +23,15 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
   const audioRef = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState(false)
+  const [sessionPaused, setSessionPaused] = useState(false)
+
+  useEffect(() => {
+    try {
+      setSessionPaused(window.sessionStorage.getItem(SESSION_PAUSE_KEY) === 'true')
+    } catch {
+      setSessionPaused(false)
+    }
+  }, [])
   const source = getAudioSource(config?.audioUrl || '')
   const enabled = config?.enabled === true
   const configuredVolume = typeof config?.volume === 'number' && Number.isFinite(config.volume)
@@ -55,7 +66,12 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
 
     if (!audio.paused) {
       audio.pause()
-      audio.currentTime = 0
+      try {
+        window.sessionStorage.setItem(SESSION_PAUSE_KEY, 'true')
+      } catch {
+        // Playback remains paused for the lifetime of the shared player.
+      }
+      setSessionPaused(true)
       setPlaying(false)
       return
     }
@@ -63,6 +79,12 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
     setError(false)
     try {
       await audio.play()
+      try {
+        window.sessionStorage.removeItem(SESSION_PAUSE_KEY)
+      } catch {
+        // The current page can still play without session storage.
+      }
+      setSessionPaused(false)
     } catch {
       setPlaying(false)
       setError(true)
@@ -76,6 +98,7 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
           ref={audioRef}
           src={source}
           preload="none"
+          loop
           onPlay={() => { setPlaying(true); setError(false) }}
           onPause={() => setPlaying(false)}
           onEnded={() => setPlaying(false)}
@@ -86,18 +109,18 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
         type="button"
         className={`site-music-disc-button${playing ? ' is-playing' : ''}${error ? ' has-error' : ''}`}
         onClick={togglePlayback}
-        aria-label={source ? `${playing ? 'Stop' : 'Play'} music: ${title}` : 'Music disk. Upload an audio file in Admin to enable playback.'}
+        aria-label={source ? `${playing ? 'Pause' : 'Play'} music: ${title}` : 'Music disk. Upload an audio file in Admin to enable playback.'}
         aria-pressed={playing}
-        title={!source ? 'Upload an audio file in Admin to enable playback' : error ? 'Audio could not be played' : `${playing ? 'Stop' : 'Play'} ${title}`}
+        title={!source ? 'Upload an audio file in Admin to enable playback' : error ? 'Audio could not be played' : `${playing ? 'Pause' : 'Play'} ${title}`}
       >
         <span className="site-music-disc" aria-hidden="true">
           <span className="site-music-disc__label">
-            {playing ? <Square size={13} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
+            {playing ? <Pause size={14} fill="currentColor" /> : <Play size={15} fill="currentColor" />}
           </span>
           <span className="site-music-disc__hole" />
         </span>
         <span className="sr-only" aria-live="polite">
-          {!source ? 'Upload an audio file in the admin music settings to enable playback.' : error ? 'Music could not be played. Check the audio file in the admin music settings.' : playing ? 'Music is playing.' : 'Music is stopped.'}
+          {!source ? 'Upload an audio file in the admin music settings to enable playback.' : error ? 'Music could not be played. Check the audio file in the admin music settings.' : playing ? 'Music is playing and will repeat.' : sessionPaused ? 'Music is paused for this browsing session.' : 'Music is ready to play.'}
         </span>
       </button>
     </>
