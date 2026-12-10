@@ -7,8 +7,8 @@ import {
   ChevronDown,
   Code2,
   Cpu,
+  Gamepad2,
   MapPin,
-  Sparkles,
   Terminal,
 } from 'lucide-react'
 import { ReactElement, useEffect, useRef, useState } from 'react'
@@ -273,9 +273,9 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
               <Code2 size={14} className="text-[var(--secondary)]" aria-hidden="true" />
               <span>{hl.projectsButtonLabel}</span>
             </a>
-            <a href="#anime" onClick={(event) => { event.preventDefault(); scrollToSection('anime') }} className="framer-btn-secondary group text-xs sm:text-sm">
-              <Sparkles size={14} className="text-[var(--accent)]" aria-hidden="true" />
-              <span>{hl.animeButtonLabel}</span>
+            <a href="#arcade" onClick={(event) => { event.preventDefault(); scrollToSection('arcade') }} className="framer-btn-secondary group text-xs sm:text-sm">
+              <Gamepad2 size={14} className="text-[var(--accent)]" aria-hidden="true" />
+              <span>Asteroid Dodger</span>
             </a>
           </div>
 

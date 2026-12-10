@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactElement } from 'react'
+import { ReactElement, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { Building, MapPin } from 'lucide-react'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
@@ -18,6 +18,33 @@ interface ExperienceProps {
 export default function Experience({ items = [], heading }: ExperienceProps): ReactElement {
   const h = { ...DEFAULT_SECTION_HEADINGS.experience, ...(heading || {}) }
   const reduce = useSafeReducedMotion()
+  const trackRef = useRef<HTMLDivElement>(null)
+  const progressRef = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    let frame = 0
+    const updateProgress = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const track = trackRef.current
+        const progress = progressRef.current
+        if (!track || !progress) return
+        const rect = track.getBoundingClientRect()
+        const viewportLine = window.innerHeight * 0.58
+        const ratio = Math.max(0, Math.min(1, (viewportLine - rect.top) / Math.max(rect.height, 1)))
+        progress.style.transform = `scaleY(${ratio})`
+      })
+    }
+
+    window.addEventListener('scroll', updateProgress, { passive: true })
+    window.addEventListener('resize', updateProgress, { passive: true })
+    updateProgress()
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', updateProgress)
+      window.removeEventListener('resize', updateProgress)
+    }
+  }, [items.length])
 
   return (
     <section
@@ -26,10 +53,12 @@ export default function Experience({ items = [], heading }: ExperienceProps): Re
     >
       <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 
-      <div data-experience-track className="relative border-l border-[var(--line)] pl-5 sm:pl-8 ml-2 sm:ml-4 space-y-6 sm:space-y-8">
+      <div ref={trackRef} data-experience-track className="relative ml-2 min-w-0 space-y-6 border-l border-[var(--line)] pl-5 sm:ml-4 sm:space-y-8 sm:pl-8">
         <span
+          ref={progressRef}
           data-experience-progress
-          className="pointer-events-none absolute -left-px top-0 h-full w-[2px] origin-top scale-y-0 bg-gradient-to-b from-[var(--accent)] via-[var(--secondary)] to-[var(--tertiary)] shadow-[0_0_10px_var(--secondary-glow)]"
+          className="pointer-events-none absolute -left-px top-0 h-full w-[3px] origin-top bg-gradient-to-b from-[var(--accent)] via-[var(--secondary)] to-[var(--tertiary)] shadow-[0_0_10px_var(--secondary-glow)]"
+          style={{ transform: 'scaleY(0)' }}
           aria-hidden="true"
         />
         {items.map((job, idx) => (
@@ -41,8 +70,8 @@ export default function Experience({ items = [], heading }: ExperienceProps): Re
 
             <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
-                <div>
-                  <h3 className="font-display text-base sm:text-lg font-semibold tracking-tight text-[var(--text)]">
+                <div className="min-w-0 flex-1">
+                  <h3 className="break-words font-display text-base sm:text-lg font-semibold tracking-tight text-[var(--text)]">
                     {job.role}
                   </h3>
                   <div className="flex flex-wrap items-center gap-2.5 mt-1 text-xs font-mono text-[var(--muted)]">
@@ -55,7 +84,7 @@ export default function Experience({ items = [], heading }: ExperienceProps): Re
                   </div>
                 </div>
 
-                <span className="self-start sm:self-auto rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] sm:text-xs font-semibold text-[var(--accent)] shadow-sm">
+                <span className="max-w-full shrink-0 self-start whitespace-normal rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] sm:self-auto sm:text-xs font-semibold text-[var(--accent)] shadow-sm">
                   {job.start} — {job.end}
                 </span>
               </div>
@@ -71,7 +100,7 @@ export default function Experience({ items = [], heading }: ExperienceProps): Re
                     className="flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]"
                   >
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--secondary)]" />
-                    <span>{b}</span>
+                    <span className="min-w-0 break-words">{b}</span>
                   </motion.li>
                 ))}
               </ul>

@@ -88,27 +88,8 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         )
       }
 
-      // 4. Experience vertical progress beam + timeline node pop-ins
-      const experienceTrack = document.querySelector<HTMLElement>('[data-experience-track]')
-      const experienceProgress = document.querySelector<HTMLElement>('[data-experience-progress]')
-      if (experienceTrack && experienceProgress) {
-        gsap.fromTo(
-          experienceProgress,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: experienceTrack,
-              start: 'top 68%',
-              end: 'bottom 62%',
-              scrub: 0.65,
-              invalidateOnRefresh: true,
-            },
-          },
-        )
-      }
-
+      // 4. Experience timeline node pop-ins. The progress beam itself is
+      // scroll-position driven in Experience so it also works in Calm mode.
       gsap.utils.toArray<HTMLElement>('main [data-experience-dot]').forEach((dot) => {
         gsap.fromTo(
           dot,

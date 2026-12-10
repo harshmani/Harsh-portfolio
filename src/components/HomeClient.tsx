@@ -33,6 +33,7 @@ import NotesSection from '@/components/NotesSection'
 import LearningSection from '@/components/LearningSection'
 import NovelIdeas from '@/components/NovelIdeas'
 import Contact from '@/components/Contact'
+import AsteroidDodger from '@/components/AsteroidDodger'
 import { DEFAULT_SECTION_HEADINGS, DEFAULT_SECTION_ORDER, DEFAULT_SECTION_VISIBILITY, mergeSectionOrder } from '@/lib/defaults'
 import { PublicContent, ReorderableSectionKey } from '@/types/content'
 
@@ -231,6 +232,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
       <main>
         {show.hero && <Hero profile={content.profile} onOpenTerminal={() => setTerminalOpen(true)} onOpenRecruiterView={() => setRecruiterOpen(true)} />}
         {orderedSections.map(renderSection)}
+        <AsteroidDodger />
       </main>
 
       <Footer profile={content.profile} />
