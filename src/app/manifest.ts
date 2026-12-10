@@ -4,7 +4,7 @@ import { readThrough } from '@/lib/server/store'
 
 export const dynamic = 'force-dynamic'
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
   let name = DEFAULT_SITE_META.appName
   let shortName = DEFAULT_SITE_META.appShortName
   let description = DEFAULT_SITE_META.siteDescription
@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
   let themeColor = '#3B82F6'
 
   try {
-    const profile = readThrough('profile')
+    const profile = await readThrough('profile')
     name = profile?.siteMeta?.appName || profile?.siteMeta?.siteTitle || name
     shortName = profile?.siteMeta?.appShortName || profile?.themeConfig?.brandShort || shortName
     description = profile?.siteMeta?.siteDescription || description

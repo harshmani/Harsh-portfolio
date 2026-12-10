@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedAdmin } from '@/lib/server/auth'
 import { checkRateLimit } from '@/lib/server/rateLimit'
-import { readThrough, writeEncrypted } from '@/lib/server/store'
+import { readThrough, writeThrough } from '@/lib/server/store'
 import { NovelItem } from '@/types/content'
 
 export async function POST(req: NextRequest) {
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = (await req.json()) as Partial<NovelItem>
-    const list = readThrough('novels')
+    const list = await readThrough('novels')
     const novel: NovelItem = {
       title: '',
       jpTitle: '',
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
       id: body?.id || crypto.randomUUID(),
     }
     list.unshift(novel)
-    writeEncrypted('novels', list)
+    await writeThrough('novels', list)
     revalidatePath('/')
     return NextResponse.json({ ok: true, item: novel, data: list })
   } catch (err) {

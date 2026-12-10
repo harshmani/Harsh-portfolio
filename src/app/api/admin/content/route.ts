@@ -11,8 +11,8 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const content = getPublicContent()
-    const messages = readThrough('messages')
+    const content = await getPublicContent()
+    const messages = await readThrough('messages')
     return NextResponse.json({
       ...content,
       unreadMessages: Array.isArray(messages) ? messages.filter((m) => !m.read).length : 0,

@@ -9,16 +9,17 @@ import {
   renderSitemapYaml,
   resolveSiteUrl,
 } from '@/lib/server/seo'
-import { readThrough, writeEncrypted } from '@/lib/server/store'
+import { readThrough, writeThrough } from '@/lib/server/store'
 import type { SeoConfig } from '@/types/content'
 
-function buildPayload(seo = getEffectiveSeoConfig()) {
+async function buildPayload(seo?: Awaited<ReturnType<typeof getEffectiveSeoConfig>>) {
+  const effective = seo || await getEffectiveSeoConfig()
   return {
-    seo,
-    baseUrl: resolveSiteUrl(seo),
-    robotsPreview: renderRobotsTxtPreview(seo),
-    sitemapEntries: buildSitemapEntries(seo),
-    sitemapYamlPreview: renderSitemapYaml(seo),
+    seo: effective,
+    baseUrl: await resolveSiteUrl(effective),
+    robotsPreview: await renderRobotsTxtPreview(effective),
+    sitemapEntries: await buildSitemapEntries(effective),
+    sitemapYamlPreview: await renderSitemapYaml(effective),
   }
 }
 
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
   }
 
-  return NextResponse.json(buildPayload())
+  return NextResponse.json(await buildPayload())
 }
 
 export async function PUT(req: NextRequest) {
@@ -44,13 +45,13 @@ export async function PUT(req: NextRequest) {
 
   try {
     const body = (await req.json()) as SeoConfig
-    const profile = readThrough('profile')
+    const profile = await readThrough('profile')
     const merged: SeoConfig = {
-      ...getEffectiveSeoConfig(),
+      ...(await getEffectiveSeoConfig()),
       ...body,
     }
 
-    writeEncrypted(
+    await writeThrough(
       'profile',
       {
         ...profile,
@@ -66,7 +67,7 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({
       ok: true,
-      ...buildPayload(getEffectiveSeoConfig()),
+      ...await buildPayload(await getEffectiveSeoConfig()),
     })
   } catch (err) {
     console.error(err)

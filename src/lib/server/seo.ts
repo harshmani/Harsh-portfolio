@@ -10,10 +10,10 @@ export interface SitemapEntryItem {
   priority: number
 }
 
-export function resolveSiteUrl(config?: SeoConfig | null): string {
+export async function resolveSiteUrl(config?: SeoConfig | null): Promise<string> {
   let profileUrl = ''
   try {
-    const profile = readThrough('profile')
+    const profile = await readThrough('profile')
     profileUrl = profile?.siteUrl || ''
   } catch {
     // Ignore
@@ -32,10 +32,10 @@ export function resolveSiteUrl(config?: SeoConfig | null): string {
   return raw.replace(/\/+$/, '')
 }
 
-export function getEffectiveSeoConfig(): Required<SeoConfig> {
+export async function getEffectiveSeoConfig(): Promise<Required<SeoConfig>> {
   let stored: SeoConfig | undefined
   try {
-    stored = readThrough('profile')?.seoConfig
+    stored = (await readThrough('profile'))?.seoConfig
   } catch {
     stored = undefined
   }
@@ -74,16 +74,17 @@ export function getEffectiveSeoConfig(): Required<SeoConfig> {
   }
 }
 
-export function buildRobotsObject(config = getEffectiveSeoConfig()): MetadataRoute.Robots {
-  const siteUrl = resolveSiteUrl(config)
-  if (config.robotsEnabled === false) {
+export async function buildRobotsObject(config?: Required<SeoConfig>): Promise<MetadataRoute.Robots> {
+  const effective = config || await getEffectiveSeoConfig()
+  const siteUrl = await resolveSiteUrl(effective)
+  if (effective.robotsEnabled === false) {
     return {
       rules: [{ userAgent: '*', disallow: ['/'] }],
       host: siteUrl,
     }
   }
 
-  const rules: MetadataRoute.Robots['rules'] = (config.robotsRules || []).map(
+  const rules: MetadataRoute.Robots['rules'] = (effective.robotsRules || []).map(
     (r: SeoRuleGroup) => ({
       userAgent: r.userAgent?.trim() || '*',
       allow: (r.allow || []).map((p) => p.trim()).filter(Boolean),
@@ -95,10 +96,10 @@ export function buildRobotsObject(config = getEffectiveSeoConfig()): MetadataRou
   )
 
   const sitemaps: string[] = []
-  if (config.robotsIncludeSitemap !== false) {
+  if (effective.robotsIncludeSitemap !== false) {
     sitemaps.push(`${siteUrl}/sitemap.xml`)
   }
-  if (config.robotsIncludeYmlSitemap) {
+  if (effective.robotsIncludeYmlSitemap) {
     sitemaps.push(`${siteUrl}/sitemap.yml`)
   }
 
@@ -113,8 +114,8 @@ export function buildRobotsObject(config = getEffectiveSeoConfig()): MetadataRou
   }
 }
 
-export function renderRobotsTxtPreview(config = getEffectiveSeoConfig()): string {
-  const robotsObj = buildRobotsObject(config)
+export async function renderRobotsTxtPreview(config?: Required<SeoConfig>): Promise<string> {
+  const robotsObj = await buildRobotsObject(config)
   const rules = Array.isArray(robotsObj.rules) ? robotsObj.rules : [robotsObj.rules]
   const lines: string[] = []
 
@@ -146,12 +147,13 @@ export function renderRobotsTxtPreview(config = getEffectiveSeoConfig()): string
   return lines.join('\n').trim() + '\n'
 }
 
-export function buildSitemapEntries(config = getEffectiveSeoConfig()): SitemapEntryItem[] {
-  if (config.sitemapEnabled === false) return []
+export async function buildSitemapEntries(config?: Required<SeoConfig>): Promise<SitemapEntryItem[]> {
+  const effective = config || await getEffectiveSeoConfig()
+  if (effective.sitemapEnabled === false) return []
 
-  const siteUrl = resolveSiteUrl(config)
+  const siteUrl = await resolveSiteUrl(effective)
   const excluded = new Set(
-    (config.sitemapExcludedPaths || []).map((p) => (p.startsWith('/') ? p : `/${p}`)),
+    (effective.sitemapExcludedPaths || []).map((p) => (p.startsWith('/') ? p : `/${p}`)),
   )
   const seen = new Set<string>()
   const entries: SitemapEntryItem[] = []
@@ -176,16 +178,16 @@ export function buildSitemapEntries(config = getEffectiveSeoConfig()): SitemapEn
     entries.push({ url: fullUrl, lastModified, changeFrequency, priority })
   }
 
-  if (config.sitemapIncludeHome !== false) {
+  if (effective.sitemapIncludeHome !== false) {
     addEntry('/', 'weekly', 1.0)
   }
-  if (config.sitemapIncludeResume !== false) {
+  if (effective.sitemapIncludeResume !== false) {
     addEntry('/resume', 'weekly', 0.85)
   }
 
   try {
-    if (config.sitemapIncludeProjects !== false) {
-      const projects = readThrough('projects')
+    if (effective.sitemapIncludeProjects !== false) {
+      const projects = await readThrough('projects')
       if (Array.isArray(projects)) {
         for (const p of projects) {
           if (!p || p.visible === false || !p.id) continue
@@ -194,8 +196,8 @@ export function buildSitemapEntries(config = getEffectiveSeoConfig()): SitemapEn
       }
     }
 
-    if (config.sitemapIncludeNovels !== false) {
-      const novels = readThrough('novels')
+    if (effective.sitemapIncludeNovels !== false) {
+      const novels = await readThrough('novels')
       if (Array.isArray(novels)) {
         for (const n of novels) {
           if (!n || n.visible === false || !n.id) continue
@@ -206,9 +208,9 @@ export function buildSitemapEntries(config = getEffectiveSeoConfig()): SitemapEn
       }
     }
 
-    if (config.sitemapIncludeNotes !== false) {
+    if (effective.sitemapIncludeNotes !== false) {
       addEntry('/notes', 'weekly', 0.8)
-      const notes = readThrough('notes')
+      const notes = await readThrough('notes')
       if (Array.isArray(notes)) {
         for (const nt of notes) {
           if (!nt || nt.visible === false || !nt.id) continue
@@ -226,7 +228,7 @@ export function buildSitemapEntries(config = getEffectiveSeoConfig()): SitemapEn
     // Ignore store error
   }
 
-  for (const extra of config.sitemapExtraUrls || []) {
+  for (const extra of effective.sitemapExtraUrls || []) {
     if (!extra?.path?.trim()) continue
     addEntry(
       extra.path.trim(),
@@ -238,9 +240,10 @@ export function buildSitemapEntries(config = getEffectiveSeoConfig()): SitemapEn
   return entries
 }
 
-export function renderSitemapYaml(config = getEffectiveSeoConfig()): string {
-  const siteUrl = resolveSiteUrl(config)
-  const entries = buildSitemapEntries(config)
+export async function renderSitemapYaml(config?: Required<SeoConfig>): Promise<string> {
+  const effective = config || await getEffectiveSeoConfig()
+  const siteUrl = await resolveSiteUrl(effective)
+  const entries = await buildSitemapEntries(effective)
   const lines = [
     `# Dynamic Sitemap YAML generated by Director's Cut CMS`,
     `baseUrl: "${siteUrl}"`,
@@ -259,16 +262,17 @@ export function renderSitemapYaml(config = getEffectiveSeoConfig()): string {
   return lines.join('\n') + '\n'
 }
 
-export function evaluateRobotsRuleForPath(
+export async function evaluateRobotsRuleForPath(
   targetPath: string,
-  config = getEffectiveSeoConfig(),
+  config?: Required<SeoConfig>,
   userAgent = '*',
-): { allowed: boolean; matchedRule: string; directive: 'allow' | 'disallow' | 'default' } {
-  if (config.robotsEnabled === false) {
+): Promise<{ allowed: boolean; matchedRule: string; directive: 'allow' | 'disallow' | 'default' }> {
+  const effective = config || await getEffectiveSeoConfig()
+  if (effective.robotsEnabled === false) {
     return { allowed: false, matchedRule: 'Disallow: / (robots disabled)', directive: 'disallow' }
   }
   const cleanPath = targetPath.startsWith('/') ? targetPath : `/${targetPath}`
-  const rules = config.robotsRules || []
+  const rules = effective.robotsRules || []
   const group =
     rules.find((r) => r.userAgent.toLowerCase() === userAgent.toLowerCase()) ||
     rules.find((r) => r.userAgent === '*')

@@ -4,8 +4,8 @@ import { getAuthenticatedAdmin } from '@/lib/server/auth'
 import { checkRateLimit } from '@/lib/server/rateLimit'
 import { getRevisions, restoreRevision } from '@/lib/server/store'
 
-function listMeta() {
-  return getRevisions().map((r) => ({
+async function listMeta() {
+  return (await getRevisions()).map((r) => ({
     id: r.id,
     collection: r.collection,
     savedAt: r.savedAt,
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
   }
 
-  return NextResponse.json({ revisions: listMeta() })
+  return NextResponse.json({ revisions: await listMeta() })
 }
 
 export async function POST(req: NextRequest) {
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Snapshot id required.' }, { status: 400 })
     }
 
-    const result = restoreRevision(body.id)
+    const result = await restoreRevision(body.id)
     if (!result) {
       return NextResponse.json({ error: 'Snapshot not found.' }, { status: 404 })
     }
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       restoredCollection: result.restoredCollection,
-      revisions: listMeta(),
+      revisions: await listMeta(),
     })
   } catch (err) {
     console.error(err)

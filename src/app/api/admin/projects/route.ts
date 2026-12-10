@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedAdmin } from '@/lib/server/auth'
 import { checkRateLimit } from '@/lib/server/rateLimit'
-import { readThrough, writeEncrypted } from '@/lib/server/store'
+import { readThrough, writeThrough } from '@/lib/server/store'
 import { ProjectItem } from '@/types/content'
 
 export async function POST(req: NextRequest) {
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = (await req.json()) as Partial<ProjectItem>
-    const list = readThrough('projects')
+    const list = await readThrough('projects')
     const item: ProjectItem = {
       title: '',
       subtitle: '',
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       id: body?.id || crypto.randomUUID(),
     }
     list.unshift(item)
-    writeEncrypted('projects', list)
+    await writeThrough('projects', list)
     revalidatePath('/')
     return NextResponse.json({ ok: true, item, data: list })
   } catch (err) {

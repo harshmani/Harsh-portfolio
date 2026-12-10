@@ -1,10 +1,9 @@
 import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
-import { decryptJson, encryptJson } from './encryption'
-import { ensureServerEnv } from './ensureEnv'
+import { MongoClient, type Db } from 'mongodb'
 import { DEFAULT_ANALYTICS } from '@/lib/defaults'
-import {
+import type {
   AchievementItem,
   AnalyticsData,
   AnimeData,
@@ -19,16 +18,8 @@ import {
 } from '@/types/content'
 
 export type CollectionName =
-  | 'profile'
-  | 'skills'
-  | 'experience'
-  | 'projects'
-  | 'achievements'
-  | 'anime'
-  | 'novels'
-  | 'notes'
-  | 'messages'
-  | 'analytics'
+  | 'profile' | 'skills' | 'experience' | 'projects' | 'achievements'
+  | 'anime' | 'novels' | 'notes' | 'messages' | 'analytics'
 
 export interface CollectionMap {
   profile: Profile
@@ -43,102 +34,82 @@ export interface CollectionMap {
   analytics: AnalyticsData
 }
 
-const DATA_DIR = path.join(process.cwd(), 'data')
-const SEED_DIR = path.join(process.cwd(), 'seed')
-
 export const COLLECTIONS: readonly CollectionName[] = [
-  'profile',
-  'skills',
-  'experience',
-  'projects',
-  'achievements',
-  'anime',
-  'novels',
-  'notes',
-  'messages',
-  'analytics',
+  'profile', 'skills', 'experience', 'projects', 'achievements',
+  'anime', 'novels', 'notes', 'messages', 'analytics',
 ] as const
 
-const CACHE_TTL_MS = 30_000
-
-interface CacheEntry<T> {
-  value: T
-  at: number
-}
-
-const globalForStore = globalThis as unknown as {
-  __portfolioCache?: Map<string, CacheEntry<unknown>>
-  __portfolioBootstrapped?: boolean
-}
-
-const cache = globalForStore.__portfolioCache ?? new Map<string, CacheEntry<unknown>>()
-globalForStore.__portfolioCache = cache
-
-function encPath(name: string): string {
-  return path.join(DATA_DIR, `${name}.enc`)
-}
-
-function seedPath(name: string): string {
-  return path.join(SEED_DIR, `${name}.json`)
-}
-
-export function bootstrapFromSeed(): void {
-  ensureServerEnv()
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true })
-  for (const name of COLLECTIONS) {
-    if (fs.existsSync(encPath(name))) continue
-    if (fs.existsSync(seedPath(name))) {
-      const seed = JSON.parse(fs.readFileSync(seedPath(name), 'utf8'))
-      writeEncrypted(name, seed)
-    } else if (name === 'notes') {
-      writeEncrypted('notes', [])
-    } else if (name === 'messages') {
-      writeEncrypted('messages', [])
-    } else if (name === 'analytics') {
-      writeEncrypted('analytics', { ...DEFAULT_ANALYTICS })
-    }
-  }
-  globalForStore.__portfolioBootstrapped = true
-}
-
-export function readThrough<K extends CollectionName>(name: K): CollectionMap[K]
-export function readThrough<T = unknown>(name: string): T
-export function readThrough<T = unknown>(name: string): T {
-  ensureServerEnv()
-  if (!globalForStore.__portfolioBootstrapped || !fs.existsSync(encPath(name))) {
-    bootstrapFromSeed()
-  }
-  const hit = cache.get(name) as CacheEntry<T> | undefined
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
-    return hit.value
-  }
-  const raw = fs.readFileSync(encPath(name), 'utf8')
-  const value = decryptJson<T>(raw)
-  // Add new default profile features to existing encrypted profiles without
-  // replacing any visitor- or admin-configured profile fields.
-  if (name === 'profile' && value && typeof value === 'object' && !('musicConfig' in value)) {
-    const profileSeedPath = seedPath('profile')
-    if (fs.existsSync(profileSeedPath)) {
-      const seed = JSON.parse(fs.readFileSync(profileSeedPath, 'utf8')) as Profile
-      if (seed.musicConfig) (value as unknown as Profile).musicConfig = seed.musicConfig
-    }
-  }
-  cache.set(name, { value, at: Date.now() })
-  return value
-}
-
+const SEED_DIR = path.join(process.cwd(), 'seed')
+const STATE_COLLECTION = 'portfolio_state'
+const REVISIONS_COLLECTION = 'portfolio_revisions'
 const MAX_REVISIONS = 5
-const REVISIONS_FILE = path.join(DATA_DIR, 'revisions.enc')
 const TRACKED_REVISION_COLLECTIONS: readonly CollectionName[] = [
-  'profile',
-  'skills',
-  'experience',
-  'projects',
-  'achievements',
-  'anime',
-  'novels',
-  'notes',
+  'profile', 'skills', 'experience', 'projects', 'achievements', 'anime', 'novels', 'notes',
 ]
+
+type StateDocument = { _id: CollectionName; value: unknown; updatedAt: string }
+type RevisionDocument = {
+  _id: string
+  id: string
+  collection: CollectionName
+  savedAt: string
+  summary: string
+  data: unknown
+}
+
+const globalForMongo = globalThis as typeof globalThis & {
+  __portfolioMongoClient?: MongoClient
+  __portfolioMongoDbPromise?: Promise<Db>
+}
+
+export async function getMongoDb(): Promise<Db> {
+  if (!globalForMongo.__portfolioMongoDbPromise) {
+    const uri = process.env.MONGODB_URI
+    if (!uri) throw new Error('MONGODB_URI is required. Configure it in the deployment environment.')
+    const client = new MongoClient(uri, { maxPoolSize: 5, serverSelectionTimeoutMS: 10_000 })
+    globalForMongo.__portfolioMongoClient = client
+    globalForMongo.__portfolioMongoDbPromise = client.connect().then(() =>
+      client.db(process.env.MONGODB_DB_NAME || undefined),
+    ).catch((error) => {
+      globalForMongo.__portfolioMongoDbPromise = undefined
+      throw error
+    })
+  }
+  return globalForMongo.__portfolioMongoDbPromise
+}
+
+function seedValue(name: CollectionName): unknown {
+  const seedPath = path.join(SEED_DIR, `${name}.json`)
+  if (fs.existsSync(seedPath)) return JSON.parse(fs.readFileSync(seedPath, 'utf8'))
+  if (name === 'notes' || name === 'messages') return []
+  if (name === 'analytics') return { ...DEFAULT_ANALYTICS }
+  throw new Error(`No MongoDB document or seed exists for collection "${name}".`)
+}
+
+export async function readThrough<K extends CollectionName>(name: K): Promise<CollectionMap[K]>
+export async function readThrough<T = unknown>(name: string): Promise<T>
+export async function readThrough<T = unknown>(name: string): Promise<T> {
+  const db = await getMongoDb()
+  const collection = db.collection<StateDocument>(STATE_COLLECTION)
+  let doc = await collection.findOne({ _id: name as CollectionName })
+  if (!doc) {
+    const initial = seedValue(name as CollectionName)
+    try {
+      await collection.insertOne({ _id: name as CollectionName, value: initial, updatedAt: new Date().toISOString() })
+      doc = { _id: name as CollectionName, value: initial, updatedAt: new Date().toISOString() }
+    } catch (error) {
+      // Concurrent serverless cold starts can seed the same document together.
+      if (!(error && typeof error === 'object' && 'code' in error && error.code === 11000)) throw error
+      doc = await collection.findOne({ _id: name as CollectionName })
+    }
+  }
+  if (!doc) throw new Error(`Could not load MongoDB document "${name}".`)
+  return doc.value as T
+}
+
+export async function bootstrapFromSeed(): Promise<void> {
+  await Promise.all(COLLECTIONS.map((name) => readThrough(name)))
+}
 
 export interface RevisionSnapshot {
   id: string
@@ -149,152 +120,101 @@ export interface RevisionSnapshot {
 }
 
 function summarizeSnapshot(collection: CollectionName, data: unknown): string {
-  if (Array.isArray(data)) {
-    return `${collection} (${data.length} items)`
-  }
+  if (Array.isArray(data)) return `${collection} (${data.length} items)`
   if (collection === 'skills' && data && typeof data === 'object' && 'categories' in data) {
-    const cats = (data as SkillsData).categories || []
-    return `skills (${cats.length} categories)`
+    return `skills (${((data as SkillsData).categories || []).length} categories)`
   }
   if (collection === 'anime' && data && typeof data === 'object' && 'watchedAnime' in data) {
-    const watched = (data as AnimeData).watchedAnime || []
-    return `anime (${watched.length} entries)`
+    return `anime (${((data as AnimeData).watchedAnime || []).length} entries)`
   }
   return `${collection} snapshot`
 }
 
-export function getRevisions(): RevisionSnapshot[] {
-  ensureServerEnv()
-  if (!fs.existsSync(REVISIONS_FILE)) return []
-  try {
-    const raw = fs.readFileSync(REVISIONS_FILE, 'utf8')
-    const list = decryptJson<RevisionSnapshot[]>(raw)
-    return Array.isArray(list) ? list : []
-  } catch {
-    return []
-  }
+export async function getRevisions(): Promise<RevisionSnapshot[]> {
+  const db = await getMongoDb()
+  return db.collection<RevisionDocument>(REVISIONS_COLLECTION)
+    .find({}, { projection: { _id: 0 } })
+    .sort({ savedAt: -1 })
+    .limit(MAX_REVISIONS)
+    .toArray()
 }
 
-function saveRevisionsList(list: RevisionSnapshot[]): void {
-  ensureServerEnv()
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true })
-  fs.writeFileSync(REVISIONS_FILE, encryptJson(list.slice(0, MAX_REVISIONS)), 'utf8')
-}
-
-function recordPreWriteSnapshot(name: CollectionName, prevValue: unknown, summary?: string): void {
-  const existing = getRevisions()
-  const snap: RevisionSnapshot = {
-    id: crypto.randomUUID(),
+async function recordPreWriteSnapshot(name: CollectionName, prevValue: unknown, summary?: string): Promise<void> {
+  const db = await getMongoDb()
+  const revisions = db.collection<RevisionDocument>(REVISIONS_COLLECTION)
+  const id = crypto.randomUUID()
+  await revisions.insertOne({
+    _id: id,
+    id,
     collection: name,
     savedAt: new Date().toISOString(),
     summary: summary || summarizeSnapshot(name, prevValue),
     data: prevValue,
-  }
-  saveRevisionsList([snap, ...existing].slice(0, MAX_REVISIONS))
+  })
+  const stale = await revisions.find({}, { projection: { _id: 1 } }).sort({ savedAt: -1 }).skip(MAX_REVISIONS).toArray()
+  if (stale.length) await revisions.deleteMany({ _id: { $in: stale.map((item) => item._id) } })
 }
 
-export function restoreRevision(id: string): {
+export async function restoreRevision(id: string): Promise<{
   restoredCollection: CollectionName
   revision: RevisionSnapshot
-} | null {
-  const list = getRevisions()
-  const target = list.find((r) => r.id === id)
-  if (!target) return null
-
-  if (fs.existsSync(encPath(target.collection))) {
-    try {
-      const currentRaw = fs.readFileSync(encPath(target.collection), 'utf8')
-      const currentVal = decryptJson(currentRaw)
-      recordPreWriteSnapshot(
-        target.collection,
-        currentVal,
-        `Before restoring ${target.collection}`,
-      )
-    } catch {
-      // Ignore if unreadable
-    }
-  }
-
-  writeEncrypted(target.collection, target.data as never, { skipHistory: true })
-  return { restoredCollection: target.collection, revision: target }
+} | null> {
+  const db = await getMongoDb()
+  const revision = await db.collection<RevisionDocument>(REVISIONS_COLLECTION).findOne({ _id: id })
+  if (!revision) return null
+  await writeThrough(revision.collection, revision.data as never, { skipHistory: true })
+  await db.collection<RevisionDocument>(REVISIONS_COLLECTION).deleteOne({ _id: id })
+  return { restoredCollection: revision.collection, revision }
 }
 
-export function writeEncrypted<K extends CollectionName>(
+export async function writeThrough<K extends CollectionName>(
   name: K,
   value: CollectionMap[K],
   options?: { skipHistory?: boolean; summary?: string },
-): void
-export function writeEncrypted<T = unknown>(
+): Promise<void>
+export async function writeThrough<T = unknown>(
   name: string,
   value: T,
   options?: { skipHistory?: boolean; summary?: string },
-): void
-export function writeEncrypted<T = unknown>(
+): Promise<void>
+export async function writeThrough<T = unknown>(
   name: string,
   value: T,
   options?: { skipHistory?: boolean; summary?: string },
-): void {
-  ensureServerEnv()
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true })
-
-  if (
-    !options?.skipHistory &&
-    TRACKED_REVISION_COLLECTIONS.includes(name as CollectionName) &&
-    fs.existsSync(encPath(name))
-  ) {
-    try {
-      const prevRaw = fs.readFileSync(encPath(name), 'utf8')
-      const prevVal = decryptJson<unknown>(prevRaw)
-      if (JSON.stringify(prevVal) !== JSON.stringify(value)) {
-        recordPreWriteSnapshot(name as CollectionName, prevVal, options?.summary)
-      }
-    } catch {
-      // Ignore snapshot failure so primary save still succeeds
+): Promise<void> {
+  const db = await getMongoDb()
+  const collection = db.collection<StateDocument>(STATE_COLLECTION)
+  if (!options?.skipHistory && TRACKED_REVISION_COLLECTIONS.includes(name as CollectionName)) {
+    const previous = await collection.findOne({ _id: name as CollectionName })
+    if (previous && JSON.stringify(previous.value) !== JSON.stringify(value)) {
+      await recordPreWriteSnapshot(name as CollectionName, previous.value, options?.summary)
     }
   }
-
-  fs.writeFileSync(encPath(name), encryptJson(value), 'utf8')
-  cache.set(name, { value, at: Date.now() })
+  await collection.replaceOne(
+    { _id: name as CollectionName },
+    { value, updatedAt: new Date().toISOString() },
+    { upsert: true },
+  )
 }
 
-export function invalidate(name?: string): void {
-  if (name) cache.delete(name)
-  else cache.clear()
+export async function getPublicContent(): Promise<PublicContent> {
+  const [profile, skills, experience, projects, achievements, anime, novels, notes] = await Promise.all([
+    readThrough('profile'), readThrough('skills'), readThrough('experience'), readThrough('projects'),
+    readThrough('achievements'), readThrough('anime'), readThrough('novels'), readThrough('notes'),
+  ])
+  return { profile, skills, experience, projects, achievements, anime, novels, notes }
 }
 
-export function getPublicContent(): PublicContent {
-  return {
-    profile: readThrough('profile'),
-    skills: readThrough('skills'),
-    experience: readThrough('experience'),
-    projects: readThrough('projects'),
-    achievements: readThrough('achievements'),
-    anime: readThrough('anime'),
-    novels: readThrough('novels'),
-    notes: readThrough('notes'),
-  }
-}
-
-export function recordAnalyticsEvent(
+export async function recordAnalyticsEvent(
   type: 'view' | 'resume' | 'novel' | 'project',
   id?: string,
-): AnalyticsData {
-  const current = { ...DEFAULT_ANALYTICS, ...(readThrough('analytics') || {}) }
+): Promise<AnalyticsData> {
+  const current = { ...DEFAULT_ANALYTICS, ...(await readThrough('analytics') || {}) }
   if (type === 'view') current.pageViews += 1
   if (type === 'resume') current.resumeDownloads += 1
-  if (type === 'novel' && id) {
-    current.novelReads = {
-      ...current.novelReads,
-      [id]: (current.novelReads?.[id] || 0) + 1,
-    }
-  }
-  if (type === 'project' && id) {
-    current.projectClicks = {
-      ...current.projectClicks,
-      [id]: (current.projectClicks?.[id] || 0) + 1,
-    }
-  }
+  if (type === 'novel' && id) current.novelReads = { ...current.novelReads, [id]: (current.novelReads?.[id] || 0) + 1 }
+  if (type === 'project' && id) current.projectClicks = { ...current.projectClicks, [id]: (current.projectClicks?.[id] || 0) + 1 }
   current.updatedAt = new Date().toISOString()
-  writeEncrypted('analytics', current)
+  await writeThrough('analytics', current)
   return current
 }

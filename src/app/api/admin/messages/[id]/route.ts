@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedAdmin } from '@/lib/server/auth'
-import { readThrough, writeEncrypted } from '@/lib/server/store'
+import { readThrough, writeThrough } from '@/lib/server/store'
 
 export async function PATCH(
   req: NextRequest,
@@ -14,13 +14,13 @@ export async function PATCH(
   try {
     const { id } = await context.params
     const body = (await req.json()) as { read?: boolean }
-    const list = readThrough('messages')
+    const list = await readThrough('messages')
     const idx = list.findIndex((m) => m.id === id)
     if (idx === -1) {
       return NextResponse.json({ error: 'Message not found.' }, { status: 404 })
     }
     list[idx] = { ...list[idx], read: Boolean(body.read) }
-    writeEncrypted('messages', list)
+    await writeThrough('messages', list)
     return NextResponse.json({ ok: true, message: list[idx], messages: list })
   } catch (err) {
     console.error(err)
@@ -39,8 +39,8 @@ export async function DELETE(
 
   try {
     const { id } = await context.params
-    const next = readThrough('messages').filter((m) => m.id !== id)
-    writeEncrypted('messages', next)
+    const next = (await readThrough('messages')).filter((m) => m.id !== id)
+    await writeThrough('messages', next)
     return NextResponse.json({ ok: true, messages: next })
   } catch (err) {
     console.error(err)

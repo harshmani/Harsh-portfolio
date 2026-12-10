@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
   let customFavicon = ''
   let appShortName = DEFAULT_SITE_META.appShortName
   try {
-    const profile = readThrough('profile')
+    const profile = await readThrough('profile')
     title = profile?.siteMeta?.siteTitle || title
     description = profile?.siteMeta?.siteDescription || description
     customFavicon = (profile?.siteMeta?.faviconUrl || '').trim()
@@ -124,10 +124,10 @@ function buildHeadInitScript(tc?: ThemeConfig): string {
 `
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
   let themeConfig: ThemeConfig | undefined
   try {
-    themeConfig = readThrough('profile')?.themeConfig
+    themeConfig = (await readThrough('profile'))?.themeConfig
   } catch {
     // Use default theme config
   }

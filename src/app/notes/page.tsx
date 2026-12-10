@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     'Short engineering deep dives covering RTSP/FFmpeg streaming recovery, SQL Server locking, and encrypted Next.js systems.',
 }
 
-export default function NotesPage() {
-  const notes = readThrough('notes')
+export default async function NotesPage() {
+  const notes = await readThrough('notes')
   return <NotesIndexClient notes={notes} />
 }

@@ -2,7 +2,7 @@ import { revalidatePath } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedAdmin } from '@/lib/server/auth'
 import { checkRateLimit } from '@/lib/server/rateLimit'
-import { readThrough, writeEncrypted } from '@/lib/server/store'
+import { readThrough, writeThrough } from '@/lib/server/store'
 import { NovelItem } from '@/types/content'
 
 export async function PUT(
@@ -22,7 +22,7 @@ export async function PUT(
   try {
     const { id } = await context.params
     const body = (await req.json()) as Partial<NovelItem>
-    const list = readThrough('novels')
+    const list = await readThrough('novels')
     const idx = list.findIndex((n) => n.id === id)
     if (idx === -1) {
       return NextResponse.json({ error: 'Novel not found.' }, { status: 404 })
@@ -33,7 +33,7 @@ export async function PUT(
       id,
       updatedAt: new Date().toISOString().slice(0, 10),
     }
-    writeEncrypted('novels', list)
+    await writeThrough('novels', list)
     revalidatePath('/')
     revalidatePath(`/novels/${id}`)
     return NextResponse.json({ ok: true, item: list[idx], data: list })
@@ -59,8 +59,8 @@ export async function DELETE(
 
   try {
     const { id } = await context.params
-    const next = readThrough('novels').filter((n) => n.id !== id)
-    writeEncrypted('novels', next)
+    const next = (await readThrough('novels')).filter((n) => n.id !== id)
+    await writeThrough('novels', next)
     revalidatePath('/')
     return NextResponse.json({ ok: true, data: next })
   } catch (err) {

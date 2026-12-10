@@ -3,8 +3,8 @@ import { renderSitemapYaml } from '@/lib/server/seo'
 
 export const dynamic = 'force-dynamic'
 
-export function GET() {
-  const yaml = renderSitemapYaml()
+export async function GET() {
+  const yaml = await renderSitemapYaml()
   return new NextResponse(yaml, {
     status: 200,
     headers: {

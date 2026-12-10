@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     if (type !== 'view' && type !== 'resume' && type !== 'novel' && type !== 'project') {
       return NextResponse.json({ error: 'Invalid event type.' }, { status: 400 })
     }
-    recordAnalyticsEvent(type, body.id ? String(body.id).slice(0, 120) : undefined)
+    await recordAnalyticsEvent(type, body.id ? String(body.id).slice(0, 120) : undefined)
     return NextResponse.json({ ok: true })
   } catch {
     return NextResponse.json({ ok: false }, { status: 500 })

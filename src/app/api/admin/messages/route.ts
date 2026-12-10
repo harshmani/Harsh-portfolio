@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const list = readThrough('messages')
+    const list = await readThrough('messages')
     return NextResponse.json({ messages: Array.isArray(list) ? list : [] })
   } catch (err) {
     console.error(err)

@@ -2,7 +2,7 @@ import { revalidatePath } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedAdmin } from '@/lib/server/auth'
 import { checkRateLimit } from '@/lib/server/rateLimit'
-import { readThrough, writeEncrypted } from '@/lib/server/store'
+import { readThrough, writeThrough } from '@/lib/server/store'
 import { EngineeringNote } from '@/types/content'
 
 export async function PUT(
@@ -22,7 +22,7 @@ export async function PUT(
   try {
     const { id } = await context.params
     const body = (await req.json()) as Partial<EngineeringNote>
-    const list = readThrough('notes')
+    const list = await readThrough('notes')
     const idx = list.findIndex((n) => n.id === id)
     if (idx === -1) {
       return NextResponse.json({ error: 'Note not found.' }, { status: 404 })
@@ -33,7 +33,7 @@ export async function PUT(
       id,
       updatedAt: new Date().toISOString(),
     }
-    writeEncrypted('notes', list)
+    await writeThrough('notes', list)
     revalidatePath('/')
     revalidatePath('/notes')
     revalidatePath(`/notes/${id}`)
@@ -60,8 +60,8 @@ export async function DELETE(
 
   try {
     const { id } = await context.params
-    const next = readThrough('notes').filter((n) => n.id !== id)
-    writeEncrypted('notes', next)
+    const next = (await readThrough('notes')).filter((n) => n.id !== id)
+    await writeThrough('notes', next)
     revalidatePath('/')
     revalidatePath('/notes')
     revalidatePath(`/notes/${id}`)

@@ -18,7 +18,7 @@ export default async function ProjectOgImage(context: {
   let typeLabel = 'CASE STUDY'
 
   try {
-    const projects = readThrough('projects')
+    const projects = await readThrough('projects')
     const project = projects.find((p) => p.id === id)
     if (project) {
       title = project.title || title

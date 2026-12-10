@@ -2,7 +2,7 @@ import { revalidatePath } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedAdmin } from '@/lib/server/auth'
 import { checkRateLimit } from '@/lib/server/rateLimit'
-import { readThrough, writeEncrypted } from '@/lib/server/store'
+import { readThrough, writeThrough } from '@/lib/server/store'
 import { ProjectItem } from '@/types/content'
 
 export async function PUT(
@@ -22,13 +22,13 @@ export async function PUT(
   try {
     const { id } = await context.params
     const body = (await req.json()) as Partial<ProjectItem>
-    const list = readThrough('projects')
+    const list = await readThrough('projects')
     const idx = list.findIndex((p) => p.id === id)
     if (idx === -1) {
       return NextResponse.json({ error: 'Project not found.' }, { status: 404 })
     }
     list[idx] = { ...list[idx], ...body, id }
-    writeEncrypted('projects', list)
+    await writeThrough('projects', list)
     revalidatePath('/')
     revalidatePath('/resume')
     revalidatePath(`/projects/${id}`)
@@ -55,8 +55,8 @@ export async function DELETE(
 
   try {
     const { id } = await context.params
-    const next = readThrough('projects').filter((p) => p.id !== id)
-    writeEncrypted('projects', next)
+    const next = (await readThrough('projects')).filter((p) => p.id !== id)
+    await writeThrough('projects', next)
     revalidatePath('/')
     return NextResponse.json({ ok: true, data: next })
   } catch (err) {

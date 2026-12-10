@@ -20,7 +20,7 @@ export default async function NovelOgImage(context: {
   let chapters = 0
 
   try {
-    const novels = readThrough('novels')
+    const novels = await readThrough('novels')
     const novel = novels.find((n) => n.id === id)
     if (novel) {
       title = novel.title || title

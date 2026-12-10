@@ -4,10 +4,10 @@ import { getPublicContent } from '@/lib/server/store'
 
 export const dynamic = 'force-dynamic'
 
-export default function HomePage() {
+export default async function HomePage() {
   if (process.env.MAINTENANCE_MODE === 'true') {
     redirect('/maintenance')
   }
-  const content = getPublicContent()
+  const content = await getPublicContent()
   return <HomeClient initialContent={content} />
 }

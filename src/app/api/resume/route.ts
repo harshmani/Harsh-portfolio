@@ -1,25 +1,23 @@
-import fs from 'fs'
-import path from 'path'
 import { NextRequest, NextResponse } from 'next/server'
 import { recordAnalyticsEvent } from '@/lib/server/store'
+import { readAsset } from '@/lib/server/assetStore'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(req: NextRequest) {
-  const file = path.join(process.cwd(), 'uploads', 'resume.pdf')
-  if (!fs.existsSync(file)) {
+  const resume = await readAsset('resume.pdf')
+  if (!resume) {
     return NextResponse.json({ error: 'Resume is not available yet.' }, { status: 404 })
   }
-  const buffer = fs.readFileSync(file)
   const inline = req.nextUrl.searchParams.get('inline') === '1'
   if (!inline) {
     try {
-      recordAnalyticsEvent('resume')
+      await recordAnalyticsEvent('resume')
     } catch {
       // non-fatal
     }
   }
-  return new NextResponse(buffer, {
+  return new NextResponse(new Uint8Array(resume.data), {
     status: 200,
     headers: {
       'Content-Type': 'application/pdf',

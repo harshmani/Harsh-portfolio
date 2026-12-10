@@ -9,7 +9,7 @@ export async function generateMetadata(context: {
 }): Promise<Metadata> {
   const { id } = await context.params
   try {
-    const projects = readThrough('projects')
+    const projects = await readThrough('projects')
     const project = projects.find((p) => p.id === id)
     if (project) {
       return {
@@ -37,7 +37,7 @@ export default async function ProjectCaseStudyPage(context: {
   params: Promise<{ id: string }>
 }) {
   const { id } = await context.params
-  const projects = readThrough('projects')
+  const projects = await readThrough('projects')
   const project = projects.find((p) => p.id === id && p.visible !== false) || null
   return <ProjectCaseStudyClient project={project} />
 }

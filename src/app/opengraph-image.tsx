@@ -8,7 +8,7 @@ export const alt = 'Harsh Mani Singh — Software Developer | Aspiring Software 
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-export default function OgImage() {
+export default async function OgImage() {
   let name = 'HARSH MANI SINGH'
   let title = 'Software Developer | Aspiring Software Architect'
   let tagline = DEFAULT_SITE_META.siteDescription
@@ -17,7 +17,7 @@ export default function OgImage() {
   let location = 'India'
 
   try {
-    const profile = readThrough('profile')
+    const profile = await readThrough('profile')
     if (profile) {
       name = profile.name || name
       title = profile.title || title

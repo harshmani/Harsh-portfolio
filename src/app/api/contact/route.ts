@@ -1,7 +1,7 @@
 import crypto from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { checkRateLimit } from '@/lib/server/rateLimit'
-import { readThrough, writeEncrypted } from '@/lib/server/store'
+import { readThrough, writeThrough } from '@/lib/server/store'
 import { ContactMessage } from '@/types/content'
 
 export async function POST(req: NextRequest) {
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Input exceeds allowed length.' }, { status: 400 })
     }
 
-    const list = readThrough('messages')
+    const list = await readThrough('messages')
     const item: ContactMessage = {
       id: crypto.randomUUID(),
       name,
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString(),
     }
 
-    writeEncrypted('messages', [item, ...(Array.isArray(list) ? list : [])])
+    await writeThrough('messages', [item, ...(Array.isArray(list) ? list : [])])
 
     // Optional webhook alert (Slack/Discord/custom) if configured in env
     const webhookUrl = process.env.CONTACT_WEBHOOK_URL

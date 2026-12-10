@@ -1,12 +1,9 @@
 import crypto from 'crypto'
-import fs from 'fs'
-import path from 'path'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedAdmin } from '@/lib/server/auth'
 import { checkRateLimit } from '@/lib/server/rateLimit'
+import { saveAsset } from '@/lib/server/assetStore'
 
-const IMAGES_DIR = path.join(process.cwd(), 'uploads', 'images')
-const AUDIO_DIR = path.join(process.cwd(), 'uploads', 'audio')
 const MAX_IMG_BYTES = 5 * 1024 * 1024
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024
 const ALLOWED_IMAGE_TYPES: Record<string, string> = {
@@ -60,11 +57,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: isAudio ? 'Audio must be under 20 MB.' : 'Image must be under 5 MB.' }, { status: 400 })
     }
 
-    const targetDir = isAudio ? AUDIO_DIR : IMAGES_DIR
-    if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true })
     const filename = `${crypto.randomUUID()}${ext}`
     const buffer = Buffer.from(await file.arrayBuffer())
-    fs.writeFileSync(path.join(targetDir, filename), buffer)
+    await saveAsset(filename, buffer, file.type)
 
     return NextResponse.json({
       ok: true,

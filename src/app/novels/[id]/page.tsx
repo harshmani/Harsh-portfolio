@@ -9,7 +9,7 @@ export async function generateMetadata(context: {
 }): Promise<Metadata> {
   const { id } = await context.params
   try {
-    const novels = readThrough('novels')
+    const novels = await readThrough('novels')
     const novel = novels.find((n) => n.id === id)
     if (novel) {
       return {
@@ -29,7 +29,7 @@ export default async function NovelReaderPage(context: {
   params: Promise<{ id: string }>
 }) {
   const { id } = await context.params
-  const novels = readThrough('novels')
+  const novels = await readThrough('novels')
   const novel = novels.find((n) => n.id === id) || null
   return <NovelReaderClient novel={novel} />
 }

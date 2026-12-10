@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedAdmin } from '@/lib/server/auth'
 import { normalizeAnimePayload } from '@/lib/server/normalize'
 import { checkRateLimit } from '@/lib/server/rateLimit'
-import { CollectionName, readThrough, writeEncrypted } from '@/lib/server/store'
+import { CollectionName, readThrough, writeThrough } from '@/lib/server/store'
 
 const ALLOWED: CollectionName[] = [
   'profile',
@@ -39,12 +39,12 @@ export async function PUT(
     const body = await req.json()
     const col = collection as CollectionName
     const data = col === 'anime' ? normalizeAnimePayload(body) : body
-    writeEncrypted(col, data)
+    await writeThrough(col, data)
     revalidatePath('/')
     revalidatePath('/resume')
     revalidatePath('/projects/[id]', 'page')
     revalidatePath('/novels/[id]', 'page')
-    return NextResponse.json({ ok: true, collection: col, data: readThrough(col) })
+    return NextResponse.json({ ok: true, collection: col, data: await readThrough(col) })
   } catch (err) {
     console.error(err)
     return NextResponse.json({ error: 'Save failed.' }, { status: 500 })

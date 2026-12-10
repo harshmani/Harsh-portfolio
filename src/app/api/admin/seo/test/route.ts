@@ -5,7 +5,7 @@ import {
   evaluateRobotsRuleForPath,
   getEffectiveSeoConfig,
 } from '@/lib/server/seo'
-import { readThrough, writeEncrypted } from '@/lib/server/store'
+import { readThrough, writeThrough } from '@/lib/server/store'
 
 export interface DiagnosticCheck {
   id: string
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     body = {}
   }
 
-  const seo = getEffectiveSeoConfig()
+  const seo = await getEffectiveSeoConfig()
   const origin = req.nextUrl.origin
   const checks: DiagnosticCheck[] = []
 
@@ -255,14 +255,14 @@ export async function POST(req: NextRequest) {
   const simPath = body.testPath?.trim() || '/admin/login'
   const pathSimulation = {
     path: simPath,
-    ...evaluateRobotsRuleForPath(simPath, seo),
-    inSitemap: buildSitemapEntries(seo).some((e) => e.url.endsWith(simPath)),
+    ...(await evaluateRobotsRuleForPath(simPath, seo)),
+    inSitemap: (await buildSitemapEntries(seo)).some((e) => e.url.endsWith(simPath)),
   }
 
   // Record lastRunAt cleanly without spamming history snapshots
   try {
-    const profile = readThrough('profile')
-    writeEncrypted(
+    const profile = await readThrough('profile')
+    await writeThrough(
       'profile',
       {
         ...profile,

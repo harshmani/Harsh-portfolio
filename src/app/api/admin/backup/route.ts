@@ -1,7 +1,7 @@
 import { revalidatePath } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedAdmin } from '@/lib/server/auth'
-import { COLLECTIONS, CollectionName, readThrough, writeEncrypted } from '@/lib/server/store'
+import { COLLECTIONS, CollectionName, readThrough, writeThrough } from '@/lib/server/store'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   try {
     const collections: Record<string, unknown> = {}
     for (const col of COLLECTIONS) {
-      collections[col] = readThrough(col)
+      collections[col] = await readThrough(col)
     }
 
     const backup = {
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     const restored: string[] = []
     for (const col of COLLECTIONS) {
       if (col in incoming && incoming[col] !== undefined) {
-        writeEncrypted(col as CollectionName, incoming[col] as never)
+        await writeThrough(col as CollectionName, incoming[col] as never)
         restored.push(col)
       }
     }

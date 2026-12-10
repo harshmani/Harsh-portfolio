@@ -11,7 +11,7 @@ export async function generateMetadata(props: {
   const sp = props.searchParams ? await props.searchParams : {}
   const focus = sp?.focus?.trim().toLowerCase()
   try {
-    const profile = readThrough('profile')
+    const profile = await readThrough('profile')
     const tracks = profile?.resumeTracks?.length ? profile.resumeTracks : DEFAULT_RESUME_TRACKS
     const activeTrack = focus ? tracks.find((t) => t.slug.toLowerCase() === focus) : undefined
     return {
@@ -35,11 +35,10 @@ export default async function ResumePage(props: {
 }) {
   const sp = props.searchParams ? await props.searchParams : {}
   const focus = sp?.focus?.trim() || ''
-  const profile = readThrough('profile')
-  const skills = readThrough('skills')
-  const experience = readThrough('experience')
-  const projects = readThrough('projects')
-  const achievements = readThrough('achievements')
+  const [profile, skills, experience, projects, achievements] = await Promise.all([
+    readThrough('profile'), readThrough('skills'), readThrough('experience'),
+    readThrough('projects'), readThrough('achievements'),
+  ])
   const tracks = profile?.resumeTracks?.length ? profile.resumeTracks : DEFAULT_RESUME_TRACKS
 
   return (
