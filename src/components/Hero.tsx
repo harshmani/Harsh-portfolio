@@ -21,6 +21,8 @@ import { Profile } from '@/types/content'
 import { scrollToSection } from '@/lib/scrollToSection'
 import { gsap, registerGsapMotion, SplitText, useGSAP } from '@/lib/gsapMotion'
 import { useAppSelector } from '@/store/hooks'
+import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
+import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 
 const CosmicThreeAccent = dynamic(() => import('./CosmicThreeAccent'), { ssr: false })
 
@@ -166,6 +168,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
   if (!profile) return null
 
   const hl = { ...DEFAULT_HERO_LABELS, ...(profile.heroLabels || {}) }
+  const socialLinks = getProfileSocialLinks(profile)
   const bypassImageOptimizer =
     portraitSrc.startsWith('data:') || portraitSrc.startsWith('/api/')
 
@@ -287,105 +290,23 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
               </span>
             )}
 
-            {profile.linkedin && (
-              <a
-                href={profile.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] sm:text-xs transition-colors hover:border-[var(--secondary)] hover:text-[var(--secondary)]"
-              >
-                <LinkedInIcon className="text-[var(--secondary)]" />
-                <span>LinkedIn</span>
-              </a>
-            )}
-
-            {profile.github && (
-              <a
-                href={profile.github}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] sm:text-xs transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-              >
-                <GitHubIcon className="text-[var(--accent)]" />
-                <span>GitHub</span>
-              </a>
-            )}
-
-            {profile.whatsapp && (
-              <a
-                href={
-                  profile.whatsapp.startsWith('http')
-                    ? profile.whatsapp
-                    : `https://wa.me/${profile.whatsapp.replace(/\D/g, '')}`
-                }
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] sm:text-xs transition-colors hover:border-emerald-500 hover:text-emerald-500"
-              >
-                <WhatsAppIcon className="text-emerald-500" />
-                <span>WhatsApp</span>
-              </a>
-            )}
-
-            {profile.instagram && (
-              <a
-                href={profile.instagram}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] sm:text-xs transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-              >
-                <InstagramIcon className="text-[var(--accent)]" />
-                <span>Instagram</span>
-              </a>
-            )}
-
-            {profile.facebook && (
-              <a
-                href={profile.facebook}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] sm:text-xs transition-colors hover:border-blue-500 hover:text-blue-500"
-              >
-                <FacebookIcon className="text-blue-500" />
-                <span>Facebook</span>
-              </a>
-            )}
-
-            {profile.twitter && (
-              <a
-                href={profile.twitter}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] sm:text-xs transition-colors hover:border-slate-400 hover:text-slate-300"
-              >
-                <span className="font-bold text-[11px]" aria-hidden="true">𝕏</span>
-                <span>Twitter</span>
-              </a>
-            )}
-
-            {profile.youtube && (
-              <a
-                href={profile.youtube}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] sm:text-xs transition-colors hover:border-red-500 hover:text-red-500"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
-                <span>YouTube</span>
-              </a>
-            )}
-
-            {profile.discord && (
-              <a
-                href={profile.discord}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] sm:text-xs transition-colors hover:border-indigo-500 hover:text-indigo-500"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" aria-hidden="true" />
-                <span>Discord</span>
-              </a>
-            )}
+            {socialLinks.map((link, index) => {
+              const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
+              const external = isExternalSocialLink(link.url)
+              return (
+                <a
+                  key={link.id || `${link.url}-${index}`}
+                  href={link.url}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noreferrer' : undefined}
+                  aria-label={link.label}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] transition-colors hover:border-[var(--secondary)] hover:text-[var(--secondary)] sm:text-xs"
+                >
+                  <Icon size={12} aria-hidden="true" />
+                  <span>{link.label}</span>
+                </a>
+              )
+            })}
           </div>
 
           <a data-hero-enter

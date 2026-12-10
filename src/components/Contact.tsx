@@ -6,14 +6,9 @@ import axios from 'axios'
 import {
   Check,
   Copy,
-  ExternalLink,
-  GitBranch,
-  Link as LinkIcon,
   Mail,
-  MessageSquare,
   Phone,
   Send,
-  Sparkles,
 } from 'lucide-react'
 import TitleCard from './TitleCard'
 import SpotlightCard from './SpotlightCard'
@@ -23,6 +18,8 @@ import MagneticButton from './animations/MagneticButton'
 import { useSiteToast } from './SiteToast'
 import { DEFAULT_HERO_LABELS, DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
+import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
+import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 
 interface ContactProps {
   profile?: Profile | null
@@ -46,6 +43,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
     ...(profile.sectionHeadings?.contact || {}),
   }
   const resumeLabel = profile.heroLabels?.resumeButtonLabel || DEFAULT_HERO_LABELS.resumeButtonLabel
+  const socialLinks = getProfileSocialLinks(profile)
 
   const handleCopyEmail = () => {
     if (profile.email) {
@@ -163,193 +161,28 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                 </Reveal>
               )}
 
-              {profile.whatsapp && (
-                <Reveal delay={0.08}>
-                  <a
-                    href={
-                      profile.whatsapp.startsWith('http')
-                        ? profile.whatsapp
-                        : `https://wa.me/${profile.whatsapp.replace(/\D/g, '')}`
-                    }
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all hover:border-emerald-500 hover:shadow-md"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
-                      <MessageSquare size={16} />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="font-mono text-[10px] text-[var(--muted)] uppercase block">
-                        WhatsApp Chat
-                      </span>
-                      <p className="font-mono text-xs font-bold text-[var(--text)]">
-                        Instant Chat
-                      </p>
-                    </div>
-                  </a>
-                </Reveal>
-              )}
-
-              {profile.linkedin && (
-                <Reveal delay={0.1}>
-                  <a
-                    href={profile.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all hover:border-sky-500 hover:shadow-md"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-500">
-                      <LinkIcon size={16} />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="font-mono text-[10px] text-[var(--muted)] uppercase block">
-                        LinkedIn
-                      </span>
-                      <p className="font-mono text-xs font-bold text-[var(--text)]">
-                        Professional Network
-                      </p>
-                    </div>
-                  </a>
-                </Reveal>
-              )}
-
-              {profile.github && (
-                <Reveal delay={0.12}>
-                  <a
-                    href={profile.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all hover:border-[var(--accent)] hover:shadow-md"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
-                      <GitBranch size={16} />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="font-mono text-[10px] text-[var(--muted)] uppercase block">
-                        GitHub Repos
-                      </span>
-                      <p className="font-mono text-xs font-bold text-[var(--text)]">
-                        Open Source & Code
-                      </p>
-                    </div>
-                  </a>
-                </Reveal>
-              )}
-
-              {profile.instagram && (
-                <Reveal delay={0.14}>
-                  <a
-                    href={profile.instagram}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all hover:border-pink-500 hover:shadow-md"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pink-500/10 text-pink-500">
-                      <Sparkles size={16} />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="font-mono text-[10px] text-[var(--muted)] uppercase block">
-                        Instagram
-                      </span>
-                      <p className="font-mono text-xs font-bold text-[var(--text)]">
-                        Social & Updates
-                      </p>
-                    </div>
-                  </a>
-                </Reveal>
-              )}
-
-              {profile.facebook && (
-                <Reveal delay={0.16}>
-                  <a
-                    href={profile.facebook}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all hover:border-blue-500 hover:shadow-md"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-500">
-                      <ExternalLink size={16} />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="font-mono text-[10px] text-[var(--muted)] uppercase block">
-                        Facebook
-                      </span>
-                      <p className="font-mono text-xs font-bold text-[var(--text)]">
-                        Community Profile
-                      </p>
-                    </div>
-                  </a>
-                </Reveal>
-              )}
-
-              {profile.twitter && (
-                <Reveal delay={0.18}>
-                  <a
-                    href={profile.twitter}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all hover:border-slate-400 hover:shadow-md"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-500/10 text-slate-300">
-                      <span className="font-bold text-sm">𝕏</span>
-                    </div>
-                    <div className="min-w-0">
-                      <span className="font-mono text-[10px] text-[var(--muted)] uppercase block">
-                        X (Twitter)
-                      </span>
-                      <p className="font-mono text-xs font-bold text-[var(--text)]">
-                        Broadcast Stream
-                      </p>
-                    </div>
-                  </a>
-                </Reveal>
-              )}
-
-              {profile.youtube && (
-                <Reveal delay={0.2}>
-                  <a
-                    href={profile.youtube}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all hover:border-red-500 hover:shadow-md"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-500/10 text-red-500">
-                      <Sparkles size={16} />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="font-mono text-[10px] text-[var(--muted)] uppercase block">
-                        YouTube
-                      </span>
-                      <p className="font-mono text-xs font-bold text-[var(--text)]">
-                        Tech Channel
-                      </p>
-                    </div>
-                  </a>
-                </Reveal>
-              )}
-
-              {profile.discord && (
-                <Reveal delay={0.22}>
-                  <a
-                    href={profile.discord}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all hover:border-indigo-500 hover:shadow-md"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-500">
-                      <MessageSquare size={16} />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="font-mono text-[10px] text-[var(--muted)] uppercase block">
-                        Discord
-                      </span>
-                      <p className="font-mono text-xs font-bold text-[var(--text)]">
-                        Direct Server
-                      </p>
-                    </div>
-                  </a>
-                </Reveal>
-              )}
+              {socialLinks.map((link, index) => {
+                const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
+                const external = isExternalSocialLink(link.url)
+                return (
+                  <Reveal key={link.id || `${link.url}-${index}`} delay={Math.min(0.08 + index * 0.02, 0.3)}>
+                    <a
+                      href={link.url}
+                      target={external ? '_blank' : undefined}
+                      rel={external ? 'noreferrer' : undefined}
+                      className="group flex min-w-0 items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--secondary)] hover:shadow-md"
+                    >
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--secondary-soft)] text-[var(--secondary)] transition-transform duration-200 group-hover:scale-105">
+                        <Icon size={16} aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="font-mono text-[10px] text-[var(--muted)] uppercase block">{link.label}</span>
+                        <p className="font-mono text-xs font-bold text-[var(--text)] break-all">{link.url}</p>
+                      </div>
+                    </a>
+                  </Reveal>
+                )
+              })}
             </div>
 
             <div className="pt-2">

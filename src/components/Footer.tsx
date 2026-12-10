@@ -8,6 +8,7 @@ import { DEFAULT_FOOTER_CONFIG } from '@/lib/defaults'
 import { Profile } from '@/types/content'
 import { smoothScrollTo } from '@/lib/smoothScroll'
 import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
+import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
 
 interface FooterProps {
   profile?: Profile | null
@@ -22,27 +23,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
     profile?.footerConfig?.copyrightNote || DEFAULT_FOOTER_CONFIG.copyrightNote
   const statusText = profile?.footerConfig?.statusText || DEFAULT_FOOTER_CONFIG.statusText
   const currentYear = new Date().getFullYear()
-  const socialLinks = profile?.socialLinks !== undefined
-    ? profile.socialLinks.filter((link) => link.label.trim() && link.url.trim())
-    : [
-        { id: 'linkedin', label: 'LinkedIn', url: profile?.linkedin || '', icon: profile?.socialIcons?.linkedin || 'FaLinkedin' },
-        { id: 'github', label: 'GitHub', url: profile?.github || '', icon: profile?.socialIcons?.github || 'FaGithub' },
-        {
-          id: 'whatsapp',
-          label: 'WhatsApp',
-          url: profile?.whatsapp
-            ? profile.whatsapp.startsWith('http')
-              ? profile.whatsapp
-              : `https://wa.me/${profile.whatsapp.replace(/\D/g, '')}`
-            : '',
-          icon: profile?.socialIcons?.whatsapp || 'FaWhatsapp',
-        },
-        { id: 'instagram', label: 'Instagram', url: profile?.instagram || '', icon: profile?.socialIcons?.instagram || 'FaInstagram' },
-        { id: 'facebook', label: 'Facebook', url: profile?.facebook || '', icon: profile?.socialIcons?.facebook || 'FaFacebook' },
-        { id: 'twitter', label: 'X / Twitter', url: profile?.twitter || '', icon: profile?.socialIcons?.twitter || 'FaXTwitter' },
-        { id: 'youtube', label: 'YouTube', url: profile?.youtube || '', icon: profile?.socialIcons?.youtube || 'FaYoutube' },
-        { id: 'discord', label: 'Discord', url: profile?.discord || '', icon: profile?.socialIcons?.discord || 'FaDiscord' },
-      ].filter((link) => link.url.trim())
+  const socialLinks = getProfileSocialLinks(profile)
 
   const scrollToTop = () => {
     smoothScrollTo(0)
@@ -74,7 +55,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
           <div className="grid w-full grid-cols-2 min-[400px]:grid-cols-3 sm:flex sm:w-auto sm:flex-wrap items-center justify-center gap-2 text-xs font-mono">
             {socialLinks.map((link) => {
               const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
-              const external = /^https?:\/\//i.test(link.url)
+              const external = isExternalSocialLink(link.url)
               return (
                 <a
                   key={link.id}

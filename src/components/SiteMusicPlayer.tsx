@@ -90,6 +90,28 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
     return () => { cancelled = true }
   }, [enabled, source, sessionPaused])
 
+  useEffect(() => {
+    if (!autoplayBlocked || !enabled || !source || sessionPaused) return
+
+    const resumeFromGesture = () => {
+      const audio = audioRef.current
+      if (!audio || !audio.paused) return
+      audio.play().then(() => {
+        setAutoplayBlocked(false)
+        setError(false)
+      }).catch(() => {
+        // Some browsers continue to require the explicit player button.
+      })
+    }
+
+    window.addEventListener('pointerdown', resumeFromGesture, { once: true, capture: true })
+    window.addEventListener('keydown', resumeFromGesture, { once: true, capture: true })
+    return () => {
+      window.removeEventListener('pointerdown', resumeFromGesture, true)
+      window.removeEventListener('keydown', resumeFromGesture, true)
+    }
+  }, [autoplayBlocked, enabled, source, sessionPaused])
+
   if (!enabled) return null
 
   const title = config?.title?.trim() || 'Featured track'
@@ -135,7 +157,8 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
         <audio
           ref={audioRef}
           src={source}
-          preload="none"
+          autoPlay
+          preload="auto"
           loop
           onPlay={() => { setPlaying(true); setError(false) }}
           onPause={() => setPlaying(false)}

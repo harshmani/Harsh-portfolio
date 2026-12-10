@@ -16,6 +16,7 @@ import {
   Printer,
   Sparkles,
 } from 'lucide-react'
+import { getProfileSocialLinks } from '@/lib/profileSocialLinks'
 import {
   AchievementItem,
   ExperienceItem,
@@ -261,16 +262,11 @@ export default function ResumePrintClient({
                 )}
               </div>
               <div className="flex flex-wrap sm:justify-end items-center gap-3 text-[11px]">
-                {profile?.github && (
-                  <a href={profile.github} className="inline-flex items-center gap-1 text-slate-700 hover:underline">
-                    <Globe size={10} /> GitHub
+                {getProfileSocialLinks(profile).map((link, index) => (
+                  <a key={link.id || `${link.url}-${index}`} href={link.url} className="inline-flex items-center gap-1 text-slate-700 hover:underline">
+                    <Globe size={10} /> {link.label}
                   </a>
-                )}
-                {profile?.linkedin && (
-                  <a href={profile.linkedin} className="inline-flex items-center gap-1 text-slate-700 hover:underline">
-                    <Globe size={10} /> LinkedIn
-                  </a>
-                )}
+                ))}
                 {profile?.siteUrl && (
                   <a href={profile.siteUrl} className="inline-flex items-center gap-1 text-slate-700 hover:underline">
                     Portfolio
