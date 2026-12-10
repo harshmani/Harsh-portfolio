@@ -20,26 +20,7 @@ import { useSiteToast } from './SiteToast'
 import { DEFAULT_HERO_LABELS, DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
 import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
-import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
-
-const SOCIAL_ACCENT_COLORS: Record<string, string> = {
-  FaLinkedin: '#0a66c2',
-  FaGithub: '#8b949e',
-  FaWhatsapp: '#25d366',
-  FaInstagram: '#e4405f',
-  FaFacebook: '#1877f2',
-  FaXTwitter: '#e7e9ea',
-  FaYoutube: '#ff0033',
-  FaDiscord: '#5865f2',
-  FaTelegram: '#26a5e4',
-  FaTwitch: '#9146ff',
-  FaDribbble: '#ea4c89',
-  FaBehance: '#1769ff',
-  FaStackOverflow: '#f48024',
-  FaMedium: '#e7e9ea',
-  FaEnvelope: '#38bdf8',
-  FaGlobe: '#38bdf8',
-}
+import { SOCIAL_ICON_COLORS, SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 
 interface ContactProps {
   profile?: Profile | null
@@ -183,7 +164,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
 
               {socialLinks.map((link, index) => {
                 const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
-                const accent = SOCIAL_ACCENT_COLORS[link.icon] || SOCIAL_ACCENT_COLORS.FaGlobe
+                const accent = SOCIAL_ICON_COLORS[link.icon] || SOCIAL_ICON_COLORS.FaGlobe
                 const external = isExternalSocialLink(link.url)
                 return (
                   <Reveal key={link.id || `${link.url}-${index}`} delay={Math.min(0.08 + index * 0.02, 0.3)}>

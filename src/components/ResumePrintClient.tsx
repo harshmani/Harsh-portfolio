@@ -8,7 +8,6 @@ import {
   Check,
   Copy,
   Download,
-  Globe,
   Layers,
   Mail,
   MapPin,
@@ -17,6 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { getProfileSocialLinks } from '@/lib/profileSocialLinks'
+import { SOCIAL_ICON_COLORS, SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 import {
   AchievementItem,
   ExperienceItem,
@@ -262,11 +262,15 @@ export default function ResumePrintClient({
                 )}
               </div>
               <div className="flex flex-wrap sm:justify-end items-center gap-3 text-[11px]">
-                {getProfileSocialLinks(profile).map((link, index) => (
-                  <a key={link.id || `${link.url}-${index}`} href={link.url} className="inline-flex items-center gap-1 text-slate-700 hover:underline">
-                    <Globe size={10} /> {link.label}
-                  </a>
-                ))}
+                {getProfileSocialLinks(profile).map((link, index) => {
+                  const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
+                  const iconColor = SOCIAL_ICON_COLORS[link.icon] || SOCIAL_ICON_COLORS.FaGlobe
+                  return (
+                    <a key={link.id || `${link.url}-${index}`} href={link.url} className="inline-flex items-center gap-1 text-slate-700 hover:underline">
+                      <Icon size={10} style={{ color: iconColor }} /> {link.label}
+                    </a>
+                  )
+                })}
                 {profile?.siteUrl && (
                   <a href={profile.siteUrl} className="inline-flex items-center gap-1 text-slate-700 hover:underline">
                     Portfolio

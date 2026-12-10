@@ -55,3 +55,22 @@ export const SOCIAL_ICON_OPTIONS = [
   { value: 'FaGlobe', label: 'Website' },
   { value: 'FaEnvelope', label: 'Email' },
 ] as const
+
+export const SOCIAL_ICON_COLORS: Record<string, string> = {
+  FaLinkedin: '#0a66c2',
+  FaGithub: '#8b949e',
+  FaWhatsapp: '#25d366',
+  FaInstagram: '#e4405f',
+  FaFacebook: '#1877f2',
+  FaXTwitter: '#e7e9ea',
+  FaYoutube: '#ff0033',
+  FaDiscord: '#5865f2',
+  FaTelegram: '#26a5e4',
+  FaTwitch: '#9146ff',
+  FaDribbble: '#ea4c89',
+  FaBehance: '#1769ff',
+  FaStackOverflow: '#f48024',
+  FaMedium: '#e7e9ea',
+  FaEnvelope: '#38bdf8',
+  FaGlobe: '#38bdf8',
+}

@@ -22,7 +22,7 @@ import { scrollToSection } from '@/lib/scrollToSection'
 import { gsap, registerGsapMotion, SplitText, useGSAP } from '@/lib/gsapMotion'
 import { useAppSelector } from '@/store/hooks'
 import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
-import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
+import { SOCIAL_ICON_COLORS, SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 
 const CosmicThreeAccent = dynamic(() => import('./CosmicThreeAccent'), { ssr: false })
 
@@ -292,6 +292,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
 
             {socialLinks.map((link, index) => {
               const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
+              const iconColor = SOCIAL_ICON_COLORS[link.icon] || SOCIAL_ICON_COLORS.FaGlobe
               const external = isExternalSocialLink(link.url)
               return (
                 <a
@@ -302,7 +303,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
                   aria-label={link.label}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] transition-colors hover:border-[var(--secondary)] hover:text-[var(--secondary)] sm:text-xs"
                 >
-                  <Icon size={12} aria-hidden="true" />
+                  <Icon size={12} aria-hidden="true" style={{ color: iconColor }} />
                   <span>{link.label}</span>
                 </a>
               )

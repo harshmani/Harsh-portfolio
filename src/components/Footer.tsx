@@ -7,7 +7,7 @@ import MagneticButton from './animations/MagneticButton'
 import { DEFAULT_FOOTER_CONFIG } from '@/lib/defaults'
 import { Profile } from '@/types/content'
 import { smoothScrollTo } from '@/lib/smoothScroll'
-import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
+import { SOCIAL_ICON_COLORS, SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
 
 interface FooterProps {
@@ -55,6 +55,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
           <div className="grid w-full grid-cols-2 min-[400px]:grid-cols-3 sm:flex sm:w-auto sm:flex-wrap items-center justify-center gap-2 text-xs font-mono">
             {socialLinks.map((link) => {
               const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
+              const iconColor = SOCIAL_ICON_COLORS[link.icon] || SOCIAL_ICON_COLORS.FaGlobe
               const external = isExternalSocialLink(link.url)
               return (
                 <a
@@ -66,7 +67,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                   title={link.label}
                   className="flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--secondary)] transition-all"
                 >
-                  <Icon size={16} aria-hidden="true" />
+                  <Icon size={16} aria-hidden="true" style={{ color: iconColor }} />
                   <span>{link.label}</span>
                 </a>
               )
