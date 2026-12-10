@@ -177,7 +177,7 @@ export interface SocialLink {
 export interface MusicConfig {
   enabled: boolean
   title: string
-  youtubeUrl: string
+  audioUrl: string
 }
 
 export interface Profile {

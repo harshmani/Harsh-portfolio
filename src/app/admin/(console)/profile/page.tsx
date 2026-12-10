@@ -71,6 +71,7 @@ export default function AdminProfilePage(): ReactElement {
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadingFavicon, setUploadingFavicon] = useState(false)
+  const [uploadingMusic, setUploadingMusic] = useState(false)
   const [dirty, setDirty] = useState(false)
   const { message } = App.useApp()
 
@@ -95,9 +96,9 @@ export default function AdminProfilePage(): ReactElement {
             cursorHoverColor: profile.themeConfig?.cursorHoverColor || '#0284c7',
           },
           musicConfig: {
-            enabled: profile.musicConfig?.enabled ?? false,
+            enabled: profile.musicConfig?.enabled ?? true,
             title: profile.musicConfig?.title || 'Featured track',
-            youtubeUrl: profile.musicConfig?.youtubeUrl || '',
+            audioUrl: profile.musicConfig?.audioUrl || '',
           },
           heroLabels: { ...DEFAULT_HERO_LABELS, ...(profile.heroLabels || {}) },
           aboutLabels: { ...DEFAULT_ABOUT_LABELS, ...(profile.aboutLabels || {}) },
@@ -675,9 +676,9 @@ export default function AdminProfilePage(): ReactElement {
 
       <Card title="Portfolio Music Player" className="mb-5">
         <p className="mb-4 text-sm text-[var(--muted)]">
-          Choose the YouTube track visitors can open from the floating stereo disc. Playback starts only after a visitor interacts with the player.
+          Upload an audio track or paste a direct audio file URL. YouTube watch links are videos and cannot be used as an audio-only track here. Click Save Profile Changes after uploading.
         </p>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Form.Item
             name={['musicConfig', 'enabled']}
             label="Show Music Disc on Site"
@@ -688,8 +689,36 @@ export default function AdminProfilePage(): ReactElement {
           <Form.Item name={['musicConfig', 'title']} label="Track Label">
             <Input placeholder="Featured track" maxLength={80} />
           </Form.Item>
-          <Form.Item name={['musicConfig', 'youtubeUrl']} label="YouTube Music URL">
-            <Input placeholder="https://www.youtube.com/watch?v=..." />
+          <Form.Item name={['musicConfig', 'audioUrl']} label="Audio File URL / Path">
+            <Input placeholder="/api/uploads/your-track.mp3 or https://.../track.mp3" />
+          </Form.Item>
+          <Form.Item label="Upload Music File" extra="MP3, M4A, OGG, WAV, AAC, or WebM audio · max 20 MB">
+            <Upload
+              accept="audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/x-wav,audio/aac,audio/webm,.mp3,.m4a,.ogg,.wav,.aac,.webm"
+              showUploadList={false}
+              customRequest={async (options: CustomRequestOption) => {
+                const { file, onSuccess, onError } = options
+                setUploadingMusic(true)
+                const body = new FormData()
+                body.append('file', file as Blob)
+                try {
+                  const { data } = await adminClient(token).post<{ url: string }>(
+                    '/api/admin/upload', body, { headers: { 'Content-Type': 'multipart/form-data' } },
+                  )
+                  form.setFieldValue(['musicConfig', 'audioUrl'], data.url)
+                  setDirty(true)
+                  message.success('Music uploaded — save profile changes to publish')
+                  onSuccess?.('ok')
+                } catch (err) {
+                  message.error('Music upload failed')
+                  onError?.(err as Error)
+                } finally {
+                  setUploadingMusic(false)
+                }
+              }}
+            >
+              <Button icon={<UploadOutlined />} loading={uploadingMusic}>Upload Audio</Button>
+            </Upload>
           </Form.Item>
         </div>
       </Card>

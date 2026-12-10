@@ -6,8 +6,10 @@ import { getAuthenticatedAdmin } from '@/lib/server/auth'
 import { checkRateLimit } from '@/lib/server/rateLimit'
 
 const IMAGES_DIR = path.join(process.cwd(), 'uploads', 'images')
+const AUDIO_DIR = path.join(process.cwd(), 'uploads', 'audio')
 const MAX_IMG_BYTES = 5 * 1024 * 1024
-const ALLOWED_TYPES: Record<string, string> = {
+const MAX_AUDIO_BYTES = 20 * 1024 * 1024
+const ALLOWED_IMAGE_TYPES: Record<string, string> = {
   'image/jpeg': '.jpg',
   'image/jpg': '.jpg',
   'image/png': '.png',
@@ -15,6 +17,16 @@ const ALLOWED_TYPES: Record<string, string> = {
   'image/gif': '.gif',
   'image/x-icon': '.ico',
   'image/vnd.microsoft.icon': '.ico',
+}
+const ALLOWED_AUDIO_TYPES: Record<string, string> = {
+  'audio/mpeg': '.mp3',
+  'audio/mp4': '.m4a',
+  'audio/x-m4a': '.m4a',
+  'audio/aac': '.aac',
+  'audio/ogg': '.ogg',
+  'audio/wav': '.wav',
+  'audio/x-wav': '.wav',
+  'audio/webm': '.webm',
 }
 
 export async function POST(req: NextRequest) {
@@ -35,22 +47,24 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No image file provided.' }, { status: 400 })
     }
 
-    const ext = ALLOWED_TYPES[file.type]
+    const isAudio = Boolean(ALLOWED_AUDIO_TYPES[file.type])
+    const ext = (isAudio ? ALLOWED_AUDIO_TYPES : ALLOWED_IMAGE_TYPES)[file.type]
     if (!ext) {
       return NextResponse.json(
-        { error: 'Image must be JPG, PNG, WebP, GIF, or ICO.' },
+        { error: 'Upload a supported image or audio file (MP3, M4A, AAC, OGG, WAV, WebM).' },
         { status: 400 },
       )
     }
 
-    if (file.size > MAX_IMG_BYTES) {
-      return NextResponse.json({ error: 'Image must be under 5 MB.' }, { status: 400 })
+    if (file.size > (isAudio ? MAX_AUDIO_BYTES : MAX_IMG_BYTES)) {
+      return NextResponse.json({ error: isAudio ? 'Audio must be under 20 MB.' : 'Image must be under 5 MB.' }, { status: 400 })
     }
 
-    if (!fs.existsSync(IMAGES_DIR)) fs.mkdirSync(IMAGES_DIR, { recursive: true })
+    const targetDir = isAudio ? AUDIO_DIR : IMAGES_DIR
+    if (!fs.existsSync(targetDir)) fs.mkdirSync(targetDir, { recursive: true })
     const filename = `${crypto.randomUUID()}${ext}`
     const buffer = Buffer.from(await file.arrayBuffer())
-    fs.writeFileSync(path.join(IMAGES_DIR, filename), buffer)
+    fs.writeFileSync(path.join(targetDir, filename), buffer)
 
     return NextResponse.json({
       ok: true,

@@ -10,7 +10,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
 
   useGSAP(
     () => {
-      if (lowFx) return
+      if (lowFx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
       registerGsapMotion()
 
@@ -28,8 +28,8 @@ export default function PortfolioScrollEffects(): ReactElement | null {
             {
               scaleX: 1,
               autoAlpha: 1,
-              duration: 0.65,
-              ease: 'power3.out',
+              duration: 0.6,
+              ease: 'expo.out',
               clearProps: 'transform,opacity,visibility',
             },
           )
@@ -37,12 +37,12 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         if (center) {
           tl.fromTo(
             center,
-            { scale: 0.9, autoAlpha: 0 },
+            { scale: 0.96, autoAlpha: 0 },
             {
               scale: 1,
               autoAlpha: 1,
-              duration: 0.45,
-              ease: 'back.out(1.4)',
+              duration: 0.4,
+              ease: 'expo.out',
               clearProps: 'transform,opacity,visibility',
             },
             '-=0.45',
@@ -54,13 +54,12 @@ export default function PortfolioScrollEffects(): ReactElement | null {
       gsap.utils.toArray<HTMLElement>('main [data-scroll-bar]').forEach((bar) => {
         gsap.fromTo(
           bar,
-          { autoAlpha: 0, y: 18, scale: 0.985 },
+          { autoAlpha: 0, y: 24 },
           {
             autoAlpha: 1,
             y: 0,
-            scale: 1,
-            duration: 0.62,
-            ease: 'power3.out',
+            duration: 0.6,
+            ease: 'expo.out',
             clearProps: 'transform,opacity,visibility',
             scrollTrigger: { trigger: bar, start: 'top 90%', once: true },
           },
@@ -72,14 +71,13 @@ export default function PortfolioScrollEffects(): ReactElement | null {
       if (skillMapNodes.length) {
         gsap.fromTo(
           skillMapNodes,
-          { autoAlpha: 0, y: 12, scale: 0.94 },
+          { autoAlpha: 0, y: 24 },
           {
             autoAlpha: 1,
             y: 0,
-            scale: 1,
-            duration: 0.45,
-            stagger: 0.055,
-            ease: 'back.out(1.3)',
+            duration: 0.6,
+            stagger: 0.06,
+            ease: 'expo.out',
             clearProps: 'transform,opacity,visibility',
             scrollTrigger: {
               trigger: skillMapNodes[0],
@@ -114,12 +112,12 @@ export default function PortfolioScrollEffects(): ReactElement | null {
       gsap.utils.toArray<HTMLElement>('main [data-experience-dot]').forEach((dot) => {
         gsap.fromTo(
           dot,
-          { scale: 0, autoAlpha: 0 },
+          { y: 16, autoAlpha: 0 },
           {
-            scale: 1,
             autoAlpha: 1,
-            duration: 0.48,
-            ease: 'back.out(1.7)',
+            y: 0,
+            duration: 0.6,
+            ease: 'expo.out',
             clearProps: 'transform,opacity,visibility',
             scrollTrigger: { trigger: dot, start: 'top 88%', once: true },
           },
@@ -131,38 +129,18 @@ export default function PortfolioScrollEffects(): ReactElement | null {
       animatedCards.forEach((card, idx) => {
         gsap.fromTo(
           card,
-          { autoAlpha: 0, y: 24, scale: 0.978 },
+          { autoAlpha: 0, y: 24 },
           {
             autoAlpha: 1,
             y: 0,
-            scale: 1,
-            duration: 0.68,
+            duration: 0.6,
             delay: (idx % 3) * 0.05,
-            ease: 'power3.out',
+            ease: 'expo.out',
             clearProps: 'transform,opacity,visibility',
             scrollTrigger: { trigger: card, start: 'top 92%', once: true },
           },
         )
       })
-
-      // 6. Footer links & status reveal
-      const footer = document.querySelector<HTMLElement>('footer')
-      const footerItems = footer?.querySelectorAll<HTMLElement>('a, button, p')
-      if (footer && footerItems?.length) {
-        gsap.fromTo(
-          footerItems,
-          { autoAlpha: 0, y: 12 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.52,
-            stagger: 0.045,
-            ease: 'power2.out',
-            clearProps: 'transform,opacity,visibility',
-            scrollTrigger: { trigger: footer, start: 'top 94%', once: true },
-          },
-        )
-      }
     },
     { dependencies: [lowFx], revertOnUpdate: true },
   )
