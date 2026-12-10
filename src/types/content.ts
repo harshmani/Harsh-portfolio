@@ -178,6 +178,7 @@ export interface MusicConfig {
   enabled: boolean
   title: string
   audioUrl: string
+  volume?: number
 }
 
 export interface Profile {

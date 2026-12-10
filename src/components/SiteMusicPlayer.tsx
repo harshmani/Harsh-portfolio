@@ -23,6 +23,10 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
   const [error, setError] = useState(false)
   const source = getAudioSource(config?.audioUrl || '')
   const enabled = config?.enabled === true
+  const configuredVolume = typeof config?.volume === 'number' && Number.isFinite(config.volume)
+    ? config.volume
+    : 45
+  const volume = Math.max(0, Math.min(100, configuredVolume)) / 100
 
   useEffect(() => {
     const audio = audioRef.current
@@ -33,6 +37,10 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
     setPlaying(false)
     setError(false)
   }, [source])
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume
+  }, [source, volume])
 
   if (!enabled) return null
 

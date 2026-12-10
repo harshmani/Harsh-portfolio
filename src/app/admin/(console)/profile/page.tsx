@@ -14,6 +14,7 @@ import {
   Collapse,
   ColorPicker,
   Switch,
+  Slider,
 } from 'antd'
 import type { UploadProps } from 'antd'
 import { SaveOutlined, PlusOutlined, DeleteOutlined, UploadOutlined } from '@ant-design/icons'
@@ -99,6 +100,7 @@ export default function AdminProfilePage(): ReactElement {
             enabled: profile.musicConfig?.enabled ?? true,
             title: profile.musicConfig?.title || 'Featured track',
             audioUrl: profile.musicConfig?.audioUrl || '',
+            volume: profile.musicConfig?.volume ?? 45,
           },
           heroLabels: { ...DEFAULT_HERO_LABELS, ...(profile.heroLabels || {}) },
           aboutLabels: { ...DEFAULT_ABOUT_LABELS, ...(profile.aboutLabels || {}) },
@@ -691,6 +693,13 @@ export default function AdminProfilePage(): ReactElement {
           </Form.Item>
           <Form.Item name={['musicConfig', 'audioUrl']} label="Audio File URL / Path">
             <Input placeholder="/api/uploads/your-track.mp3 or https://.../track.mp3" />
+          </Form.Item>
+          <Form.Item
+            name={['musicConfig', 'volume']}
+            label="Site Playback Volume"
+            extra="Default volume for visitors (0–100%). Visitors can still adjust their device volume."
+          >
+            <Slider min={0} max={100} step={1} marks={{ 0: '0%', 50: '50%', 100: '100%' }} />
           </Form.Item>
           <Form.Item label="Upload Music File" extra="MP3, M4A, OGG, WAV, AAC, or WebM audio · max 20 MB">
             <Upload
