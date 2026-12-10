@@ -157,7 +157,6 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
         <audio
           ref={audioRef}
           src={source}
-          autoPlay
           preload="auto"
           loop
           onPlay={() => { setPlaying(true); setError(false) }}
