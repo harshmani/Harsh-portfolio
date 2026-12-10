@@ -1,6 +1,7 @@
 'use client'
 
 import { FormEvent, useState, ReactElement } from 'react'
+import type { CSSProperties } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import axios from 'axios'
 import {
@@ -20,6 +21,25 @@ import { DEFAULT_HERO_LABELS, DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
 import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
 import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
+
+const SOCIAL_ACCENT_COLORS: Record<string, string> = {
+  FaLinkedin: '#0a66c2',
+  FaGithub: '#8b949e',
+  FaWhatsapp: '#25d366',
+  FaInstagram: '#e4405f',
+  FaFacebook: '#1877f2',
+  FaXTwitter: '#e7e9ea',
+  FaYoutube: '#ff0033',
+  FaDiscord: '#5865f2',
+  FaTelegram: '#26a5e4',
+  FaTwitch: '#9146ff',
+  FaDribbble: '#ea4c89',
+  FaBehance: '#1769ff',
+  FaStackOverflow: '#f48024',
+  FaMedium: '#e7e9ea',
+  FaEnvelope: '#38bdf8',
+  FaGlobe: '#38bdf8',
+}
 
 interface ContactProps {
   profile?: Profile | null
@@ -163,6 +183,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
 
               {socialLinks.map((link, index) => {
                 const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
+                const accent = SOCIAL_ACCENT_COLORS[link.icon] || SOCIAL_ACCENT_COLORS.FaGlobe
                 const external = isExternalSocialLink(link.url)
                 return (
                   <Reveal key={link.id || `${link.url}-${index}`} delay={Math.min(0.08 + index * 0.02, 0.3)}>
@@ -170,15 +191,15 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                       href={link.url}
                       target={external ? '_blank' : undefined}
                       rel={external ? 'noreferrer' : undefined}
-                      aria-label={`Open ${link.label}`}
-                      className="group flex min-w-0 items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--secondary)] hover:shadow-md"
+                      aria-label={link.label}
+                      style={{ '--social-accent': accent } as CSSProperties}
+                      className="group flex min-w-0 items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--social-accent)] hover:shadow-md"
                     >
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--secondary-soft)] text-[var(--secondary)] transition-transform duration-200 group-hover:scale-105">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-105" style={{ color: accent, backgroundColor: `${accent}24` }}>
                         <Icon size={16} aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
-                        <span className="font-mono text-[10px] text-[var(--muted)] uppercase block">{link.label}</span>
-                        <p className="font-mono text-xs font-bold text-[var(--text)]">Open profile <span aria-hidden="true">↗</span></p>
+                        <span className="font-mono text-sm font-bold text-[var(--text)] transition-colors group-hover:text-[var(--social-accent)]">{link.label}</span>
                       </div>
                     </a>
                   </Reveal>
