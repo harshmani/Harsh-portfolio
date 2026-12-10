@@ -3,6 +3,7 @@
 import { FormEvent, ReactElement, useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { PublicContent } from '@/types/content'
+import { getProfileEmails, getProfilePhoneNumbers } from '@/lib/profileContacts'
 
 interface DeveloperTerminalProps { open: boolean; onClose: () => void; content: PublicContent }
 type Line = { kind: 'command' | 'output'; text: string }
@@ -37,7 +38,7 @@ export default function DeveloperTerminal({ open, onClose, content }: DeveloperT
       skills: skills.join(' · ') || 'No skills are listed yet.',
       projects: projects.map((project) => `• ${project.title} — ${project.subtitle}`).join('\n') || 'No projects are listed yet.',
       experience: content.experience.map((item) => `• ${item.role} · ${item.company} (${item.start} — ${item.end})\n  ${item.bullets[0] || ''}`).join('\n') || 'No experience entries are listed yet.',
-      contact: `${profile?.email || ''}${profile?.phone ? ` · ${profile.phone}` : ''}${profile?.location ? ` · ${profile.location}` : ''}`,
+      contact: `${[...getProfileEmails(profile), ...getProfilePhoneNumbers(profile), profile?.location || ''].filter(Boolean).join(' · ')}`,
     }
     if (command === 'clear') setLines([])
     else setLines((current) => [...current, { kind: 'command', text: command }, { kind: 'output', text: output[command] || `Command not found: ${command}. Type help to see commands.` }])

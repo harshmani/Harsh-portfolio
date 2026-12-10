@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { getProfileSocialLinks } from '@/lib/profileSocialLinks'
+import { getProfileEmails, getProfilePhoneNumbers } from '@/lib/profileContacts'
 import { SOCIAL_ICON_COLORS, SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 import {
   AchievementItem,
@@ -241,20 +242,18 @@ export default function ResumePrintClient({
               </p>
             </div>
             <div className="text-xs font-mono text-slate-600 space-y-1 sm:text-right">
-              {profile?.email && (
-                <div className="flex sm:justify-end items-center gap-1.5">
+              {getProfileEmails(profile).map((email) => (
+                <div key={email} className="flex sm:justify-end items-center gap-1.5">
                   <Mail size={11} />
-                  <a href={`mailto:${profile.email}`} className="hover:underline text-slate-800">
-                    {profile.email}
-                  </a>
+                  <a href={`mailto:${email}`} className="hover:underline text-slate-800">{email}</a>
                 </div>
-              )}
+              ))}
               <div className="flex flex-wrap sm:justify-end items-center gap-3">
-                {profile?.phone && (
-                  <span className="inline-flex items-center gap-1">
-                    <Phone size={11} /> {profile.phone}
-                  </span>
-                )}
+                {getProfilePhoneNumbers(profile).map((phone, index) => (
+                  <a key={`${phone}-${index}`} href={`tel:${phone}`} className="inline-flex items-center gap-1 text-slate-700 hover:underline">
+                    <Phone size={11} /> {phone}
+                  </a>
+                ))}
                 {profile?.location && (
                   <span className="inline-flex items-center gap-1">
                     <MapPin size={11} /> {profile.location}

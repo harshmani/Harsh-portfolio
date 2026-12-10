@@ -21,13 +21,14 @@ import { DEFAULT_HERO_LABELS, DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
 import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
 import { SOCIAL_ICON_COLORS, SOCIAL_ICON_MAP } from '@/lib/socialIcons'
+import { getProfileEmails, getProfilePhoneNumbers } from '@/lib/profileContacts'
 
 interface ContactProps {
   profile?: Profile | null
 }
 
 export default function Contact({ profile }: ContactProps): ReactElement | null {
-  const [copied, setCopied] = useState(false)
+  const [copiedEmail, setCopiedEmail] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [subject, setSubject] = useState('')
@@ -45,13 +46,15 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
   }
   const resumeLabel = profile.heroLabels?.resumeButtonLabel || DEFAULT_HERO_LABELS.resumeButtonLabel
   const socialLinks = getProfileSocialLinks(profile)
+  const emails = getProfileEmails(profile)
+  const phoneNumbers = getProfilePhoneNumbers(profile)
 
-  const handleCopyEmail = () => {
-    if (profile.email) {
-      navigator.clipboard.writeText(profile.email)
-      setCopied(true)
+  const handleCopyEmail = (address: string) => {
+    if (address) {
+      navigator.clipboard.writeText(address)
+      setCopiedEmail(address)
       showToast('Email address copied!')
-      setTimeout(() => setCopied(false), 2500)
+      setTimeout(() => setCopiedEmail(''), 2500)
     }
   }
 
@@ -102,49 +105,42 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
         <div className="grid gap-5 lg:grid-cols-2">
           {/* Left: Quick Contact Links */}
           <div className="space-y-3.5">
-            <Reveal>
+            {emails.length > 0 && <Reveal>
               <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-start gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--line-glow)]">
                       <Mail size={18} />
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <span className="font-mono text-[10px] font-bold text-[var(--muted)] uppercase tracking-wider block">
-                        Direct Email Address
+                        {emails.length > 1 ? 'Email Addresses' : 'Direct Email Address'}
                       </span>
-                      <p className="font-display text-sm sm:text-[0.95rem] font-semibold text-[var(--text)] break-all">
-                        {profile.email}
-                      </p>
+                      <div className="mt-2 space-y-2">
+                        {emails.map((address) => (
+                          <div key={address} className="flex flex-wrap items-center justify-between gap-2">
+                            <a href={`mailto:${address}`} className="font-display text-sm sm:text-[0.95rem] font-semibold text-[var(--text)] break-all hover:text-[var(--accent)]">
+                              {address}
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyEmail(address)}
+                              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all"
+                            >
+                              {copiedEmail === address ? <><Check size={13} className="text-emerald-500" /><span className="text-emerald-500">Copied!</span></> : <><Copy size={13} /><span>Copy</span></>}
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all"
-                  >
-                    {copied ? (
-                      <>
-                        <Check size={13} className="text-emerald-500" />
-                        <span className="text-emerald-500">Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={13} />
-                        <span>Copy Email</span>
-                      </>
-                    )}
-                  </button>
                 </div>
               </SpotlightCard>
-            </Reveal>
+            </Reveal>}
 
             <div className="grid gap-3 grid-cols-1 sm:grid-cols-2">
-              {profile.phone && (
-                <Reveal delay={0.05}>
+              {phoneNumbers.map((phone, index) => (
+                <Reveal key={`${phone}-${index}`} delay={Math.min(0.05 + index * 0.03, 0.2)}>
                   <a
-                    href={`tel:${profile.phone}`}
+                    href={`tel:${phone}`}
                     className="group flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--secondary)] hover:shadow-md"
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--secondary-soft)] text-[var(--secondary)] transition-transform duration-200 group-hover:scale-105">
@@ -152,15 +148,15 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                     </div>
                     <div className="min-w-0">
                       <span className="font-mono text-[10px] text-[var(--muted)] uppercase block">
-                        Direct Phone
+                        {phoneNumbers.length > 1 ? `Phone ${index + 1}` : 'Direct Phone'}
                       </span>
                       <p className="font-mono text-xs font-bold text-[var(--text)] truncate">
-                        {profile.phone}
+                        {phone}
                       </p>
                     </div>
                   </a>
                 </Reveal>
-              )}
+              ))}
 
               {socialLinks.map((link, index) => {
                 const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe

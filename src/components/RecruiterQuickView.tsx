@@ -3,6 +3,7 @@
 import { ReactElement, useEffect } from 'react'
 import { ArrowDownToLine, ArrowUpRight, Mail, MapPin, Phone, X } from 'lucide-react'
 import { PublicContent } from '@/types/content'
+import { getProfileEmails, getProfilePhoneNumbers } from '@/lib/profileContacts'
 
 interface RecruiterQuickViewProps { open: boolean; onClose: () => void; content: PublicContent }
 
@@ -27,8 +28,8 @@ export default function RecruiterQuickView({ open, onClose, content }: Recruiter
         </header>
         <div className="mt-5 flex flex-wrap gap-2 text-xs [&>a]:min-h-10 [&>a]:max-w-full [&>a]:break-all">
           {profile?.location && <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-2"><MapPin size={13}/>{profile.location}</span>}
-          {profile?.email && <a className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-2 hover:border-[var(--accent)]" href={`mailto:${profile.email}`}><Mail size={13}/>{profile.email}</a>}
-          {profile?.phone && <a className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-2 hover:border-[var(--accent)]" href={`tel:${profile.phone}`}><Phone size={13}/>{profile.phone}</a>}
+          {getProfileEmails(profile).map((email) => <a key={email} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-2 hover:border-[var(--accent)]" href={`mailto:${email}`}><Mail size={13}/>{email}</a>)}
+          {getProfilePhoneNumbers(profile).map((phone, index) => <a key={`${phone}-${index}`} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-2 hover:border-[var(--accent)]" href={`tel:${phone}`}><Phone size={13}/>{phone}</a>)}
           <a className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-2 font-bold text-white" href="/api/resume"><ArrowDownToLine size={14}/>Download CV</a>
           <a className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-2 hover:border-[var(--accent)]" href="/resume">Live resume <ArrowUpRight size={13}/></a>
         </div>

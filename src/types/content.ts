@@ -191,6 +191,8 @@ export interface Profile {
   animeLogged: string
   email: string
   phone: string
+  emails?: string[]
+  phoneNumbers?: string[]
   whatsapp: string
   location: string
   portraitImage: string

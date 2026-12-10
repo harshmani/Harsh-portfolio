@@ -113,6 +113,8 @@ export default function AdminProfilePage(): ReactElement {
             ...ed,
             id: ed.id || crypto.randomUUID(),
           })),
+          emails: Array.isArray(profile.emails) ? profile.emails : profile.email ? [profile.email] : [],
+          phoneNumbers: Array.isArray(profile.phoneNumbers) ? profile.phoneNumbers : profile.phone ? [profile.phone] : [],
           socialLinks: Array.isArray(profile.socialLinks)
             ? profile.socialLinks
             : getLegacySocialLinks(profile),
@@ -130,6 +132,10 @@ export default function AdminProfilePage(): ReactElement {
       const payload: Profile = {
         ...existing,
         ...values,
+        emails: (values.emails || []).map((email) => email.trim()).filter(Boolean),
+        phoneNumbers: (values.phoneNumbers || []).map((phone) => phone.trim()).filter(Boolean),
+        email: (values.emails || []).map((email) => email.trim()).find(Boolean) || '',
+        phone: (values.phoneNumbers || []).map((phone) => phone.trim()).find(Boolean) || '',
         education: (values.education || []).filter((ed) => ed.degree?.trim()),
         socialLinks: (values.socialLinks || [])
           .map((item, index) => ({
@@ -454,9 +460,39 @@ export default function AdminProfilePage(): ReactElement {
             </>
           )}
         </Form.List>
-        <div className="mt-5 grid gap-4 border-t border-[var(--line)] pt-4 sm:grid-cols-2">
-          <Form.Item name="email" label="Email Address"><Input placeholder="harshmanis025@gmail.com" /></Form.Item>
-          <Form.Item name="phone" label="Phone Number"><Input placeholder="+91-7651979477" /></Form.Item>
+        <div className="mt-5 grid gap-5 border-t border-[var(--line)] pt-4 sm:grid-cols-2">
+          <Form.List name="emails">
+            {(fields, { add, remove }) => (
+              <div className="space-y-2">
+                <Typography.Text strong>Email Addresses</Typography.Text>
+                {fields.map(({ key, name }, index) => (
+                  <div key={key} className="flex items-start gap-2">
+                    <Form.Item name={name} className="mb-0 flex-1" rules={[{ type: 'email', message: 'Enter a valid email address' }]}>
+                      <Input placeholder={index === 0 ? 'Primary email address' : 'Additional email address'} />
+                    </Form.Item>
+                    <Button danger aria-label={`Remove email ${index + 1}`} icon={<DeleteOutlined />} onClick={() => remove(name)} />
+                  </div>
+                ))}
+                <Button type="dashed" block icon={<PlusOutlined />} onClick={() => add('')}>Add email address</Button>
+              </div>
+            )}
+          </Form.List>
+          <Form.List name="phoneNumbers">
+            {(fields, { add, remove }) => (
+              <div className="space-y-2">
+                <Typography.Text strong>Phone Numbers</Typography.Text>
+                {fields.map(({ key, name }, index) => (
+                  <div key={key} className="flex items-start gap-2">
+                    <Form.Item name={name} className="mb-0 flex-1">
+                      <Input type="tel" placeholder={index === 0 ? 'Primary phone number' : 'Additional phone number'} />
+                    </Form.Item>
+                    <Button danger aria-label={`Remove phone ${index + 1}`} icon={<DeleteOutlined />} onClick={() => remove(name)} />
+                  </div>
+                ))}
+                <Button type="dashed" block icon={<PlusOutlined />} onClick={() => add('')}>Add phone number</Button>
+              </div>
+            )}
+          </Form.List>
         </div>
       </Card>
 
