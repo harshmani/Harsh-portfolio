@@ -4,13 +4,13 @@ import { DEFAULT_SITE_META } from '@/lib/defaults'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
-export const alt = 'Harsh Mani Singh — Full-Stack Software Engineer'
+export const alt = 'Harsh Mani Singh — Software Developer | Aspiring Software Architect'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
 export default function OgImage() {
   let name = 'HARSH MANI SINGH'
-  let title = 'Full-Stack Software Engineer'
+  let title = 'Software Developer | Aspiring Software Architect'
   let tagline = DEFAULT_SITE_META.siteDescription
   let exp = '2+ Yrs'
   let uptime = '99.9%'

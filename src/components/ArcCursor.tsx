@@ -46,6 +46,7 @@ export default function ArcCursor(): ReactElement | null {
       data-locked="false"
       aria-hidden="true"
     >
+      <span className="arc-cursor__aurora" />
       <span className="arc-cursor__core" />
       <span className="arc-cursor__ring" />
     </div>

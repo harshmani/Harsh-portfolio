@@ -25,6 +25,10 @@ export interface ThemeConfig {
   nightEndHour?: number
   defaultLowFx?: boolean
   enableCustomCursor?: boolean
+  enableAurora?: boolean
+  auroraColor?: string
+  cursorColor?: string
+  cursorHoverColor?: string
 }
 
 export interface SectionVisibility {

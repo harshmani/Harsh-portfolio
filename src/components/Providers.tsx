@@ -62,6 +62,12 @@ function ThemeConfigBridge({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!themeConfig) return
     const root = document.documentElement
+    root.setAttribute('data-aurora', themeConfig.enableAurora === false ? 'off' : 'on')
+    if (themeConfig.auroraColor) {
+      root.style.setProperty('--aurora-glow', hexToRgba(themeConfig.auroraColor, 0.18))
+    }
+    if (themeConfig.cursorColor) root.style.setProperty('--cursor-color', themeConfig.cursorColor)
+    if (themeConfig.cursorHoverColor) root.style.setProperty('--cursor-hover-color', themeConfig.cursorHoverColor)
     if (themeConfig.accentColor) {
       root.style.setProperty('--accent', themeConfig.accentColor)
       root.style.setProperty('--accent-soft', hexToRgba(themeConfig.accentColor, 0.15))

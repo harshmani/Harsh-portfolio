@@ -89,6 +89,10 @@ export default function AdminProfilePage(): ReactElement {
             nightEndHour: profile.themeConfig?.nightEndHour ?? 8,
             defaultLowFx: Boolean(profile.themeConfig?.defaultLowFx),
             enableCustomCursor: profile.themeConfig?.enableCustomCursor !== false,
+            enableAurora: profile.themeConfig?.enableAurora !== false,
+            auroraColor: profile.themeConfig?.auroraColor || '#7542ff',
+            cursorColor: profile.themeConfig?.cursorColor || '#8b7bff',
+            cursorHoverColor: profile.themeConfig?.cursorHoverColor || '#42d9ff',
           },
           heroLabels: { ...DEFAULT_HERO_LABELS, ...(profile.heroLabels || {}) },
           aboutLabels: { ...DEFAULT_ABOUT_LABELS, ...(profile.aboutLabels || {}) },
@@ -601,7 +605,7 @@ export default function AdminProfilePage(): ReactElement {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 mt-2 pt-4 border-t border-[var(--line)]">
+        <div className="grid gap-4 sm:grid-cols-3 mt-2 pt-4 border-t border-[var(--line)]">
           <Form.Item
             name={['themeConfig', 'defaultLowFx']}
             label="Default Calm / Low-FX Mode (Disable heavy canvas animations by default)"
@@ -615,6 +619,34 @@ export default function AdminProfilePage(): ReactElement {
             valuePropName="checked"
           >
             <Switch />
+          </Form.Item>
+          <Form.Item
+            name={['themeConfig', 'enableAurora']}
+            label="Enable Cosmic Aurora Background"
+            valuePropName="checked"
+          >
+            <Switch />
+          </Form.Item>
+          <Form.Item
+            name={['themeConfig', 'auroraColor']}
+            label="Aurora Glow Color"
+            getValueFromEvent={(color) => (typeof color === 'string' ? color : color.toHexString())}
+          >
+            <ColorPicker showText format="hex" />
+          </Form.Item>
+          <Form.Item
+            name={['themeConfig', 'cursorColor']}
+            label="Cursor Core & Ring Color"
+            getValueFromEvent={(color) => (typeof color === 'string' ? color : color.toHexString())}
+          >
+            <ColorPicker showText format="hex" />
+          </Form.Item>
+          <Form.Item
+            name={['themeConfig', 'cursorHoverColor']}
+            label="Cursor Interactive / Hover Color"
+            getValueFromEvent={(color) => (typeof color === 'string' ? color : color.toHexString())}
+          >
+            <ColorPicker showText format="hex" />
           </Form.Item>
         </div>
 

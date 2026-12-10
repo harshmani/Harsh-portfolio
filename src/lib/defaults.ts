@@ -161,9 +161,9 @@ export const DEFAULT_FOOTER_CONFIG: Required<FooterConfig> = {
 }
 
 export const DEFAULT_SITE_META: Required<SiteMetaConfig> = {
-  siteTitle: 'Harsh Mani Singh — Software Engineer',
+  siteTitle: 'Harsh Mani Singh — Software Developer | Aspiring Software Architect',
   siteDescription:
-    'Harsh Mani Singh — Full-Stack Software Engineer. ERP, HRMS, and real-time platforms.',
+    'Harsh Mani Singh — Software Developer aspiring to grow into software architecture. ERP, HRMS, and real-time platforms.',
   faviconUrl: '',
   appName: 'Harsh Mani Singh — Full-Stack Engineer & Author',
   appShortName: 'Harsh.dev',
@@ -206,7 +206,7 @@ export const DEFAULT_RESUME_TRACKS: ResumeTrack[] = [
   {
     slug: 'fullstack',
     label: 'Full-Stack & Real-Time',
-    headline: 'Full-Stack Software Engineer (Next.js · React · Node.js · ASP.NET)',
+    headline: 'Software Developer | Aspiring Software Architect (Next.js · React · Node.js · ASP.NET)',
     summary:
       'Full-stack engineer shipping low-latency React/Next.js interfaces, adaptive FFmpeg/RTSP streaming pipelines, and enterprise ERP/HRMS platforms with 99.9% production reliability.',
     featuredSkillCategories: ['frontend', 'backend', 'realtime', 'Frontend', 'Backend'],

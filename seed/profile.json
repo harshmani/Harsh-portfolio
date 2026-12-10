@@ -1,7 +1,7 @@
 {
   "name": "HARSH MANI SINGH",
-  "title": "Software Engineer | Full-Stack Development | ERP & HRMS Systems | Real-Time Platforms",
-  "tagline": "Full-Stack Software Engineer delivering production-grade ERP, HRMS, and real-time systems at scale with modular architecture and high-throughput data sync.",
+  "title": "Software Developer | Aspiring Software Architect",
+  "tagline": "Building production-grade ERP, HRMS, and real-time systems as a software developer, with a focus on growing into software architecture.",
   "statusText": "ONLINE // AVAILABLE FOR ROLES",
   "experienceYears": "2+ Yrs",
   "systemUptime": "99.9%",
@@ -19,7 +19,7 @@
   "twitter": "",
   "youtube": "",
   "discord": "",
-  "about": "Full-Stack Software Engineer with 2+ years delivering production-grade ERP, HRMS, and real-time systems at scale. Experienced in React.js, Redux, Node.js, and ASP.NET — with a strong focus on modular architecture, REST API design, cross-platform data synchronization, and measurable performance gains. Comfortable owning features end-to-end: from system design and backend services to responsive UIs. Seeking a product engineering role where technical depth translates to real business impact.",
+  "about": "Software Developer with 2+ years delivering production-grade ERP, HRMS, and real-time systems at scale. Experienced in React.js, Redux, Node.js, and ASP.NET — with a strong focus on modular architecture, REST API design, cross-platform data synchronization, and measurable performance gains. Comfortable owning features end-to-end: from system design and backend services to responsive UIs. Aspiring to grow into a Software Architect by shaping reliable, scalable systems and translating technical depth into real business impact.",
 
   "education": [
     {
@@ -36,12 +36,12 @@
     }
   ],
   "kineticTypography": {
-    "watermarks": ["ARCHITECT", "SYSTEMS", "FULLSTACK"],
+    "watermarks": ["DEVELOPER", "SYSTEMS", "ARCHITECTURE"],
     "marqueeTrack1": [
       "// HARSH MANI SINGH",
-      "FULL-STACK SOFTWARE ENGINEER",
+      "SOFTWARE DEVELOPER",
       "// ERP & HRMS SYSTEMS",
-      "PRODUCTION-GRADE ARCHITECTURE"
+      "ASPIRING SOFTWARE ARCHITECT"
     ],
     "marqueeTrack2": [
       "// REAL-TIME STREAMING",
@@ -63,8 +63,12 @@
     "secondaryColor": "#0284c7",
     "tertiaryColor": "#7c3aed",
     "brandShort": "HARSH",
-    "brandTagline": "SOFTWARE ARCHITECT",
-    "statusIndicator": "ONLINE // AVAILABLE FOR ROLES"
+    "brandTagline": "SOFTWARE DEVELOPER · ASPIRING ARCHITECT",
+    "statusIndicator": "ONLINE // AVAILABLE FOR ROLES",
+    "enableAurora": true,
+    "auroraColor": "#7542ff",
+    "cursorColor": "#8b7bff",
+    "cursorHoverColor": "#42d9ff"
   }
 }
 

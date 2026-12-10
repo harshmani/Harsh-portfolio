@@ -236,7 +236,7 @@ export default function ResumePrintClient({
                 {profile?.name || 'Harsh Mani Singh'}
               </h1>
               <p className="text-sm sm:text-base font-bold text-rose-600 mt-0.5">
-                {activeTrack?.headline || profile?.title || 'Full-Stack Software Engineer'}
+                {activeTrack?.headline || profile?.title || 'Software Developer | Aspiring Software Architect'}
               </p>
             </div>
             <div className="text-xs font-mono text-slate-600 space-y-1 sm:text-right">

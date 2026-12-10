@@ -7,14 +7,12 @@ import {
   ChevronDown,
   Code2,
   Cpu,
-  Mail,
   MapPin,
   Sparkles,
   Terminal,
 } from 'lucide-react'
 import { ReactElement, useEffect, useRef, useState } from 'react'
 
-import TicketButton from './TicketButton'
 import SpotlightCard from './SpotlightCard'
 import MagneticButton from './animations/MagneticButton'
 import { DEFAULT_HERO_LABELS } from '@/lib/defaults'
@@ -68,6 +66,50 @@ function FacebookIcon({ className }: { className?: string }) {
     <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" className={className}>
       <path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02z" />
     </svg>
+  )
+}
+
+function CosmicCompanion(): ReactElement {
+  const [greeting, setGreeting] = useState('Tap to say hello')
+  const [excited, setExcited] = useState(false)
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => () => {
+    if (resetTimer.current) clearTimeout(resetTimer.current)
+  }, [])
+
+  const greet = () => {
+    if (resetTimer.current) clearTimeout(resetTimer.current)
+    setGreeting((current) => current === 'Tap to say hello' || current === 'Welcome aboard!' ? 'Hey there, explorer!' : 'Welcome aboard!')
+    setExcited(true)
+    resetTimer.current = setTimeout(() => {
+      setGreeting('Tap to say hello')
+      setExcited(false)
+      resetTimer.current = null
+    }, 2600)
+  }
+
+  return (
+    <button
+      type="button"
+      className={`cosmic-companion${excited ? ' is-excited' : ''}`}
+      onClick={greet}
+      onPointerEnter={(event) => { if (event.pointerType === 'mouse') setExcited(true) }}
+      onPointerLeave={() => setExcited(false)}
+      aria-label="Cosmic companion. Click or tap to say hello."
+    >
+      <span className="cosmic-companion__orb" aria-hidden="true">
+        <span className="cosmic-companion__shine" />
+        <span className="cosmic-companion__eyes"><i /><i /></span>
+        <span className="cosmic-companion__smile" />
+        <span className="cosmic-companion__spark cosmic-companion__spark--one">✦</span>
+        <span className="cosmic-companion__spark cosmic-companion__spark--two">✧</span>
+      </span>
+      <span className="cosmic-companion__copy">
+        <span className="cosmic-companion__name">Nova <span aria-hidden="true">✦</span></span>
+        <span className="cosmic-companion__greeting" aria-live="polite">{greeting}</span>
+      </span>
+    </button>
   )
 }
 
@@ -253,19 +295,13 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
 
           {/* CTAs */}
           <div data-hero-enter className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2 sm:gap-2.5">
-            <MagneticButton strength={0.2}>
-              <TicketButton label={hl.resumeButtonLabel} />
-            </MagneticButton>
+            <CosmicCompanion />
             <MagneticButton strength={0.2}>
               <button type="button" onClick={onOpenRecruiterView} className="framer-btn-primary group text-xs sm:text-sm">
                 <span>Recruiter View</span>
                 <ArrowUpRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
             </MagneticButton>
-            <a href="#contact" onClick={(event) => { event.preventDefault(); scrollToSection('contact') }} className="framer-btn-secondary group text-xs sm:text-sm">
-              <Mail size={14} className="text-[var(--secondary)]" aria-hidden="true" />
-              <span>Contact Me</span>
-            </a>
             <button type="button" onClick={onOpenTerminal} className="framer-btn-secondary group text-xs sm:text-sm">
               <Terminal size={14} className="text-[var(--accent)]" aria-hidden="true" />
               <span>Terminal</span>
