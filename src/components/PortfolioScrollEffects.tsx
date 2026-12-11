@@ -14,6 +14,68 @@ export default function PortfolioScrollEffects(): ReactElement | null {
 
       registerGsapMotion()
 
+      // Section chapter zoom: each chapter comes forward at the reading point,
+      // then eases back as it leaves. The project rail is handled separately
+      // because its desktop viewport is pinned by its own ScrollTrigger.
+      const chapterMedia = gsap.matchMedia()
+      chapterMedia.add(
+        {
+          desktop: '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+          compact: '(max-width: 1023px) and (prefers-reduced-motion: no-preference)',
+        },
+        (context) => {
+          if (!context.conditions?.desktop && !context.conditions?.compact) return
+          const range = context.conditions.desktop ? 0.035 : 0.012
+          const opacity = context.conditions.desktop ? 0.84 : 0.94
+
+          gsap.utils.toArray<HTMLElement>('main .portfolio-section').forEach((section) => {
+            if (section.id === 'projects') return
+            const chapter = gsap.timeline({
+              scrollTrigger: {
+                trigger: section,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.8,
+                invalidateOnRefresh: true,
+              },
+            })
+            chapter
+              .fromTo(
+                section,
+                { scale: 1 - range, autoAlpha: opacity, transformOrigin: 'center center' },
+                { scale: 1, autoAlpha: 1, duration: 0.48, ease: 'none' },
+              )
+              .to(section, { scale: 1 - range, autoAlpha: opacity, duration: 0.52, ease: 'none' })
+          })
+
+          if (context.conditions.desktop) {
+            const nodes = gsap.utils.toArray<HTMLElement>('main .cosmic-map-node')
+            nodes.forEach((node, index) => {
+              gsap.fromTo(
+                node,
+                {
+                  transformPerspective: 900,
+                  rotationY: index % 2 === 0 ? -9 : 9,
+                  z: -18,
+                },
+                {
+                  rotationY: 0,
+                  z: 0,
+                  ease: 'none',
+                  scrollTrigger: {
+                    trigger: node,
+                    start: 'top 92%',
+                    end: 'top 58%',
+                    scrub: 0.65,
+                    invalidateOnRefresh: true,
+                  },
+                },
+              )
+            })
+          }
+        },
+      )
+
       // 1. Chapter dividers expand cleanly from center when entering the viewport
       gsap.utils.toArray<HTMLElement>('main .anime-hud-divider').forEach((divider) => {
         const lines = divider.querySelectorAll<HTMLElement>('.anime-hud-divider__line')
@@ -122,6 +184,8 @@ export default function PortfolioScrollEffects(): ReactElement | null {
           },
         )
       })
+
+      return () => chapterMedia.revert()
     },
     { dependencies: [lowFx], revertOnUpdate: true },
   )
