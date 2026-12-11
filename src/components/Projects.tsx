@@ -21,8 +21,6 @@ import SpotlightCard from './SpotlightCard'
 import TitleCard from './TitleCard'
 import Reveal from './Reveal'
 import StaggerReveal from './animations/StaggerReveal'
-import { gsap, registerGsapMotion, useGSAP } from '@/lib/gsapMotion'
-import { useAppSelector } from '@/store/hooks'
 import ProjectBlueprintVisual from './ProjectBlueprintVisual'
 import { useSiteToast } from './SiteToast'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
@@ -87,8 +85,8 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
         aria-hidden="true"
       />
       <div
-        className={`project-card-layout flex h-full flex-col p-5 sm:p-6 md:p-7 ${
-          isBentoWide ? 'project-card-layout--bento lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:items-center' : ''
+        className={`flex h-full flex-col p-5 sm:p-6 md:p-7 ${
+          isBentoWide ? 'lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:items-center' : ''
         }`}
       >
         <div className={isBentoWide ? 'mb-4 lg:mb-0 min-w-0 flex items-center' : 'mb-4 min-w-0'}>
@@ -265,10 +263,6 @@ export default function Projects({
   const [filter, setFilter] = useState('all')
   const [selected, setSelected] = useState<ProjectItem | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
-  const sectionRef = useRef<HTMLElement>(null)
-  const galleryWindowRef = useRef<HTMLDivElement>(null)
-  const galleryTrackRef = useRef<HTMLDivElement>(null)
-  const lowFx = useAppSelector((state) => state.theme.lowFx)
   const { showToast } = useSiteToast()
 
   useEffect(() => {
@@ -332,71 +326,6 @@ export default function Projects({
     })
   }, [visibleProjects, search, filter])
 
-  const filteredSignature = filtered.map((project) => project.id).join('|')
-
-  useGSAP(
-    () => {
-      const galleryWindow = galleryWindowRef.current
-      const track = galleryTrackRef.current
-      if (
-        !galleryWindow ||
-        !track ||
-        lowFx ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) return
-
-      registerGsapMotion()
-      const media = gsap.matchMedia()
-      media.add(
-        '(min-width: 1024px) and (min-height: 680px) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
-        () => {
-          if (filtered.length < 3) return
-
-          galleryWindow.classList.add('projects-gallery-window--active')
-          track.classList.add('projects-gallery-track--active')
-          const panels = Array.from(track.children)
-          panels.forEach((panel) => panel.classList.add('projects-gallery-panel'))
-
-          const distance = () => Math.max(track.scrollWidth - galleryWindow.clientWidth, 0)
-          if (distance() < 2) {
-            galleryWindow.classList.remove('projects-gallery-window--active')
-            track.classList.remove('projects-gallery-track--active')
-            panels.forEach((panel) => panel.classList.remove('projects-gallery-panel'))
-            return
-          }
-
-          gsap.to(track, {
-            x: () => -distance(),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: galleryWindow,
-              start: 'top 82px',
-              end: () => `+=${distance()}`,
-              pin: galleryWindow,
-              pinSpacing: true,
-              scrub: 0.75,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
-          })
-
-          return () => {
-            galleryWindow.classList.remove('projects-gallery-window--active')
-            track.classList.remove('projects-gallery-track--active')
-            panels.forEach((panel) => panel.classList.remove('projects-gallery-panel'))
-          }
-        },
-      )
-
-      return () => media.revert()
-    },
-    {
-      scope: sectionRef,
-      dependencies: [lowFx, filteredSignature],
-      revertOnUpdate: true,
-    },
-  )
-
   const h = { ...DEFAULT_SECTION_HEADINGS.projects, ...(heading || {}) }
 
   const shareProject = (p: ProjectItem) => {
@@ -408,7 +337,6 @@ export default function Projects({
 
   return (
     <section
-      ref={sectionRef}
       id="projects"
       className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
@@ -493,21 +421,19 @@ export default function Projects({
         </div>
       )}
 
-      <div ref={galleryWindowRef} className="projects-gallery-window">
-        <div ref={galleryTrackRef} className="projects-gallery-track grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         {filtered.map((p, idx) => {
           const isBentoWide = idx === 0 && Boolean(p.featured) && filtered.length > 1
           return (
             <Reveal
               key={p.id || idx}
               delay={idx * 0.05}
-              className={`projects-gallery-panel ${isBentoWide ? 'md:col-span-2' : ''}`}
+              className={isBentoWide ? 'md:col-span-2' : ''}
             >
               <ProjectCard project={p} isBentoWide={isBentoWide} onOpen={setSelected} />
             </Reveal>
           )
         })}
-        </div>
       </div>
 
       <AnimatePresence>

@@ -450,7 +450,7 @@ select {
   background: var(--surface-glass);
   border: 1px solid var(--line);
   box-shadow: inset 0 1px 0 rgba(231, 244, 246, 0.07), var(--shadow);
-  transition: border-color 0.3s ease, box-shadow 0.35s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
   transform-style: preserve-3d;
 }
 
@@ -473,34 +473,6 @@ select {
 .framer-card-3d[data-spotlight-active='true'] {
   border-color: var(--line-glow);
   box-shadow: inset 0 1px 0 rgba(231, 244, 246, 0.14), 0 18px 38px -14px var(--accent-glow), var(--shadow);
-}
-
-/* Desktop project story rail; its normal grid remains the mobile/Calm fallback. */
-.projects-gallery-window--active {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-}
-
-.projects-gallery-track--active {
-  display: flex !important;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  width: max-content;
-  min-width: 100%;
-  gap: clamp(1rem, 1.8vw, 1.5rem);
-  padding: 2px 1px;
-}
-
-.projects-gallery-track--active > .projects-gallery-panel {
-  width: min(42vw, 40rem);
-  min-width: 28rem;
-  flex: 0 0 min(42vw, 40rem);
-}
-
-.projects-gallery-track--active .project-card-layout--bento {
-  display: flex;
-  flex-direction: column;
 }
 
 .anime-badge {
