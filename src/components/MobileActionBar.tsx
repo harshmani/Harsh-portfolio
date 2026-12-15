@@ -217,7 +217,7 @@ export default function MobileActionBar({
             aria-label="Open section jump menu"
           >
             <Compass size={14} className="shrink-0 text-[var(--accent)]" />
-            <span className="truncate">Sections</span>
+            <span className="mobile-action-bar__label truncate">Sections</span>
           </button>
 
           <a
@@ -227,13 +227,13 @@ export default function MobileActionBar({
             aria-label="Go to contact section"
           >
             <Mail size={14} className="shrink-0 text-[var(--secondary)]" />
-            <span className="truncate">Contact</span>
+            <span className="mobile-action-bar__label truncate">Contact</span>
           </a>
 
           <button
             type="button"
             onClick={onOpenPalette}
-            className="inline-flex h-9 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--text)]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--text)]"
             aria-label="Quick search"
           >
             <Search size={15} className="shrink-0 text-[var(--secondary)]" />

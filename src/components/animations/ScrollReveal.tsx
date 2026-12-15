@@ -29,8 +29,9 @@ export default function ScrollReveal({
     ({ gsap }) => {
       const element = elementRef.current
       if (!element) return
+      const compact = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
 
-      if (parallaxRef.current) {
+      if (parallaxRef.current && !compact) {
         gsap.fromTo(
           parallaxRef.current,
           { y: 10 },
@@ -48,71 +49,56 @@ export default function ScrollReveal({
         )
       }
 
-      gsap.fromTo(
+      const images = element.querySelectorAll<HTMLElement>('img, video')
+      const copy = element.querySelectorAll<HTMLElement>(
+        '.reveal-parallax-layer h3, .reveal-parallax-layer p',
+      )
+      const reveal = gsap.timeline({
+        delay: Math.min(delay, 0.24),
+        scrollTrigger: { trigger: element, start: 'top 92%', once: true },
+      })
+
+      reveal.fromTo(
         element,
-        {
-          autoAlpha: 0,
-          y: 26,
-          scale: 0.982,
-        },
+        { autoAlpha: 0, y: compact ? 12 : 26, scale: compact ? 1 : 0.982 },
         {
           autoAlpha: 1,
           y: 0,
           scale: 1,
-          duration: ANIMATION_CONFIG.duration.reveal,
-          delay: Math.min(delay, 0.24),
+          duration: compact ? 0.42 : ANIMATION_CONFIG.duration.reveal,
           ease: ANIMATION_CONFIG.ease.entrance,
           clearProps: 'transform,opacity,visibility',
-          scrollTrigger: {
-            trigger: element,
-            start: 'top 92%',
-            once: true,
-          },
         },
       )
 
-      // Lumen-inspired gallery curtain unveil on images and visual showcases
-      const images = element.querySelectorAll<HTMLElement>('img, video')
-      if (images.length) {
-        gsap.fromTo(
+      // Desktop image curtains and copy share the card's one ScrollTrigger.
+      if (!compact && images.length) {
+        reveal.fromTo(
           images,
-          { clipPath: 'inset(12% 0% 0% 0%)', scale: 1.07 },
+          { clipPath: 'inset(12% 0% 0% 0%)' },
           {
             clipPath: 'inset(0% 0% 0% 0%)',
-            scale: 1,
-            duration: 0.95,
-            ease: 'power4.out',
-            clearProps: 'clipPath,transform',
-            scrollTrigger: {
-              trigger: element,
-              start: 'top 92%',
-              once: true,
-            },
+            duration: 0.8,
+            stagger: 0.06,
+            ease: 'power3.out',
+            clearProps: 'clipPath',
           },
+          '-=0.55',
         )
       }
-
-      const copy = element.querySelectorAll<HTMLElement>(
-        '.reveal-parallax-layer h3, .reveal-parallax-layer p',
-      )
-      if (copy.length) {
-        gsap.fromTo(
+      if (!compact && copy.length) {
+        reveal.fromTo(
           copy,
-          { y: 10, autoAlpha: 0 },
+          { y: 8, autoAlpha: 0 },
           {
             y: 0,
             autoAlpha: 1,
-            duration: 0.5,
+            duration: 0.42,
             stagger: ANIMATION_CONFIG.stagger.tight,
-            delay: Math.min(delay, 0.24) + 0.12,
             ease: ANIMATION_CONFIG.ease.subtle,
             clearProps: 'transform,opacity,visibility',
-            scrollTrigger: {
-              trigger: element,
-              start: 'top 92%',
-              once: true,
-            },
           },
+          '-=0.48',
         )
       }
     },

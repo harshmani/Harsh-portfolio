@@ -28,35 +28,53 @@ export default function TitleCard({
       if (!root || !heading || lowFx) return
 
       registerGsapMotion()
-      gsap.fromTo(
-        root,
-        { y: 10 },
-        {
-          y: -10,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: root,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.9,
-            invalidateOnRefresh: true,
+      const compact = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
+      if (!compact) {
+        gsap.fromTo(
+          root,
+          { y: 10 },
+          {
+            y: -10,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: root,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.9,
+              invalidateOnRefresh: true,
+            },
           },
-        },
-      )
+        )
+      }
 
-      const split = new SplitText(heading, { type: 'words,lines', mask: 'lines', aria: 'auto' })
+      let split: SplitText | undefined
       const timeline = gsap.timeline({
         scrollTrigger: { trigger: root, start: 'top 90%', once: true },
       })
 
-      timeline.from(split.words, {
-        yPercent: 105,
-        autoAlpha: 0,
-        duration: 0.72,
-        stagger: 0.038,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity,visibility',
-      })
+      if (compact) {
+        timeline.fromTo(
+          heading,
+          { y: 12, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.44,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity,visibility',
+          },
+        )
+      } else {
+        split = new SplitText(heading, { type: 'words,lines', mask: 'lines', aria: 'auto' })
+        timeline.from(split.words, {
+          yPercent: 105,
+          autoAlpha: 0,
+          duration: 0.72,
+          stagger: 0.038,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,visibility',
+        })
+      }
       timeline.from(
         root.querySelectorAll('[data-title-detail]'),
         {
@@ -80,7 +98,7 @@ export default function TitleCard({
       }
 
       return () => {
-        split.revert()
+        split?.revert()
       }
     },
     { scope: rootRef, dependencies: [lowFx, title], revertOnUpdate: true },

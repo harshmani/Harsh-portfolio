@@ -93,9 +93,9 @@ export default function CosmicShaderBackdrop(): ReactElement | null {
     }
     if (!supportsWebGL()) return
     const isSmall = window.matchMedia('(max-width: 768px)').matches
-    const lowPower = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4
-    // Skip full-viewport WebGL shader on compact/low-core devices to keep scrolling silky
-    if (isSmall && lowPower) return
+    const lowPower = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 6
+    // The hero already owns a 3D canvas. Avoid stacking a full-screen WebGL renderer on phones.
+    if (isSmall || lowPower) return
     setCompact(isSmall)
     setReady(true)
 
@@ -114,13 +114,13 @@ export default function CosmicShaderBackdrop(): ReactElement | null {
         <Suspense fallback={null}>
           <Canvas
             frameloop={tabHidden ? 'never' : 'always'}
-            dpr={compact ? 0.75 : 1}
+            dpr={compact ? 0.65 : 0.85}
             camera={{ position: [0, 0, 4], fov: 45 }}
             gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}
             style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
           >
             <ShaderAuroraPlane lightMode={lightMode} />
-            <StarField compact={compact} count={compact ? 22 : 48} lightMode={lightMode} />
+            <StarField compact={compact} count={compact ? 16 : 36} lightMode={lightMode} />
           </Canvas>
         </Suspense>
       </div>

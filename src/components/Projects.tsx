@@ -13,7 +13,7 @@ import {
   User,
   X,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, ReactElement } from 'react'
+import { useEffect, useMemo, useRef, useState, ReactElement, PointerEvent as ReactPointerEvent } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import axios from 'axios'
@@ -49,6 +49,25 @@ interface ProjectCardProps {
 function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps): ReactElement {
   const [tip, setTip] = useState(false)
 
+  const moveProjectImage = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const frame = event.currentTarget
+    if (
+      event.pointerType === 'touch' ||
+      !window.matchMedia('(pointer: fine)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) return
+    const bounds = frame.getBoundingClientRect()
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5
+    frame.style.setProperty('--image-shift-x', `${(x * 8).toFixed(2)}px`)
+    frame.style.setProperty('--image-shift-y', `${(y * 8).toFixed(2)}px`)
+  }
+
+  const resetProjectImage = (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.currentTarget.style.setProperty('--image-shift-x', '0px')
+    event.currentTarget.style.setProperty('--image-shift-y', '0px')
+  }
+
   const isCompany = project.projectType === 'company'
   const isIndividual = project.projectType === 'individual'
   const isOpenSource = project.projectType === 'open-source'
@@ -64,11 +83,16 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
       className="cursor-pointer w-full min-w-0"
     >
       {project.image ? (
-        <div className="w-full overflow-hidden rounded-xl border border-[var(--line)] bg-[#090d16] aspect-[16/9] shadow-md">
+        <div
+          onPointerMove={moveProjectImage}
+          onPointerLeave={resetProjectImage}
+          className="w-full overflow-hidden rounded-xl border border-[var(--line)] bg-[#090d16] aspect-[16/9] shadow-md [--image-shift-x:0px] [--image-shift-y:0px]"
+        >
           <img
             src={project.image}
             alt={project.title}
-            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.04]"
+            className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:scale-[1.04]"
+            style={{ transform: 'translate3d(var(--image-shift-x), var(--image-shift-y), 0) scale(1.015)' }}
             loading="lazy"
           />
         </div>

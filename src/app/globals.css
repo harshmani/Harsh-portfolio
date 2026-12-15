@@ -160,6 +160,7 @@ body {
   background:
     radial-gradient(ellipse 42% 32% at 18% 24%, var(--accent-soft), transparent 72%),
     radial-gradient(ellipse 40% 34% at 84% 74%, var(--secondary-soft), transparent 74%);
+  opacity: var(--chapter-aura-opacity, 0.42);
 }
 
 @supports (height: 100dvh) {
@@ -1081,6 +1082,14 @@ select {
   animation-duration: 14s;
 }
 
+@media (max-width: 767px), (pointer: coarse) {
+  .kinetic-bg--calm .animate-marquee,
+  .kinetic-bg--calm .animate-marquee-reverse,
+  .kinetic-bg--calm .kinetic-ribbon-float {
+    animation-play-state: paused;
+  }
+}
+
 .kinetic-watermark-outline {
   color: transparent;
   -webkit-text-stroke: 1px var(--line-glow);
@@ -1131,6 +1140,18 @@ select {
     padding-block: clamp(1.25rem, 3vh, 2rem);
   }
 
+  .anime-filter-chip,
+  .cosmic-map-node,
+  .mobile-action-bar__button,
+  .mobile-action-bar button {
+    min-height: 2.75rem;
+  }
+
+  .mobile-action-bar > div > div button:first-child {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
   .hero-stage {
     min-height: auto;
     padding: 0.75rem 0 0.25rem;
@@ -1172,6 +1193,11 @@ select {
   .anime-filter-chip {
     max-width: 100%;
   }
+}
+
+@media (max-width: 380px) {
+  .mobile-action-bar__label { display: none; }
+  .mobile-action-bar { gap: 0.35rem; }
 }
 
 @media (max-width: 380px) {

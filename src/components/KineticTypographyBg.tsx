@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, ReactElement } from 'react'
+import { useEffect, useRef, useState, ReactElement } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import { useAppSelector } from '@/store/hooks'
@@ -15,10 +15,19 @@ export default function KineticTypographyBg({
 }: KineticTypographyBgProps): ReactElement {
   const reduce = useSafeReducedMotion()
   const lowFx = useAppSelector((state) => state.theme.lowFx)
-  const calm = reduce || lowFx
+  const [compactMotion, setCompactMotion] = useState(false)
+  const calm = reduce || lowFx || compactMotion
   const { scrollY } = useScroll()
   const parallaxLayerRef = useRef<HTMLDivElement>(null)
   const kinetic = profile?.kineticTypography
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px), (pointer: coarse)')
+    const update = () => setCompactMotion(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
 
   const watermarks: string[] = kinetic?.watermarks || ['ARCHITECT', 'SYSTEMS', 'FULLSTACK']
   const track1: string[] = kinetic?.marqueeTrack1 || [
@@ -90,7 +99,7 @@ export default function KineticTypographyBg({
   const y1 = useTransform(scrollY, [0, 3000], [0, -260])
   const y2 = useTransform(scrollY, [0, 3000], [0, 260])
   const y3 = useTransform(scrollY, [0, 3000], [0, -180])
-  const drift = reduce
+  const drift = reduce || compactMotion
     ? undefined
     : {
         x: lowFx ? [0, 14, -8, 7, 0] : [0, 28, -18, 14, 0],

@@ -84,7 +84,8 @@ const themeSlice = createSlice({
         action.payload.defaultLowFx !== undefined &&
         localStorage.getItem(LOW_FX_KEY) === null
       ) {
-        state.lowFx = Boolean(action.payload.defaultLowFx)
+        state.lowFx = Boolean(action.payload.defaultLowFx) ||
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
       }
       if (
         action.payload.enableCustomCursor !== undefined &&

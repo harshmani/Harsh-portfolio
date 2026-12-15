@@ -3,6 +3,7 @@
 import { ReactElement } from 'react'
 import { useAppSelector } from '@/store/hooks'
 import { gsap, registerGsapMotion, useGSAP } from '@/lib/gsapMotion'
+import { canRunPortfolioMotion } from '@/lib/motionPreference'
 
 /** Shared ScrollTrigger choreography powered by @gsap/react (GPU-composited only). */
 export default function PortfolioScrollEffects(): ReactElement | null {
@@ -10,9 +11,22 @@ export default function PortfolioScrollEffects(): ReactElement | null {
 
   useGSAP(
     () => {
-      if (lowFx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      if (!canRunPortfolioMotion(lowFx)) return
 
       registerGsapMotion()
+
+      const isCompact = window.matchMedia('(max-width: 767px)').matches
+      const paperSections = gsap.utils.toArray<HTMLElement>('main .portfolio-section')
+      paperSections.forEach((section) => {
+        gsap.fromTo(section, {
+          '--chapter-aura-opacity': 0.18,
+        }, {
+          '--chapter-aura-opacity': 0.5,
+          duration: isCompact ? 0.65 : 0.9,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: section, start: 'top 78%', once: true },
+        })
+      })
 
       // 1. Chapter dividers expand cleanly from center when entering the viewport
       gsap.utils.toArray<HTMLElement>('main .anime-hud-divider').forEach((divider) => {
@@ -54,11 +68,11 @@ export default function PortfolioScrollEffects(): ReactElement | null {
       gsap.utils.toArray<HTMLElement>('main [data-scroll-bar]').forEach((bar) => {
         gsap.fromTo(
           bar,
-          { autoAlpha: 0, y: 24 },
+          { autoAlpha: 0, y: isCompact ? 14 : 24 },
           {
             autoAlpha: 1,
             y: 0,
-            duration: 0.6,
+            duration: isCompact ? 0.48 : 0.6,
             ease: 'expo.out',
             clearProps: 'transform,opacity,visibility',
             scrollTrigger: { trigger: bar, start: 'top 90%', once: true },
@@ -71,11 +85,14 @@ export default function PortfolioScrollEffects(): ReactElement | null {
       if (skillMapNodes.length) {
         gsap.fromTo(
           skillMapNodes,
-          { autoAlpha: 0, y: 24 },
+          {
+            autoAlpha: 0,
+            y: isCompact ? 12 : 20,
+          },
           {
             autoAlpha: 1,
             y: 0,
-            duration: 0.6,
+            duration: isCompact ? 0.45 : 0.65,
             stagger: 0.06,
             ease: 'expo.out',
             clearProps: 'transform,opacity,visibility',
@@ -122,6 +139,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
           },
         )
       })
+
     },
     { dependencies: [lowFx], revertOnUpdate: true },
   )

@@ -45,7 +45,7 @@ export default function SpaceScene({ compact, active = true, pointerRef }: Space
       <Suspense fallback={null}>
         <Canvas
           frameloop={active ? 'always' : 'never'}
-          dpr={[1, compact ? 1 : 1.25]}
+          dpr={[0.75, compact ? 1 : 1.1]}
           camera={{ position: [0, 0, 5.2], fov: 36 }}
           gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}
           style={{ width: '100%', height: '100%', pointerEvents: 'none' }}
