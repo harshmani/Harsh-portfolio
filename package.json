@@ -7,8 +7,8 @@
   },
   "description": "Director's Cut portfolio — Full-Stack Next.js App Router + AES-256-GCM encrypted JSON store",
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "dev": "next dev",
+    "build": "next build",
     "start": "next start",
     "migrate:mongodb": "node scripts/import-mongodb.mjs",
     "typecheck": "tsc --noEmit",
