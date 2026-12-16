@@ -11,6 +11,7 @@ import FilmStrip from '@/components/FilmStrip'
 import LineAndWashBackdrop from '@/components/LineAndWashBackdrop'
 import SumiInkInteraction from '@/components/SumiInkInteraction'
 import WaterSurfaceInteraction from '@/components/WaterSurfaceInteraction'
+import ScrollInkDrawing from '@/components/ScrollInkDrawing'
 import SectionProgressRail from '@/components/SectionProgressRail'
 import MobileActionBar from '@/components/MobileActionBar'
 import DeveloperTerminal from '@/components/DeveloperTerminal'
@@ -231,6 +232,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
     <div className="min-h-screen relative selection:bg-[var(--accent)] selection:text-[var(--on-accent)]">
       {/* Cotton rag paper grain & corner registration marks */}
       <LineAndWashBackdrop />
+      <ScrollInkDrawing />
       <SumiInkInteraction />
       <WaterSurfaceInteraction
         enabled={content.profile?.themeConfig?.enableWaterRipple !== false}

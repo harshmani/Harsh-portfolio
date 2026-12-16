@@ -34,6 +34,9 @@ export function HeroLineAndWashStage(): ReactElement {
           <pattern id="heroCrossHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
             <line x1="0" y1="0" x2="0" y2="8" stroke="var(--accent)" strokeWidth="0.65" strokeOpacity="0.22" />
           </pattern>
+        <clipPath id="hero-ridgeline-ink-mask">
+          <circle data-hero-ink-mask cx="280" cy="280" r="420" />
+        </clipPath>
         </defs>
 
         {/* Soft watercolor wash blooms framing the portrait */}
@@ -43,7 +46,7 @@ export function HeroLineAndWashStage(): ReactElement {
         </g>
 
         {/* Original layered sumi-e ridgeline: atmospheric depth behind the portrait. */}
-        <g fill="var(--manga-ink)" stroke="var(--manga-ink)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <g data-hero-landscape clipPath="url(#hero-ridgeline-ink-mask)" fill="var(--manga-ink)" stroke="var(--manga-ink)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M4 345 82 281 118 294 194 221 230 242 308 164 347 190 417 126 454 158 556 92V560H4Z" opacity=".1" strokeWidth="2" />
           <path d="m42 320 77-26 75-69 35 20 78-70 39 24 73-56 38 31 99-65" fill="none" opacity=".2" strokeWidth="2.5" />
           <path d="M0 366c66-26 117-15 174-36 57-22 98-7 152-29 72-30 131-16 230-48v91H0Z" opacity=".075" stroke="none" />

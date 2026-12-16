@@ -94,6 +94,15 @@ export default function Hero({
       }
 
       const intro = gsap.timeline({ delay: 0.04 })
+      const inkMask = root.querySelector<SVGCircleElement>('[data-hero-ink-mask]')
+      if (inkMask) {
+        intro.fromTo(
+          inkMask,
+          { attr: { r: 0 } },
+          { attr: { r: 420 }, duration: 1.05, ease: 'power2.out' },
+          0,
+        )
+      }
       intro.from(split.chars, {
         yPercent: 105,
         autoAlpha: 0,

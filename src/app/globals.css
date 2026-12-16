@@ -2092,6 +2092,35 @@ p, li { text-wrap: pretty; }
   mix-blend-mode: screen;
 }
 
+/* Procedural pen strokes are drawn against scroll progress, beneath all content. */
+.scroll-ink-drawing {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0.2;
+}
+.scroll-ink-drawing path {
+  fill: none;
+  stroke: var(--manga-ink);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.scroll-ink-drawing__base path { opacity: 0.3; }
+.scroll-ink-drawing--static { opacity: 0.1; }
+[data-calm-reading="true"] .scroll-ink-drawing { opacity: 0.06; }
+@media (max-width: 767px) {
+  .scroll-ink-drawing { opacity: 0.12; }
+  .scroll-ink-drawing path { stroke-width: 0.85; }
+}
+
 .anime-hud-divider__center {
   gap: clamp(0.35rem, 1vw, 0.65rem);
 }

@@ -34,9 +34,17 @@ export default function SumiInkInteraction(): ReactElement {
     const addMark = (x: number, y: number) => {
       const dx = x - last.x
       const dy = y - last.y
-      if (dx * dx + dy * dy < 280) return
+      const distance = Math.hypot(dx, dy)
+      if (distance < 16.7) return
       last = { x, y }
-      marks.push({ x, y, radius: 2 + Math.random() * 2, alpha: 0.16, vx: (Math.random() - 0.5) * 0.16, vy: (Math.random() - 0.5) * 0.16 })
+      const speed = Math.min(distance, 72)
+      marks.push({
+        x, y,
+        radius: 2 + Math.random() * 2 + speed * 0.035,
+        alpha: 0.14 + speed * 0.0007,
+        vx: dx / Math.max(distance, 1) * 0.22 + (Math.random() - 0.5) * 0.12,
+        vy: dy / Math.max(distance, 1) * 0.22 + (Math.random() - 0.5) * 0.12,
+      })
       if (marks.length > 28) marks = marks.slice(-28)
       if (!raf) raf = requestAnimationFrame(draw)
     }
