@@ -46,6 +46,9 @@ interface ProjectCardProps {
 
 function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
   const [tip, setTip] = useState(false)
+  const [imageFailed, setImageFailed] = useState(false)
+
+  useEffect(() => setImageFailed(false), [project.image])
 
   const moveProjectImage = (event: ReactPointerEvent<HTMLDivElement>) => {
     const frame = event.currentTarget
@@ -80,7 +83,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
       }}
       className="cursor-pointer w-full min-w-0"
     >
-      {project.image ? (
+      {project.image && !imageFailed ? (
         <div
           onPointerMove={moveProjectImage}
           onPointerLeave={resetProjectImage}
@@ -89,6 +92,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
           <img
             src={project.image}
             alt={project.title}
+            onError={() => setImageFailed(true)}
             data-manga-art="true"
             data-theme-art={/\.svg(?:[?#]|$)/i.test(project.image) ? 'vector' : undefined}
             className="h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:scale-[1.025]"

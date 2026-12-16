@@ -9,6 +9,7 @@ import { applyFxDefaults, hydrateTheme, setThemeSchedule } from '@/store/feature
 import { fetchContent } from '@/store/features/contentSlice'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { store } from '@/store/store'
+import { ensureAccentContrast, ensureTextContrast, themeBackgrounds } from '@/lib/themeContrast'
 import LenisSmoothScroll from '@/components/LenisSmoothScroll'
 import SiteMusicPlayer from '@/components/SiteMusicPlayer'
 
@@ -27,6 +28,7 @@ const DEFAULT_PALETTE_HEX = new Set([
   '#e11d48', '#0284c7', '#7c3aed', '#7542ff', '#3b82f6', '#22d3ee',
   '#8b5cf6', '#ff2d55', '#00f0ff', '#a855f7', '#ff4d57', '#d61f26',
   '#1243c4', '#1d5ce0', '#27347a', '#234b90', '#385faa', '#16336b',
+  '#68645c', '#4a4741',
 ])
 
 function isCustomHex(hex?: string): hex is string {
@@ -113,20 +115,24 @@ function ThemeConfigBridge({ children }: { children: ReactNode }) {
 
     clearInlineThemeVars()
 
+    const lightBackgrounds = themeBackgrounds('daybreak', themeConfig)
+    const darkBackgrounds = themeBackgrounds('night', themeConfig)
+    const safeDayAccent = ensureAccentContrast(themeConfig.sealColor, 'daybreak', lightBackgrounds, '#FFFFFF')
+    const safeNightAccent = ensureAccentContrast(themeConfig.shuGlowColor, 'night', darkBackgrounds, themeConfig.nightWaterColor || '#0B0B0A')
     const palette: Array<[string, string | undefined]> = [
       ['--washi', themeConfig.paperColor],
       ['--washi-aged', themeConfig.agedPaperColor],
       ['--paper-white', themeConfig.paperWhiteColor],
       ['--sumi', themeConfig.nightWaterColor],
-      ['--ink', themeConfig.inkColor],
-      ['--ink-wet', themeConfig.inkWetColor],
-      ['--ink-smoke', themeConfig.inkSmokeColor],
+      ['--ink', ensureTextContrast(themeConfig.inkColor, lightBackgrounds, '#0B0B0A')],
+      ['--ink-wet', ensureTextContrast(themeConfig.inkWetColor, lightBackgrounds, '#0B0B0A')],
+      ['--ink-smoke', ensureTextContrast(themeConfig.inkSmokeColor, lightBackgrounds, '#0B0B0A')],
       ['--mist', themeConfig.mistColor],
-      ['--mist-light', themeConfig.mistLightColor],
-      ['--night-ink', themeConfig.nightInkColor],
-      ['--shu', themeConfig.sealColor],
+      ['--mist-light', ensureTextContrast(themeConfig.mistLightColor, darkBackgrounds, '#F1EBDD')],
+      ['--night-ink', ensureTextContrast(themeConfig.nightInkColor, darkBackgrounds, '#F1EBDD')],
+      ['--shu', safeDayAccent],
       ['--shu-deep', themeConfig.shuDeepColor],
-      ['--shu-glow', themeConfig.shuGlowColor],
+      ['--shu-glow', safeNightAccent],
       ['--gold', themeConfig.goldColor],
     ]
     palette.forEach(([name, color]) => {
@@ -134,12 +140,22 @@ function ThemeConfigBridge({ children }: { children: ReactNode }) {
     })
 
     if (isCustomHex(themeConfig.secondaryColor)) {
-      root.style.setProperty('--secondary', themeConfig.secondaryColor)
-      root.style.setProperty('--secondary-soft', hexToRgba(themeConfig.secondaryColor, 0.12))
+      const readableSecondary = ensureTextContrast(
+        themeConfig.secondaryColor,
+        mode === 'daybreak' ? lightBackgrounds : darkBackgrounds,
+        mode === 'daybreak' ? '#0B0B0A' : '#F1EBDD',
+      )
+      root.style.setProperty('--secondary', readableSecondary)
+      root.style.setProperty('--secondary-soft', hexToRgba(readableSecondary, 0.12))
     }
     if (isCustomHex(themeConfig.tertiaryColor)) {
-      root.style.setProperty('--tertiary', themeConfig.tertiaryColor)
-      root.style.setProperty('--tertiary-soft', hexToRgba(themeConfig.tertiaryColor, 0.12))
+      const readableTertiary = ensureTextContrast(
+        themeConfig.tertiaryColor,
+        mode === 'daybreak' ? lightBackgrounds : darkBackgrounds,
+        mode === 'daybreak' ? '#0B0B0A' : '#F1EBDD',
+      )
+      root.style.setProperty('--tertiary', readableTertiary)
+      root.style.setProperty('--tertiary-soft', hexToRgba(readableTertiary, 0.12))
     }
     if (isCustomHex(themeConfig.cursorColor)) root.style.setProperty('--cursor-color', themeConfig.cursorColor)
     if (isCustomHex(themeConfig.cursorHoverColor)) root.style.setProperty('--cursor-hover-color', themeConfig.cursorHoverColor)

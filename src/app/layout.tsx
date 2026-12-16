@@ -5,6 +5,7 @@ import InkEffects from '@/components/InkEffects'
 import { DEFAULT_SITE_META } from '@/lib/defaults'
 import { readThrough } from '@/lib/server/store'
 import { ThemeConfig } from '@/types/content'
+import { ensureAccentContrast, ensureTextContrast, themeBackgrounds } from '@/lib/themeContrast'
 import './globals.css'
 import { Cormorant_Garamond, JetBrains_Mono, Zen_Kaku_Gothic_New } from 'next/font/google'
 
@@ -87,6 +88,7 @@ function buildHeadInitScript(tc?: ThemeConfig): string {
     '#e11d48', '#0284c7', '#7c3aed', '#7542ff', '#3b82f6', '#22d3ee',
     '#8b5cf6', '#ff2d55', '#00f0ff', '#a855f7', '#ff4d57', '#d61f26',
     '#1243c4', '#1d5ce0', '#27347a', '#234b90', '#385faa', '#16336b',
+    '#68645c', '#4a4741',
   ])
   const isCustomHex = (hex?: string) =>
     Boolean(hex && hex.startsWith('#') && !defaultPaletteHex.has(hex.trim().toLowerCase()))
@@ -98,30 +100,34 @@ function buildHeadInitScript(tc?: ThemeConfig): string {
     const b = parseInt(c.substring(4, 6), 16) || 0
     return `rgba(${r}, ${g}, ${b}, ${alpha})`
   }
+  const lightBackgrounds = themeBackgrounds('daybreak', tc)
+  const darkBackgrounds = themeBackgrounds('night', tc)
   const colorVars: Array<[string, string]> = []
   const artColorVars = ([
     ['--washi', tc?.paperColor || '#F1EBDD'],
     ['--washi-aged', tc?.agedPaperColor || '#E7DECD'],
     ['--paper-white', tc?.paperWhiteColor || '#F8F5EC'],
     ['--sumi', tc?.nightWaterColor || '#0B0B0A'],
-    ['--ink', tc?.inkColor || '#171715'],
-    ['--ink-wet', tc?.inkWetColor || '#4A4741'],
-    ['--ink-smoke', tc?.inkSmokeColor || '#68645C'],
+    ['--ink', ensureTextContrast(tc?.inkColor, lightBackgrounds, '#0B0B0A')],
+    ['--ink-wet', ensureTextContrast(tc?.inkWetColor, lightBackgrounds, '#0B0B0A')],
+    ['--ink-smoke', ensureTextContrast(tc?.inkSmokeColor, lightBackgrounds, '#0B0B0A')],
     ['--mist', tc?.mistColor || '#8A8378'],
-    ['--mist-light', tc?.mistLightColor || '#B9B2A4'],
-    ['--night-ink', tc?.nightInkColor || '#F1EBDD'],
-    ['--shu', tc?.sealColor || '#B33A2F'],
+    ['--mist-light', ensureTextContrast(tc?.mistLightColor, darkBackgrounds, '#F1EBDD')],
+    ['--night-ink', ensureTextContrast(tc?.nightInkColor, darkBackgrounds, '#F1EBDD')],
+    ['--shu', ensureAccentContrast(tc?.sealColor, 'daybreak', lightBackgrounds, '#FFFFFF')],
     ['--shu-deep', tc?.shuDeepColor || '#9E2F26'],
-    ['--shu-glow', tc?.shuGlowColor || '#D9574A'],
+    ['--shu-glow', ensureAccentContrast(tc?.shuGlowColor, 'night', darkBackgrounds, tc?.nightWaterColor || '#0B0B0A')],
     ['--gold', tc?.goldColor || '#9C7C3C'],
   ] as Array<[string, string]>).filter(([, color]) => /^#[0-9a-f]{6}$/i.test(color))
   if (isCustomHex(tc?.secondaryColor)) {
-    colorVars.push(['--secondary', tc!.secondaryColor])
-    colorVars.push(['--secondary-soft', hexRgba(tc!.secondaryColor, 0.12)])
+    const readableSecondary = ensureTextContrast(tc!.secondaryColor, lightBackgrounds, '#0B0B0A')
+    colorVars.push(['--secondary', readableSecondary])
+    colorVars.push(['--secondary-soft', hexRgba(readableSecondary, 0.12)])
   }
   if (isCustomHex(tc?.tertiaryColor)) {
-    colorVars.push(['--tertiary', tc!.tertiaryColor])
-    colorVars.push(['--tertiary-soft', hexRgba(tc!.tertiaryColor, 0.12)])
+    const readableTertiary = ensureTextContrast(tc!.tertiaryColor, lightBackgrounds, '#0B0B0A')
+    colorVars.push(['--tertiary', readableTertiary])
+    colorVars.push(['--tertiary-soft', hexRgba(readableTertiary, 0.12)])
   }
 
   return `

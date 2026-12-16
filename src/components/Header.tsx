@@ -258,11 +258,11 @@ export default function Header({
             <CodeBracketsIcon size={16} />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[var(--text)] truncate">
+            <span className="font-display text-sm sm:text-base font-bold tracking-tight !text-[var(--text)] truncate">
               {brandName}
               <span className="text-[var(--accent)]">.DEV</span>
             </span>
-            <span className="font-mono text-[8px] sm:text-[9px] font-bold tracking-widest text-[var(--muted)] uppercase truncate max-w-[125px] sm:max-w-[170px]">
+            <span className="font-mono text-[8px] sm:text-[9px] font-bold tracking-widest !text-[var(--muted)] uppercase truncate max-w-[78px] min-[400px]:max-w-[125px] sm:max-w-[170px]">
               {brandTagline}
             </span>
           </div>
@@ -345,7 +345,7 @@ export default function Header({
             aria-pressed={lowFx}
             aria-label={lowFx ? 'Calm reading is on. Switch to full motion' : 'Turn on Calm Reading'}
             title={lowFx ? 'Calm Reading · On' : 'Calm Reading · Off'}
-            className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all ${lowFx ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--text)]'}`}
+            className={`hidden min-[381px]:inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all ${lowFx ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--text)]'}`}
           >
             <Zap size={14} aria-hidden="true" />
           </button>
@@ -430,7 +430,7 @@ export default function Header({
           <MagneticButton strength={0.18}>
             <Link
               href="/admin"
-              className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold font-mono text-[var(--text-secondary)] uppercase tracking-wider transition-all hover:border-[var(--accent)] hover:text-[var(--text)]"
+              className="hidden lg:inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold font-mono !text-[var(--text)] uppercase tracking-wider transition-all hover:border-[var(--accent)] hover:!text-[var(--accent)]"
             >
               <Terminal size={12} className="text-[var(--accent)]" />
               <span>Admin</span>
@@ -486,33 +486,36 @@ export default function Header({
       <AnimatePresence>
         {open && (
           <motion.nav
-            className="lg:hidden border-b border-[var(--line)] bg-[var(--bg-elevated)]/95 backdrop-blur-2xl px-4 py-4 max-h-[calc(100svh-64px)] overflow-y-auto"
+            className="site-mobile-nav lg:hidden border-b border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-2xl px-4 py-3 max-h-[calc(100svh-64px)] overflow-y-auto"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
           >
-            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
-              {links.map((l) => (
+            <div className="grid grid-cols-1 gap-1.5">
+              {links.map((l, index) => (
                 <a
                   key={l.href}
                   href={l.href}
                   onClick={(e) => handleNavClick(e, l.href)}
-                  className={`flex items-center justify-between rounded-xl border p-3 text-xs font-semibold uppercase tracking-wider transition-colors no-underline ${
+                  className={`flex min-h-11 items-center gap-3 border-b px-2 py-2.5 text-sm font-semibold transition-colors no-underline ${
                     active === l.href.slice(1)
-                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'
-                      : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text)]/85 hover:text-[var(--text)] hover:border-[var(--accent)]'
+                      ? 'border-[var(--accent)] !text-[var(--accent)]'
+                      : 'border-[var(--line)] !text-[var(--text)] hover:border-[var(--accent)] hover:!text-[var(--accent)]'
                   }`}
                 >
+                  <span className="w-7 shrink-0 font-mono text-[10px] tracking-wider text-[var(--accent)]">{String(index + 1).padStart(2, '0')}</span>
                   <span>{l.label}</span>
-                  <span className="font-mono text-[10px] text-[var(--muted)]">{l.jp}</span>
+                  <span lang="ja" aria-hidden="true" className="ml-auto font-display text-xs text-[var(--muted)]">{l.jp}</span>
                 </a>
               ))}
+            </div>
 
+            <div className="mt-3 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => dispatch(toggleLowFx())}
-                className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
+                className="flex min-h-11 items-center justify-between border border-[var(--line)] bg-[var(--surface)] p-3 text-xs font-semibold uppercase tracking-wider !text-[var(--text)]"
               >
                 <span>Calm Reading: {lowFx ? 'ON' : 'OFF'}</span>
                 <Zap size={14} className={lowFx ? 'text-[var(--accent)]' : ''} />
@@ -521,7 +524,7 @@ export default function Header({
               <Link
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-xs font-bold font-mono text-[var(--accent)] uppercase tracking-wider"
+                className="flex min-h-11 items-center justify-center gap-2 border border-[var(--line)] bg-[var(--surface)] p-3 text-xs font-bold font-mono !text-[var(--accent)] uppercase tracking-wider"
               >
                 <Terminal size={14} />
                 <span>Admin Console</span>
@@ -534,7 +537,7 @@ export default function Header({
                     setOpen(false)
                     promptInstall()
                   }}
-                  className="col-span-full flex items-center justify-center gap-2 rounded-xl border border-[var(--line-glow)] bg-[var(--accent-soft)] p-3 text-xs font-bold font-mono text-[var(--accent)] uppercase tracking-wider"
+                  className="col-span-full flex min-h-11 items-center justify-center gap-2 border border-[var(--line-glow)] bg-[var(--accent-soft)] p-3 text-xs font-bold font-mono !text-[var(--accent)] uppercase tracking-wider"
                 >
                   <Smartphone size={14} />
                   <span>Install Mobile App</span>

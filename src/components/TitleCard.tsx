@@ -2,7 +2,7 @@
 
 import { ReactElement, useRef } from 'react'
 import { Feather } from 'lucide-react'
-import { gsap, registerGsapMotion, SplitText, useGSAP } from '@/lib/gsapMotion'
+import { gsap, registerGsapMotion, useGSAP } from '@/lib/gsapMotion'
 import { useAppSelector } from '@/store/hooks'
 
 interface TitleCardProps {
@@ -47,44 +47,30 @@ export default function TitleCard({
         )
       }
 
-      let split: SplitText | undefined
       const titleTrigger = () => ({ trigger: root, start: 'top 90%', once: true })
-
-      if (compact) {
-        gsap.fromTo(
-          heading,
-          { y: 12, autoAlpha: 0 },
-          {
-            y: 0,
-            autoAlpha: 1,
-            duration: 0.44,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity,visibility',
-            scrollTrigger: titleTrigger(),
-          },
-        )
-      } else {
-        split = new SplitText(heading, { type: 'words,lines', mask: 'lines', aria: 'auto' })
-        gsap.from(split.words, {
-          yPercent: 105,
-          autoAlpha: 0,
-          duration: 0.72,
-          stagger: 0.038,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity,visibility',
+      gsap.fromTo(
+        heading,
+        { clipPath: 'inset(0 100% 0 0)', autoAlpha: 0.82, y: compact ? 5 : 0 },
+        {
+          clipPath: 'inset(0 0% 0 0)',
+          autoAlpha: 1,
+          y: 0,
+          duration: compact ? 0.72 : 0.9,
+          ease: 'power3.inOut',
+          clearProps: 'clipPath,opacity,visibility,transform',
           scrollTrigger: titleTrigger(),
-        })
-      }
+        },
+      )
       const details = root.querySelectorAll<HTMLElement>('[data-title-detail]:not([data-title-bar])')
       if (details.length) {
         gsap.from(
           details,
           {
             autoAlpha: 0,
-            y: 10,
-            duration: 0.46,
-            delay: 0.1,
-            stagger: 0.06,
+            y: 16,
+            duration: 0.6,
+            delay: 0.08,
+            stagger: 0.07,
             ease: 'power2.out',
             clearProps: 'transform,opacity,visibility',
             scrollTrigger: titleTrigger(),
@@ -107,9 +93,6 @@ export default function TitleCard({
         )
       }
 
-      return () => {
-        split?.revert()
-      }
     },
     { scope: rootRef, dependencies: [lowFx, title], revertOnUpdate: true },
   )

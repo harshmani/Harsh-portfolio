@@ -11,25 +11,28 @@ export default function InkEffects({ children }: { children: ReactNode }): React
   const pathname = usePathname()
   const reducedMotion = useSafeReducedMotion()
   const profile = useAppSelector((state) => state.content.profile)
+  const contentStatus = useAppSelector((state) => state.content.status)
   const themeConfig = profile?.themeConfig
   const [showOpening, setShowOpening] = useState(false)
   const [closing, setClosing] = useState(false)
   const [progress, setProgress] = useState(0)
-  const skipTimer = useRef<number | null>(null)
+  const openingStartedAt = useRef<number | null>(null)
+  const openingDeadline = useRef<number | null>(null)
+  const closeTimer = useRef<number | null>(null)
+  const duration = Math.max(2500, Math.min(3500, themeConfig?.openingDurationMs ?? 3250))
 
   useEffect(() => {
     if (!showOpening || closing) return
     const startedAt = performance.now()
-    const duration = Math.max(2500, Math.min(3500, themeConfig?.openingDurationMs ?? 3250))
     const interval = window.setInterval(() => {
       setProgress(Math.min(99, Math.floor(((performance.now() - startedAt) / duration) * 100)))
     }, 80)
     return () => window.clearInterval(interval)
-  }, [showOpening, closing, themeConfig?.openingDurationMs])
+  }, [showOpening, closing, duration])
 
   useEffect(() => {
-    if (pathname !== '/' || themeConfig?.openingEnabled === false) return
-    if (reducedMotion) {
+    if (pathname !== '/') return
+    if (themeConfig?.openingEnabled === false || reducedMotion) {
       setShowOpening(false)
       return
     }
@@ -38,39 +41,60 @@ export default function InkEffects({ children }: { children: ReactNode }): React
     if (seen) return
 
     setShowOpening(true)
+    openingStartedAt.current = performance.now()
+    openingDeadline.current = openingStartedAt.current + 3480
     try { sessionStorage.setItem('the-way-opening-seen', '1') } catch { /* storage optional */ }
+  }, [pathname, reducedMotion, themeConfig?.openingEnabled])
 
+  useEffect(() => {
+    if (!showOpening || closing) return
+    const startedAt = openingStartedAt.current ?? performance.now()
+    const deadline = openingDeadline.current ?? startedAt + 4000
+    openingStartedAt.current = startedAt
+    openingDeadline.current = deadline
     let finishTimer = 0
-    let closeTimer = 0
     let maxWait = 0
-    const startedAt = performance.now()
     const finish = () => {
-      window.clearTimeout(maxWait)
-      const duration = Math.max(2500, Math.min(3500, themeConfig?.openingDurationMs ?? 3250))
       const wait = Math.max(0, duration - (performance.now() - startedAt))
       window.clearTimeout(finishTimer)
       finishTimer = window.setTimeout(() => {
+        setProgress(100)
         setClosing(true)
-        closeTimer = window.setTimeout(() => setShowOpening(false), 520)
       }, wait)
     }
-    maxWait = window.setTimeout(finish, 4000)
-    if (document.readyState === 'complete') finish()
-    else window.addEventListener('load', finish, { once: true })
+    const pageReady = () => document.readyState === 'complete'
+    const contentReady = () => contentStatus === 'succeeded' || contentStatus === 'failed'
+    const checkReady = () => {
+      if (pageReady() && contentReady()) finish()
+    }
+
+    // Keep the already-rendered portfolio under the opening while the main
+    // document assets and its content request settle. A hard cap prevents a
+    // slow API or asset from trapping visitors behind the overlay.
+    maxWait = window.setTimeout(() => {
+      setProgress(100)
+      setClosing(true)
+    }, Math.max(0, deadline - performance.now()))
+    if (pageReady()) checkReady()
+    else window.addEventListener('load', checkReady)
     return () => {
       window.clearTimeout(maxWait)
       window.clearTimeout(finishTimer)
-      window.clearTimeout(closeTimer)
-      if (skipTimer.current !== null) window.clearTimeout(skipTimer.current)
-      window.removeEventListener('load', finish)
+      window.removeEventListener('load', checkReady)
     }
-  }, [pathname, reducedMotion, themeConfig?.openingEnabled, themeConfig?.openingDurationMs])
+  }, [showOpening, closing, contentStatus, duration])
+
+  useEffect(() => {
+    if (!closing) return
+    closeTimer.current = window.setTimeout(() => setShowOpening(false), 520)
+    return () => {
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current)
+    }
+  }, [closing])
 
   const skipOpening = () => {
     setProgress(100)
     setClosing(true)
-    if (skipTimer.current !== null) window.clearTimeout(skipTimer.current)
-    skipTimer.current = window.setTimeout(() => setShowOpening(false), 520)
   }
 
   return <>

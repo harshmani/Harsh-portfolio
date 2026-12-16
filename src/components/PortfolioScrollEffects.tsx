@@ -18,6 +18,19 @@ export default function PortfolioScrollEffects(): ReactElement | null {
 
       registerGsapMotion()
 
+      const handleButtonPointer = (event: PointerEvent) => {
+        if (event.pointerType === 'touch' || !window.matchMedia('(pointer: fine)').matches) return
+        const target = event.target instanceof Element
+          ? event.target.closest<HTMLElement>('.framer-btn-primary, .framer-btn-secondary')
+          : null
+        if (!target) return
+        const bounds = target.getBoundingClientRect()
+        if (!bounds.width || !bounds.height) return
+        target.style.setProperty('--ink-hover-x', `${((event.clientX - bounds.left) / bounds.width) * 100}%`)
+        target.style.setProperty('--ink-hover-y', `${((event.clientY - bounds.top) / bounds.height) * 100}%`)
+      }
+      document.addEventListener('pointermove', handleButtonPointer, { passive: true })
+
       const isCompact = window.matchMedia('(max-width: 767px)').matches
       const isDesktop = window.matchMedia('(min-width: 1024px)').matches
       const enableParallax = themeConfig?.enableParallax !== false
@@ -176,8 +189,8 @@ export default function PortfolioScrollEffects(): ReactElement | null {
             {
               clipPath: 'inset(0 0% 0 0)',
               autoAlpha: 0.42,
-              duration: 0.52,
-              ease: 'power2.out',
+              duration: 0.5,
+              ease: 'expo.inOut',
               clearProps: 'clipPath,opacity,visibility',
               scrollTrigger: { trigger: divider, start: 'top 92%', once: true },
             },
@@ -212,6 +225,23 @@ export default function PortfolioScrollEffects(): ReactElement | null {
             },
           )
         }
+      })
+
+      // Vermilion chapter seals land like stamped ink as their panels arrive.
+      gsap.utils.toArray<HTMLElement>('main .manga-chapter-number, main .manga-open-stamp').forEach((seal) => {
+        gsap.fromTo(
+          seal,
+          { scale: 1.4, rotation: -5, autoAlpha: 0 },
+          {
+            scale: 1,
+            rotation: 0,
+            autoAlpha: 1,
+            duration: 0.35,
+            ease: 'back.out(2)',
+            clearProps: 'transform,opacity,visibility',
+            scrollTrigger: { trigger: seal, start: 'top 90%', once: true },
+          },
+        )
       })
 
       // 6. Search bars, filter bars, and interactive skill map panels glide in on scroll
@@ -323,7 +353,9 @@ export default function PortfolioScrollEffects(): ReactElement | null {
 
       // Ink-print image reveal: artwork panels unmask horizontally as they enter view.
       // This uses clip-path only, leaving image transforms and pointer parallax untouched.
-      gsap.utils.toArray<HTMLImageElement>('main img[data-manga-art="true"]').forEach((image, index) => {
+      gsap.utils.toArray<HTMLImageElement>('main img[data-manga-art="true"]')
+        .filter((image) => !image.closest('.manga-project-cover'))
+        .forEach((image, index) => {
         const directions = [
           'inset(0 100% 0 0)',
           'inset(100% 0 0 0)',
@@ -347,7 +379,9 @@ export default function PortfolioScrollEffects(): ReactElement | null {
             },
           },
         )
-      })
+        })
+
+      return () => document.removeEventListener('pointermove', handleButtonPointer)
     },
     { dependencies: [lowFx, reducedMotion, themeConfig?.enableParallax, themeConfig?.enableChapterWipes], revertOnUpdate: true },
   )

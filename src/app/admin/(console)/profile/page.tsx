@@ -93,7 +93,7 @@ export default function AdminProfilePage(): ReactElement {
           themeConfig: {
             ...profile.themeConfig,
             accentColor: profile.themeConfig?.sealColor || '#B33A2F',
-            secondaryColor: profile.themeConfig?.secondaryColor || '#68645C',
+            secondaryColor: profile.themeConfig?.secondaryColor || '#4A4741',
             tertiaryColor: profile.themeConfig?.tertiaryColor || '#171715',
             nightStartHour: profile.themeConfig?.nightStartHour ?? 19,
             nightEndHour: profile.themeConfig?.nightEndHour ?? 8,
@@ -112,13 +112,13 @@ export default function AdminProfilePage(): ReactElement {
             nightWaterColor: profile.themeConfig?.nightWaterColor || '#0B0B0A',
             inkColor: profile.themeConfig?.inkColor || '#171715',
             inkWetColor: profile.themeConfig?.inkWetColor || '#4A4741',
-            inkSmokeColor: profile.themeConfig?.inkSmokeColor || '#68645C',
+            inkSmokeColor: profile.themeConfig?.inkSmokeColor || '#615D55',
             mistColor: profile.themeConfig?.mistColor || '#8A8378',
             mistLightColor: profile.themeConfig?.mistLightColor || '#B9B2A4',
             nightInkColor: profile.themeConfig?.nightInkColor || '#F1EBDD',
             sealColor: profile.themeConfig?.sealColor || '#B33A2F',
             shuDeepColor: profile.themeConfig?.shuDeepColor || '#9E2F26',
-            shuGlowColor: profile.themeConfig?.shuGlowColor || '#D9574A',
+            shuGlowColor: profile.themeConfig?.shuGlowColor || '#E87568',
             goldColor: profile.themeConfig?.goldColor || '#9C7C3C',
             heroArtworkUrl: profile.themeConfig?.heroArtworkUrl || '/art/ronin-hero.webp',
             heroArtworkMobileUrl: profile.themeConfig?.heroArtworkMobileUrl || '/art/ronin-hero-mobile.webp',
@@ -572,7 +572,7 @@ export default function AdminProfilePage(): ReactElement {
           </Typography.Text>
           <div className="flex flex-wrap gap-2">
             {[
-              { name: 'Washi · Sumi · Shu', a: '#B33A2F', s: '#68645C', t: '#171715' },
+              { name: 'Washi · Sumi · Shu', a: '#B33A2F', s: '#4A4741', t: '#171715' },
               { name: 'Night Water · Ivory Ink', a: '#B33A2F', s: '#B9B2A4', t: '#F1EBDD' },
             ].map((preset) => (
               <Button
