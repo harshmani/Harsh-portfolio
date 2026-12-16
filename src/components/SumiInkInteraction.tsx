@@ -32,14 +32,15 @@ function sample(field: Float32Array, x: number, y: number, width: number, height
 }
 
 /** Low-resolution dye advection creates a lightweight, pointer-driven ink-fluid wake. */
-export default function SumiInkInteraction(): ReactElement {
+export default function SumiInkInteraction(): ReactElement | null {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const lowFx = useAppSelector((state) => state.theme.lowFx)
+  const themeConfig = useAppSelector((state) => state.content.profile?.themeConfig)
   const reducedMotion = useSafeReducedMotion()
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas || lowFx || reducedMotion || !window.matchMedia('(pointer: fine) and (hover: hover)').matches) return
+    if (!canvas || themeConfig?.enableInkCursor === false || lowFx || reducedMotion || !window.matchMedia('(pointer: fine) and (hover: hover)').matches) return
     const context = canvas.getContext('2d', { alpha: true, desynchronized: true })
     if (!context) return
 
@@ -54,6 +55,7 @@ export default function SumiInkInteraction(): ReactElement {
     let height = 0
     let dpr = 1
     let lastPointer = { x: -1, y: -1, time: 0 }
+    let ink = [23, 23, 23]
 
     const resize = () => {
       width = window.innerWidth
@@ -97,8 +99,16 @@ export default function SumiInkInteraction(): ReactElement {
       const cellY = Math.max(height / field.height, 1)
       const velocityX = clamp((dx / cellX) * 0.34, -2.5, 2.5)
       const velocityY = clamp((dy / cellY) * 0.34, -2.5, 2.5)
-      const intensity = 0.68 + Math.min(distance / 60, 1) * 0.7
+      const intensity = (0.68 + Math.min(distance / 60, 1) * 0.7) * Math.max(0, Math.min(100, themeConfig?.inkTrailStrength ?? 70)) / 70
       const radius = 3.4 + Math.min(distance / 60, 1) * 1.4
+      const targetSurface = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('.chapter-tone')
+      const inkColor = getComputedStyle(targetSurface || document.documentElement).getPropertyValue('--manga-ink').trim()
+      const inkMatch = /^#([0-9a-f]{6})$/i.exec(inkColor)
+      if (inkMatch) {
+        ink = [0, 2, 4].map((offset) => parseInt(inkMatch[1].slice(offset, offset + 2), 16))
+      } else {
+        ink = document.documentElement.dataset.theme === 'night' ? [241, 235, 221] : [23, 23, 21]
+      }
 
       for (let y = Math.max(0, Math.floor(gy - radius * 3)); y <= Math.min(field.height - 1, Math.ceil(gy + radius * 3)); y += 1) {
         for (let x = Math.max(0, Math.floor(gx - radius * 3)); x <= Math.min(field.width - 1, Math.ceil(gx + radius * 3)); x += 1) {
@@ -146,8 +156,6 @@ export default function SumiInkInteraction(): ReactElement {
       ;[field.vy, field.nextVy] = [field.nextVy, field.vy]
       ;[field.dye, field.nextDye] = [field.nextDye, field.dye]
 
-      const isNight = document.documentElement.dataset.theme === 'night'
-      const ink = isNight ? [245, 241, 232] : [23, 23, 23]
       const pixels = image.data
       for (let i = 0; i < field.dye.length; i += 1) {
         const offset = i * 4
@@ -189,7 +197,8 @@ export default function SumiInkInteraction(): ReactElement {
       dyeCanvas.width = 0
       dyeCanvas.height = 0
     }
-  }, [lowFx, reducedMotion])
+  }, [lowFx, reducedMotion, themeConfig?.enableInkCursor, themeConfig?.inkTrailStrength])
 
+  if (themeConfig?.enableInkCursor === false) return null
   return <canvas ref={canvasRef} className="sumi-pointer-wash" aria-hidden="true" />
 }

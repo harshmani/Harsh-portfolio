@@ -31,7 +31,35 @@ export interface ThemeConfig {
   cursorHoverColor?: string
   enableWaterRipple?: boolean
   waterRippleStrength?: number
-  typographyStyle?: 'editorial' | 'modern'
+  typographyStyle?: 'editorial' | 'modern' | 'sumi-e'
+  // Sumi-e art direction and motion controls, persisted with the editable profile.
+  paperColor?: string
+  agedPaperColor?: string
+  paperWhiteColor?: string
+  nightWaterColor?: string
+  inkColor?: string
+  inkWetColor?: string
+  inkSmokeColor?: string
+  mistColor?: string
+  mistLightColor?: string
+  nightInkColor?: string
+  sealColor?: string
+  shuDeepColor?: string
+  shuGlowColor?: string
+  goldColor?: string
+  heroArtworkUrl?: string
+  heroArtworkMobileUrl?: string
+  footerArtworkUrl?: string
+  openingEnabled?: boolean
+  enableInkCursor?: boolean
+  enableParallax?: boolean
+  enableChapterWipes?: boolean
+  enableAmbientMotion?: boolean
+  enableSmoothScroll?: boolean
+  soundDefaultEnabled?: boolean
+  openingDurationMs?: number
+  parallaxStrength?: number
+  inkTrailStrength?: number
 }
 
 export interface SectionVisibility {

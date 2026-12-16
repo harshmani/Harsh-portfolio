@@ -74,6 +74,7 @@ export default function Header({
   const [progress, setProgress] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('')
+  const [activeTone, setActiveTone] = useState<'paper' | 'night'>('paper')
   const [readingSpot, setReadingSpot] = useState<ReadingSpot | null>(null)
   const [offerResume, setOfferResume] = useState(false)
   const prefsRef = useRef<HTMLDivElement>(null)
@@ -124,6 +125,8 @@ export default function Header({
     if (el) {
       smoothScrollTo(el)
       setActive(targetId)
+      const tone = el.closest<HTMLElement>('[data-chapter-tone]')?.dataset.chapterTone
+      setActiveTone(tone === 'night' ? 'night' : 'paper')
     }
   }
 
@@ -218,6 +221,7 @@ export default function Header({
 
       if (sectionElements.length && scrollY < sectionElements[0].offsetTop) {
         setActive('')
+        setActiveTone('paper')
         return
       }
 
@@ -225,6 +229,8 @@ export default function Header({
         const sec = sectionElements[i]
         if (sec.offsetTop <= scrollY) {
           setActive(sec.id)
+          const tone = sec.closest<HTMLElement>('[data-chapter-tone]')?.dataset.chapterTone
+          setActiveTone(tone === 'night' ? 'night' : 'paper')
           break
         }
       }
@@ -236,7 +242,11 @@ export default function Header({
   }, [links])
 
   return (
-    <header className="site-header sticky top-0 z-40" data-scrolled={scrolled ? 'true' : 'false'}>
+    <header
+      className="site-header sticky top-0 z-40"
+      data-scrolled={scrolled ? 'true' : 'false'}
+      data-chapter-tone={activeTone}
+    >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 px-3 py-2 sm:px-6 sm:py-2.5">
         {/* Left: Brand */}
         <Link

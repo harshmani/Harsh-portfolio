@@ -6,9 +6,11 @@ import { DEFAULT_SITE_META } from '@/lib/defaults'
 import { readThrough } from '@/lib/server/store'
 import { ThemeConfig } from '@/types/content'
 import './globals.css'
+import { Cormorant_Garamond, JetBrains_Mono, Zen_Kaku_Gothic_New } from 'next/font/google'
 
-const GOOGLE_FONTS_HREF =
-  'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Serif+JP:wght@400;500;600&display=swap'
+const headingFont = Cormorant_Garamond({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-cormorant', display: 'swap' })
+const bodyFont = Zen_Kaku_Gothic_New({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-zen-kaku', display: 'swap' })
+const codeFont = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-jetbrains', display: 'swap' })
 
 export const viewport: Viewport = {
   themeColor: [
@@ -76,6 +78,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 function buildHeadInitScript(tc?: ThemeConfig): string {
+  const typeStyle = tc?.typographyStyle === 'modern' || tc?.typographyStyle === 'sumi-e'
+    ? tc.typographyStyle
+    : 'editorial'
   const startH = typeof tc?.nightStartHour === 'number' ? tc.nightStartHour : 19
   const endH = typeof tc?.nightEndHour === 'number' ? tc.nightEndHour : 8
   const defaultPaletteHex = new Set([
@@ -94,11 +99,22 @@ function buildHeadInitScript(tc?: ThemeConfig): string {
     return `rgba(${r}, ${g}, ${b}, ${alpha})`
   }
   const colorVars: Array<[string, string]> = []
-  if (isCustomHex(tc?.accentColor)) {
-    colorVars.push(['--accent', tc!.accentColor])
-    colorVars.push(['--accent-soft', hexRgba(tc!.accentColor, 0.12)])
-    colorVars.push(['--accent-glow', hexRgba(tc!.accentColor, 0.30)])
-  }
+  const artColorVars = ([
+    ['--washi', tc?.paperColor || '#F1EBDD'],
+    ['--washi-aged', tc?.agedPaperColor || '#E7DECD'],
+    ['--paper-white', tc?.paperWhiteColor || '#F8F5EC'],
+    ['--sumi', tc?.nightWaterColor || '#0B0B0A'],
+    ['--ink', tc?.inkColor || '#171715'],
+    ['--ink-wet', tc?.inkWetColor || '#4A4741'],
+    ['--ink-smoke', tc?.inkSmokeColor || '#68645C'],
+    ['--mist', tc?.mistColor || '#8A8378'],
+    ['--mist-light', tc?.mistLightColor || '#B9B2A4'],
+    ['--night-ink', tc?.nightInkColor || '#F1EBDD'],
+    ['--shu', tc?.sealColor || '#B33A2F'],
+    ['--shu-deep', tc?.shuDeepColor || '#9E2F26'],
+    ['--shu-glow', tc?.shuGlowColor || '#D9574A'],
+    ['--gold', tc?.goldColor || '#9C7C3C'],
+  ] as Array<[string, string]>).filter(([, color]) => /^#[0-9a-f]{6}$/i.test(color))
   if (isCustomHex(tc?.secondaryColor)) {
     colorVars.push(['--secondary', tc!.secondaryColor])
     colorVars.push(['--secondary-soft', hexRgba(tc!.secondaryColor, 0.12)])
@@ -119,17 +135,15 @@ function buildHeadInitScript(tc?: ThemeConfig): string {
     var isNight = start > end ? (h >= start || h < end) : (h >= start && h < end);
     var theme = override === 'night' || override === 'daybreak' ? override : (isNight ? 'night' : 'daybreak');
     root.setAttribute('data-theme', theme);
-    root.setAttribute('data-type-style', '${tc?.typographyStyle === 'modern' ? 'modern' : 'editorial'}');
+    root.setAttribute('data-type-style', '${typeStyle}');
+    var artColors = ${JSON.stringify(artColorVars)};
+    for (var i = 0; i < artColors.length; i++) root.style.setProperty(artColors[i][0], artColors[i][1]);
     if (theme === 'daybreak') {
       var vars = ${JSON.stringify(colorVars)};
-      for (var i = 0; i < vars.length; i++) {
-        if (vars[i][1]) root.style.setProperty(vars[i][0], vars[i][1]);
+      for (var j = 0; j < vars.length; j++) {
+        if (vars[j][1]) root.style.setProperty(vars[j][0], vars[j][1]);
       }
     }
-    var l = document.createElement('link');
-    l.rel = 'stylesheet';
-    l.href = '${GOOGLE_FONTS_HREF}';
-    document.head.appendChild(l);
   } catch (e) {}
 })();
 `
@@ -147,14 +161,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: headInitScript }} />
-        <noscript>
-          <link href={GOOGLE_FONTS_HREF} rel="stylesheet" />
-        </noscript>
       </head>
-      <body suppressHydrationWarning>
+      <body className={`${headingFont.variable} ${bodyFont.variable} ${codeFont.variable}`} suppressHydrationWarning>
         <Providers>
           <InkEffects>{children}</InkEffects>
         </Providers>

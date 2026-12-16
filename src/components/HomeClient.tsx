@@ -282,7 +282,15 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
             onOpenWalkthrough={() => setWalkthroughOpen(true)}
           />
         )}
-        {visibleOrderedSections.map((key, index) => renderSection(key, index + 1))}
+        {visibleOrderedSections.map((key, index) => {
+          const chapter = index + 1
+          const tone = chapter % 2 === 0 ? 'night' : 'paper'
+          return (
+            <div key={key} className={`chapter-tone chapter-tone--${tone}`} data-chapter-tone={tone}>
+              {renderSection(key, chapter)}
+            </div>
+          )
+        })}
       </main>
 
       <Footer profile={content.profile} />

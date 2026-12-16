@@ -19,7 +19,7 @@ function getAudioSource(value: string): string | null {
   }
 }
 
-export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): ReactElement | null {
+export default function SiteMusicPlayer({ config, defaultAutoplay = false }: { config?: MusicConfig; defaultAutoplay?: boolean }): ReactElement | null {
   const audioRef = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState(false)
@@ -56,7 +56,7 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
 
   useEffect(() => {
     const audio = audioRef.current
-    if (!audio || !enabled || !source || !audio.paused) return
+    if (!audio || !enabled || !source || !audio.paused || !defaultAutoplay) return
 
     try {
       if (window.sessionStorage.getItem(SESSION_PAUSE_KEY) === 'true') {
@@ -88,7 +88,7 @@ export default function SiteMusicPlayer({ config }: { config?: MusicConfig }): R
     })
 
     return () => { cancelled = true }
-  }, [enabled, source, sessionPaused])
+  }, [enabled, source, sessionPaused, defaultAutoplay])
 
   useEffect(() => {
     if (!autoplayBlocked || !enabled || !source || sessionPaused) return

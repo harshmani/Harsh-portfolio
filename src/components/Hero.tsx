@@ -15,12 +15,12 @@ import { ReactElement, useEffect, useRef, useState } from 'react'
 import SpotlightCard from './SpotlightCard'
 import TicketButton from './TicketButton'
 import MagneticButton from './animations/MagneticButton'
-import { HeroLineAndWashStage } from './LineAndWashArt'
 import { DEFAULT_HERO_LABELS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
 import { scrollToSection } from '@/lib/scrollToSection'
 import { gsap, registerGsapMotion, SplitText, useGSAP } from '@/lib/gsapMotion'
 import { useAppSelector } from '@/store/hooks'
+import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
 import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 import CodeBracketsIcon from '@/components/CodeBracketsIcon'
@@ -42,6 +42,7 @@ export default function Hero({
   const [portraitSrc, setPortraitSrc] = useState(portraitConfigured)
   const heroRef = useRef<HTMLElement>(null)
   const lowFx = useAppSelector((state) => state.theme.lowFx)
+  const reducedMotion = useSafeReducedMotion()
 
   useEffect(() => {
     setPortraitSrc(portraitConfigured)
@@ -51,21 +52,23 @@ export default function Hero({
     () => {
       const root = heroRef.current
       const heading = root?.querySelector('h1')
-      if (!root || !heading || lowFx) return
+      if (!root || !heading || lowFx || reducedMotion) return
 
       registerGsapMotion()
       const split = new SplitText(heading, { type: 'chars', mask: 'chars', aria: 'auto' })
       const copyColumn = root.querySelector<HTMLElement>('[data-hero-depth="copy"]')
       const portraitColumn = root.querySelector<HTMLElement>('[data-hero-depth="portrait"]')
-      const landscape = root.querySelector<SVGElement>('[data-hero-landscape]')
+      const artwork = root.querySelector<HTMLElement>('[data-hero-artwork]')
       const landscapeLayers = gsap.utils.toArray<SVGElement>('[data-hero-landscape-layer]')
+      const parallaxEnabled = profile?.themeConfig?.enableParallax !== false
+      const parallaxMultiplier = Math.max(0, Math.min(16, profile?.themeConfig?.parallaxStrength ?? 8)) / 8
 
-      if (landscape) {
+      if (artwork && parallaxEnabled) {
         gsap.fromTo(
-          landscape,
-          { scale: 1.035 },
+          artwork,
+          { scale: 1.075 },
           {
-            scale: 0.985,
+            scale: 1.015,
             transformOrigin: '50% 50%',
             ease: 'none',
             scrollTrigger: {
@@ -79,12 +82,20 @@ export default function Hero({
         )
       }
 
-      const pointerParallax = landscapeLayers.map((layer, index) => ({
+      const pointerParallax = (parallaxEnabled ? landscapeLayers : []).map((layer, index) => ({
         layer,
-        strength: [5, 8, 11][index] || 5,
+        strength: ([5, 8, 11][index] || 5) * parallaxMultiplier,
         xTo: gsap.quickTo(layer, 'x', { duration: 1.15, ease: 'power2.out' }),
         yTo: gsap.quickTo(layer, 'y', { duration: 1.15, ease: 'power2.out' }),
       }))
+      if (artwork && parallaxEnabled) {
+        pointerParallax.unshift({
+          layer: artwork as unknown as SVGElement,
+          strength: 4 * parallaxMultiplier,
+          xTo: gsap.quickTo(artwork, 'x', { duration: 1.35, ease: 'power2.out' }),
+          yTo: gsap.quickTo(artwork, 'y', { duration: 1.35, ease: 'power2.out' }),
+        })
+      }
       const onHeroPointerMove = (event: PointerEvent) => {
         if (event.pointerType === 'touch' || pointerParallax.length === 0) return
         const bounds = root.getBoundingClientRect()
@@ -99,7 +110,7 @@ export default function Hero({
         root.addEventListener('pointermove', onHeroPointerMove, { passive: true })
       }
 
-      if (copyColumn) {
+      if (copyColumn && parallaxEnabled) {
         gsap.fromTo(
           copyColumn,
           { y: 8 },
@@ -116,7 +127,7 @@ export default function Hero({
           },
         )
       }
-      if (portraitColumn) {
+      if (portraitColumn && parallaxEnabled) {
         gsap.fromTo(
           portraitColumn,
           { y: 20 },
@@ -135,6 +146,14 @@ export default function Hero({
       }
 
       const intro = gsap.timeline({ delay: 0.04 })
+      if (artwork) {
+        intro.fromTo(
+          artwork,
+          { clipPath: 'circle(0% at 42% 50%)' },
+          { clipPath: 'circle(115% at 42% 50%)', duration: 1.45, ease: 'power2.inOut' },
+          0,
+        )
+      }
       const inkMask = root.querySelector<SVGCircleElement>('[data-hero-ink-mask]')
       if (inkMask) {
         intro.fromTo(
@@ -144,12 +163,21 @@ export default function Hero({
           0,
         )
       }
+      const chapterSeal = root.querySelector<HTMLElement>('[data-hero-seal]')
+      if (chapterSeal) {
+        intro.fromTo(
+          chapterSeal,
+          { autoAlpha: 0, scale: 1.28, rotation: -5, transformOrigin: '85% 15%' },
+          { autoAlpha: 1, scale: 1, rotation: 0, duration: 0.35, ease: 'back.out(2)' },
+          0.2,
+        )
+      }
       intro.from(split.chars, {
         yPercent: 105,
         autoAlpha: 0,
-        duration: 0.76,
-        stagger: 0.018,
-        ease: 'power4.out',
+        duration: 0.9,
+        stagger: 0.028,
+        ease: 'power3.out',
         clearProps: 'transform,opacity,visibility',
       })
       intro.from(
@@ -157,9 +185,9 @@ export default function Hero({
         {
           autoAlpha: 0,
           y: 16,
-          duration: 0.56,
-          stagger: 0.055,
-          ease: 'power3.out',
+          duration: 0.6,
+          stagger: 0.07,
+          ease: 'power2.out',
           clearProps: 'transform,opacity,visibility',
         },
         '-=0.48',
@@ -174,7 +202,7 @@ export default function Hero({
             clipPath: 'inset(0% 0% 0% 0%)',
             scale: 1,
             duration: 0.9,
-            ease: 'power4.out',
+            ease: 'power3.out',
             clearProps: 'clipPath,transform',
           },
           0.12,
@@ -187,7 +215,7 @@ export default function Hero({
         split.revert()
       }
     },
-    { scope: heroRef, dependencies: [lowFx, profile?.name], revertOnUpdate: true },
+    { scope: heroRef, dependencies: [lowFx, reducedMotion, profile?.name, profile?.themeConfig?.enableParallax, profile?.themeConfig?.parallaxStrength], revertOnUpdate: true },
   )
 
   if (!profile) return null
@@ -198,10 +226,26 @@ export default function Hero({
     portraitSrc.startsWith('data:') || portraitSrc.startsWith('/api/')
 
   return (
-    <section id="hero" ref={heroRef} className="portfolio-section relative overflow-hidden">
-      <div className="manga-hero-chapter font-mono" aria-label="Chapter 00, opening page">
+    <section id="hero" ref={heroRef} data-chapter-tone="paper" className="portfolio-section w-full chapter-tone chapter-tone--paper manga-ronin-hero relative overflow-hidden">
+      <div className="hero-ronin-art" aria-hidden="true">
+        <picture className="hero-ronin-art__picture">
+          <source media="(max-width: 767px)" srcSet={profile.themeConfig?.heroArtworkMobileUrl || '/art/ronin-hero-mobile.webp'} />
+          <Image
+            src={profile.themeConfig?.heroArtworkUrl || '/art/ronin-hero.webp'}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            data-hero-artwork
+            className="hero-ronin-art__image"
+          />
+        </picture>
+        <span className="hero-ronin-art__waterline" />
+      </div>
+      <div className="manga-hero-chapter font-mono" data-hero-seal aria-label="Chapter 00, opening page">
         <span>CH. 00</span><span aria-hidden="true">/</span><span>OPENING PAGE</span>
       </div>
+      <span className="hero-kanji" lang="ja" aria-hidden="true">始</span>
       {/* Subtle watercolor wash ambient pools */}
       <div
         className="pointer-events-none absolute top-1/4 -left-32 h-[320px] w-[320px] sm:h-[480px] sm:w-[480px] rounded-full opacity-55"
@@ -217,11 +261,11 @@ export default function Hero({
         <span /><span /><span /><span /><span />
       </div>
 
-      <div className="walkthrough-stage relative z-10 mx-auto grid w-full max-w-6xl items-center gap-7 sm:gap-8 px-4 sm:px-6 lg:grid-cols-[1.15fr_.85fr] lg:gap-8">
+      <div className="hero-content-stage walkthrough-stage relative z-10 mx-auto grid w-full max-w-6xl items-center gap-7 sm:gap-8 px-4 sm:px-6 lg:grid-cols-[1.15fr_.85fr] lg:gap-8">
         {/* Left Column: Editorial Typography & Pen-Ink Stamps */}
-        <div data-hero-depth="copy" className="flex flex-col items-start min-w-0">
+        <div data-hero-depth="copy" className="hero-copy-column flex flex-col items-start min-w-0">
           <div className="mb-3 sm:mb-4 flex flex-wrap items-center gap-2 max-w-full">
-            <div data-hero-enter className="anime-badge flex items-center gap-2 text-[11px] sm:text-xs py-1 px-3 max-w-full">
+            <div data-hero-enter className="hero-status flex items-center gap-2 text-[11px] sm:text-xs py-1 px-3 max-w-full">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-60" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent)]" />
@@ -238,21 +282,21 @@ export default function Hero({
           </div>
 
           <div className="w-full">
-            <h1 className="font-display text-3xl min-[400px]:text-4xl sm:text-5xl lg:text-[3.35rem] xl:text-[3.7rem] font-semibold tracking-tight leading-[1.04] text-[var(--text)] break-words">
+            <h1 className="hero-name font-display text-3xl min-[400px]:text-4xl sm:text-5xl lg:text-[3.35rem] xl:text-[3.7rem] font-semibold tracking-tight leading-[1.04] text-[var(--text)] break-words">
               {profile.name}
             </h1>
             <div data-hero-enter className="mt-2.5 flex items-center gap-2.5">
               <span
-                className="h-[1.5px] w-7 sm:w-9 shrink-0 bg-gradient-to-r from-[var(--accent)] to-[var(--secondary)]"
+                className="hero-role-rule h-[1.5px] w-7 sm:w-9 shrink-0 bg-[var(--accent)]"
                 aria-hidden="true"
               />
-              <p className="font-serif italic text-xs sm:text-sm lg:text-base font-medium tracking-wide text-[var(--accent)]">
+              <p className="hero-role font-serif italic text-xs sm:text-sm lg:text-base font-medium tracking-wide text-[var(--accent)]">
                 {profile.title}
               </p>
             </div>
           </div>
 
-          <p data-hero-enter className="mt-3.5 sm:mt-4 max-w-xl text-sm sm:text-[0.96rem] leading-relaxed text-[var(--text-secondary)]">
+          <p data-hero-enter className="hero-intro mt-3.5 sm:mt-4 max-w-xl text-sm sm:text-[0.96rem] leading-relaxed text-[var(--text-secondary)]">
             {profile.tagline ||
               'Building high-scale business engines, real-time distributed platforms, and full-stack software architectures with relentless precision.'}
           </p>
@@ -267,8 +311,8 @@ export default function Hero({
           </div>
 
           {/* Archival Metrics Index */}
-          <div data-hero-enter className="mt-4 sm:mt-5 grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-lg">
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]">
+          <div data-hero-enter className="hero-metrics mt-4 sm:mt-5 grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-lg">
+            <div className="hero-metric border-t border-[var(--line)] px-1 pt-2 sm:pt-2.5 text-left transition-colors hover:border-[var(--accent)]">
               <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl font-semibold text-[var(--accent)]">
                 {profile.experienceYears || '2+ Yrs'}
               </p>
@@ -276,7 +320,7 @@ export default function Hero({
                 {hl.experienceLabel}
               </p>
             </div>
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--secondary)]">
+            <div className="hero-metric border-t border-[var(--line)] px-1 pt-2 sm:pt-2.5 text-left transition-colors hover:border-[var(--secondary)]">
               <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl font-semibold text-[var(--secondary)]">
                 {profile.systemUptime || '99.9%'}
               </p>
@@ -284,7 +328,7 @@ export default function Hero({
                 {hl.systemUptimeLabel}
               </p>
             </div>
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]">
+            <div className="hero-metric border-t border-[var(--line)] px-1 pt-2 sm:pt-2.5 text-left transition-colors hover:border-[var(--accent)]">
               <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl font-semibold text-[var(--text)]">
                 {profile.animeLogged || '60+'}
               </p>
@@ -336,7 +380,7 @@ export default function Hero({
           </div>
 
           {/* Ink Social Badges */}
-          <div data-hero-enter className="mt-4 sm:mt-5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-medium text-[var(--text-secondary)]">
+          <div data-hero-enter className="hero-socials mt-4 sm:mt-5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-medium text-[var(--text-secondary)]">
             {profile.location && (
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-[var(--muted)] text-[11px] sm:text-xs">
                 <MapPin size={12} className="text-[var(--accent)]" aria-hidden="true" /> {profile.location}
@@ -353,7 +397,7 @@ export default function Hero({
                   target={external ? '_blank' : undefined}
                   rel={external ? 'noreferrer' : undefined}
                   aria-label={link.label}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:text-xs"
+                  className="hero-social-link inline-flex items-center gap-1.5 border-b border-[var(--line)] px-1.5 py-1.5 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:text-xs"
                 >
                   <Icon size={12} aria-hidden="true" className="text-[var(--accent)]" />
                   <span>{link.label}</span>
@@ -379,10 +423,7 @@ export default function Hero({
 
         {/* Right Column: Portrait Etching Plate & Line-and-Wash Stage */}
         <div data-hero-depth="portrait" className="hero-stage flex justify-center w-full min-w-0 relative px-2 sm:px-0">
-          <div className="hero-stage__backdrop" aria-hidden="true" />
-          <HeroLineAndWashStage />
-
-          <div data-hero-enter className="hero-portrait-container relative z-10 w-full max-w-[300px] sm:max-w-[350px] lg:max-w-[365px]">
+          <div className="hero-portrait-container relative z-10 w-full max-w-[300px] sm:max-w-[350px] lg:max-w-[420px]">
             <div className="hero-portrait-aura" aria-hidden="true" />
             <SpotlightCard className="anime-portrait-frame relative p-2 sm:p-2.5">
               {hl.portraitHudTop && (
@@ -406,7 +447,7 @@ export default function Hero({
                   width={440}
                   height={506}
                   priority
-                  sizes="(max-width: 640px) 330px, 380px"
+                  sizes="(max-width: 640px) 330px, (max-width: 1023px) 380px, 440px"
                   unoptimized={bypassImageOptimizer}
                   className="anime-portrait-img"
                   onError={() => {

@@ -74,6 +74,7 @@ export default function AdminProfilePage(): ReactElement {
   const [uploading, setUploading] = useState(false)
   const [uploadingFavicon, setUploadingFavicon] = useState(false)
   const [uploadingMusic, setUploadingMusic] = useState(false)
+  const [uploadingArtwork, setUploadingArtwork] = useState(false)
   const [musicVolume, setMusicVolume] = useState(20)
   const [dirty, setDirty] = useState(false)
   const { message } = App.useApp()
@@ -91,17 +92,47 @@ export default function AdminProfilePage(): ReactElement {
           ...profile,
           themeConfig: {
             ...profile.themeConfig,
+            accentColor: profile.themeConfig?.sealColor || '#B33A2F',
+            secondaryColor: profile.themeConfig?.secondaryColor || '#68645C',
+            tertiaryColor: profile.themeConfig?.tertiaryColor || '#171715',
             nightStartHour: profile.themeConfig?.nightStartHour ?? 19,
             nightEndHour: profile.themeConfig?.nightEndHour ?? 8,
             defaultLowFx: Boolean(profile.themeConfig?.defaultLowFx),
             enableCustomCursor: profile.themeConfig?.enableCustomCursor !== false,
-            enableAurora: profile.themeConfig?.enableAurora !== false,
-            auroraColor: profile.themeConfig?.auroraColor || '#385faa',
-            cursorColor: profile.themeConfig?.cursorColor || '#234b90',
-            cursorHoverColor: profile.themeConfig?.cursorHoverColor || '#385faa',
+            enableAurora: profile.themeConfig?.enableAurora === true,
+            auroraColor: profile.themeConfig?.auroraColor || '#68645C',
+            cursorColor: profile.themeConfig?.cursorColor || '#B33A2F',
+            cursorHoverColor: profile.themeConfig?.cursorHoverColor || '#9E2F26',
             enableWaterRipple: profile.themeConfig?.enableWaterRipple !== false,
             waterRippleStrength: profile.themeConfig?.waterRippleStrength ?? 18,
-            typographyStyle: profile.themeConfig?.typographyStyle || 'editorial',
+            typographyStyle: profile.themeConfig?.typographyStyle || 'sumi-e',
+            paperColor: profile.themeConfig?.paperColor || '#F1EBDD',
+            agedPaperColor: profile.themeConfig?.agedPaperColor || '#E7DECD',
+            paperWhiteColor: profile.themeConfig?.paperWhiteColor || '#F8F5EC',
+            nightWaterColor: profile.themeConfig?.nightWaterColor || '#0B0B0A',
+            inkColor: profile.themeConfig?.inkColor || '#171715',
+            inkWetColor: profile.themeConfig?.inkWetColor || '#4A4741',
+            inkSmokeColor: profile.themeConfig?.inkSmokeColor || '#68645C',
+            mistColor: profile.themeConfig?.mistColor || '#8A8378',
+            mistLightColor: profile.themeConfig?.mistLightColor || '#B9B2A4',
+            nightInkColor: profile.themeConfig?.nightInkColor || '#F1EBDD',
+            sealColor: profile.themeConfig?.sealColor || '#B33A2F',
+            shuDeepColor: profile.themeConfig?.shuDeepColor || '#9E2F26',
+            shuGlowColor: profile.themeConfig?.shuGlowColor || '#D9574A',
+            goldColor: profile.themeConfig?.goldColor || '#9C7C3C',
+            heroArtworkUrl: profile.themeConfig?.heroArtworkUrl || '/art/ronin-hero.webp',
+            heroArtworkMobileUrl: profile.themeConfig?.heroArtworkMobileUrl || '/art/ronin-hero-mobile.webp',
+            footerArtworkUrl: profile.themeConfig?.footerArtworkUrl || '/art/ronin-hero.webp',
+            openingEnabled: profile.themeConfig?.openingEnabled !== false,
+            enableInkCursor: profile.themeConfig?.enableInkCursor !== false,
+            enableParallax: profile.themeConfig?.enableParallax !== false,
+            enableChapterWipes: profile.themeConfig?.enableChapterWipes !== false,
+            enableAmbientMotion: profile.themeConfig?.enableAmbientMotion !== false,
+            enableSmoothScroll: profile.themeConfig?.enableSmoothScroll !== false,
+            soundDefaultEnabled: profile.themeConfig?.soundDefaultEnabled === true,
+            openingDurationMs: profile.themeConfig?.openingDurationMs ?? 3250,
+            parallaxStrength: profile.themeConfig?.parallaxStrength ?? 8,
+            inkTrailStrength: profile.themeConfig?.inkTrailStrength ?? 70,
           },
           musicConfig: {
             enabled: profile.musicConfig?.enabled ?? true,
@@ -168,6 +199,23 @@ export default function AdminProfilePage(): ReactElement {
       message.error('Save failed')
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function uploadThemeArtwork(file: Blob, field: 'heroArtworkUrl' | 'heroArtworkMobileUrl' | 'footerArtworkUrl') {
+    setUploadingArtwork(true)
+    const body = new FormData()
+    body.append('file', file)
+    try {
+      const { data } = await adminClient(token).post<{ url: string }>(
+        '/api/admin/upload', body, { headers: { 'Content-Type': 'multipart/form-data' } },
+      )
+      form.setFieldValue(['themeConfig', field], data.url)
+      setDirty(true)
+      message.success('Artwork uploaded — save profile changes to publish')
+      return data.url
+    } finally {
+      setUploadingArtwork(false)
     }
   }
 
@@ -524,10 +572,8 @@ export default function AdminProfilePage(): ReactElement {
           </Typography.Text>
           <div className="flex flex-wrap gap-2">
             {[
-              { name: 'Wren Ivory & Prussian Blue', a: '#234b90', s: '#385faa', t: '#16336b' },
-              { name: 'Cobalt Ink & Cotton Paper', a: '#1243c4', s: '#1d5ce0', t: '#27347a' },
-              { name: 'Prussian Blueprint & Ivory', a: '#0f2557', s: '#234b90', t: '#4b6593' },
-              { name: 'Cerulean Fountain Pen', a: '#0369a1', s: '#1d4ed8', t: '#1e293b' },
+              { name: 'Washi · Sumi · Shu', a: '#B33A2F', s: '#68645C', t: '#171715' },
+              { name: 'Night Water · Ivory Ink', a: '#B33A2F', s: '#B9B2A4', t: '#F1EBDD' },
             ].map((preset) => (
               <Button
                 key={preset.name}
@@ -539,6 +585,12 @@ export default function AdminProfilePage(): ReactElement {
                       accentColor: preset.a,
                       secondaryColor: preset.s,
                       tertiaryColor: preset.t,
+                      sealColor: '#B33A2F',
+                      paperColor: '#F1EBDD',
+                      agedPaperColor: '#E7DECD',
+                      nightWaterColor: '#0B0B0A',
+                      inkColor: '#171715',
+                      nightInkColor: '#F1EBDD',
                     },
                   })
                   setDirty(true)
@@ -551,28 +603,82 @@ export default function AdminProfilePage(): ReactElement {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Form.Item
-            name={['themeConfig', 'accentColor']}
-            label="Primary Accent Color"
+            name={['themeConfig', 'sealColor']}
+            label="Primary Vermilion / Hanko Seal"
             getValueFromEvent={(c) => (typeof c === 'string' ? c : c.toHexString())}
           >
             <ColorPicker showText format="hex" />
           </Form.Item>
           <Form.Item
             name={['themeConfig', 'secondaryColor']}
-            label="Secondary Glow Color"
+            label="Secondary Ink Detail"
             getValueFromEvent={(c) => (typeof c === 'string' ? c : c.toHexString())}
           >
             <ColorPicker showText format="hex" />
           </Form.Item>
           <Form.Item
             name={['themeConfig', 'tertiaryColor']}
-            label="Tertiary Accent Color"
+            label="Tertiary Ink Detail"
             getValueFromEvent={(c) => (typeof c === 'string' ? c : c.toHexString())}
           >
             <ColorPicker showText format="hex" />
           </Form.Item>
+          {([
+            ['paperColor', 'Washi paper'],
+            ['agedPaperColor', 'Aged paper panels'],
+            ['paperWhiteColor', 'Bleached paper sky'],
+            ['nightWaterColor', 'Night water'],
+            ['inkColor', 'Ink on paper'],
+            ['inkWetColor', 'Wet ink'],
+            ['inkSmokeColor', 'Ink smoke captions'],
+            ['mistColor', 'Mist decoration'],
+            ['mistLightColor', 'Mist on dark chapters'],
+            ['nightInkColor', 'Ink on night water'],
+            ['shuDeepColor', 'Dried vermilion'],
+            ['shuGlowColor', 'Lantern vermilion'],
+            ['goldColor', 'Rare crest accent'],
+          ] as const).map(([key, label]) => (
+            <Form.Item
+              key={key}
+              name={['themeConfig', key]}
+              label={label}
+              getValueFromEvent={(color) => (typeof color === 'string' ? color : color.toHexString())}
+            >
+              <ColorPicker showText format="hex" />
+            </Form.Item>
+          ))}
+        </div>
+
+        <div className="mt-4 grid gap-4 border-t border-[var(--line)] pt-4 sm:grid-cols-2">
+          {([
+            ['heroArtworkUrl', 'Desktop Hero Artwork'],
+            ['heroArtworkMobileUrl', 'Mobile Hero Artwork'],
+            ['footerArtworkUrl', 'Footer Artwork'],
+          ] as const).map(([field, label]) => (
+            <div key={field} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+              <Form.Item name={['themeConfig', field]} label={label} className="mb-0 min-w-0">
+                <Input placeholder="/art/ronin-hero.webp" />
+              </Form.Item>
+              <Upload
+                accept="image/png,image/jpeg,image/webp,image/avif,.png,.jpg,.jpeg,.webp,.avif"
+                showUploadList={false}
+                customRequest={async (options: CustomRequestOption) => {
+                  const { file, onSuccess, onError } = options
+                  try {
+                    await uploadThemeArtwork(file as Blob, field)
+                    onSuccess?.('ok')
+                  } catch (error) {
+                    message.error('Artwork upload failed')
+                    onError?.(error as Error)
+                  }
+                }}
+              >
+                <Button icon={<UploadOutlined />} loading={uploadingArtwork}>Upload</Button>
+              </Upload>
+            </div>
+          ))}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 mt-2">
@@ -665,7 +771,7 @@ export default function AdminProfilePage(): ReactElement {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3 mt-2 pt-4 border-t border-[var(--line)]">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-2 pt-4 border-t border-[var(--line)]">
           <Form.Item
             name={['themeConfig', 'defaultLowFx']}
             label="Default Calm / Low-FX Mode (Disable heavy canvas animations by default)"
@@ -715,6 +821,13 @@ export default function AdminProfilePage(): ReactElement {
           >
             <Switch />
           </Form.Item>
+          <Form.Item name={['themeConfig', 'openingEnabled']} label="First-Visit Ink Opening" valuePropName="checked"><Switch /></Form.Item>
+          <Form.Item name={['themeConfig', 'enableInkCursor']} label="Ink Trail on Desktop Pointer" valuePropName="checked"><Switch /></Form.Item>
+          <Form.Item name={['themeConfig', 'enableParallax']} label="Hero and Chapter Parallax" valuePropName="checked"><Switch /></Form.Item>
+          <Form.Item name={['themeConfig', 'enableChapterWipes']} label="Chapter Sword-Stroke Wipes" valuePropName="checked"><Switch /></Form.Item>
+          <Form.Item name={['themeConfig', 'enableAmbientMotion']} label="Ambient Artwork Motion" valuePropName="checked"><Switch /></Form.Item>
+          <Form.Item name={['themeConfig', 'enableSmoothScroll']} label="Lenis Smooth Scroll" valuePropName="checked"><Switch /></Form.Item>
+          <Form.Item name={['themeConfig', 'soundDefaultEnabled']} label="Start Music Automatically (off by default)" valuePropName="checked"><Switch /></Form.Item>
           <Form.Item
             name={['themeConfig', 'waterRippleStrength']}
             label="Water Refraction Strength (0–24)"
@@ -723,9 +836,19 @@ export default function AdminProfilePage(): ReactElement {
           </Form.Item>
           <Form.Item name={['themeConfig', 'typographyStyle']} label="Typography Style">
             <Select options={[
+              { value: 'sumi-e', label: 'Sumi-e · Cormorant / Zen Kaku / JetBrains' },
               { value: 'editorial', label: 'Editorial serif headings' },
               { value: 'modern', label: 'Modern sans headings' },
             ]} />
+          </Form.Item>
+          <Form.Item name={['themeConfig', 'openingDurationMs']} label="Opening Length (2.5–3.5 seconds)">
+            <InputNumber min={2500} max={3500} step={100} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name={['themeConfig', 'parallaxStrength']} label="Parallax Strength (0–16)">
+            <Slider min={0} max={16} step={1} />
+          </Form.Item>
+          <Form.Item name={['themeConfig', 'inkTrailStrength']} label="Ink Trail Strength (0–100)">
+            <Slider min={0} max={100} step={1} />
           </Form.Item>
         </div>
 

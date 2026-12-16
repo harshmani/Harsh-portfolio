@@ -26,7 +26,7 @@ export default function WaterSurfaceInteraction({
     const rippleField = rippleFieldRef.current
     const displacement = displacementRef.current
     const turbulence = turbulenceRef.current
-    if (!enabled || !rippleField || !displacement) return
+    if (!enabled || reduceMotion || !rippleField || !displacement) return
 
     const canDistort = !lowFx && !reduceMotion && baseStrength > 0
     const finePointer = window.matchMedia('(pointer: fine) and (hover: hover)')
@@ -43,17 +43,25 @@ export default function WaterSurfaceInteraction({
     let activeSurface: HTMLElement | null = null
     const rippleTimers = new Set<number>()
 
-    const addRipple = (x: number, y: number, touch = false) => {
+    const addRipple = (x: number, y: number, touch = false, splash = false) => {
       const ripple = document.createElement('span')
-      ripple.className = touch ? 'water-ripple water-ripple--touch' : 'water-ripple'
+      ripple.className = [
+        'water-ripple',
+        touch ? 'water-ripple--touch' : '',
+        splash ? 'water-ripple--splash' : '',
+      ].filter(Boolean).join(' ')
       ripple.style.left = `${x}px`
       ripple.style.top = `${y}px`
+      const surface = document.elementFromPoint(x, y)?.closest<HTMLElement>('.chapter-tone')
+      const surfaceStyles = getComputedStyle(surface || document.documentElement)
+      ripple.style.setProperty('--ripple-ink', surfaceStyles.getPropertyValue('--manga-ink').trim() || 'var(--secondary)')
+      ripple.style.setProperty('--ripple-seal', surfaceStyles.getPropertyValue('--accent').trim() || 'var(--accent)')
       rippleField.appendChild(ripple)
       while (rippleField.childElementCount > 5) rippleField.firstElementChild?.remove()
       const timer = window.setTimeout(() => {
         ripple.remove()
         rippleTimers.delete(timer)
-      }, 980)
+      }, splash ? 1250 : 980)
       rippleTimers.add(timer)
     }
 
@@ -78,7 +86,7 @@ export default function WaterSurfaceInteraction({
         hasPreviousPointer = true
 
         if (Math.hypot(lastX - previousRippleX, lastY - previousRippleY) >= 52) {
-          addRipple(lastX, lastY)
+          addRipple(lastX, lastY, false, speed > 26)
           previousRippleX = lastX
           previousRippleY = lastY
         }
@@ -138,7 +146,7 @@ export default function WaterSurfaceInteraction({
     }
   }, [enabled, lowFx, reduceMotion, baseStrength])
 
-  if (!enabled) return null
+  if (!enabled || reduceMotion) return null
 
   return (
     <>

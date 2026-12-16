@@ -1,6 +1,7 @@
 'use client'
 
 import { ReactElement } from 'react'
+import Image from 'next/image'
 import { useAppSelector } from '@/store/hooks'
 
 /**
@@ -117,7 +118,9 @@ export function HeroLineAndWashStage(): ReactElement {
  */
 export function FooterLineAndWashPanorama(): ReactElement {
   const mode = useAppSelector((s) => s.theme.mode)
+  const profile = useAppSelector((s) => s.content.profile)
   const isNight = mode === 'night'
+  const footerArtwork = profile?.themeConfig?.footerArtworkUrl || '/art/ronin-hero.webp'
 
   return (
     <div
@@ -134,13 +137,12 @@ export function FooterLineAndWashPanorama(): ReactElement {
       />
 
       <div className="footer-panorama-zoom absolute inset-0 z-10 h-full w-full origin-center">
-        <img
-          src="/images/samurai-water-slash.png"
+        <Image
+          src={footerArtwork}
           alt=""
-          width={1680}
-          height={945}
+          fill
+          sizes="100vw"
           loading="lazy"
-          decoding="async"
           className={`manga-footer-art block h-full w-full object-cover object-[center_56%] ${isNight ? 'manga-footer-art--night' : ''}`}
         />
       </div>

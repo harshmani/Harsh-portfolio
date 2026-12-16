@@ -37,10 +37,11 @@ const PROCEDURAL_STROKES = createProceduralStrokes()
 /** A generated line engraving with a static accessibility fallback and scroll-drawn ink. */
 export default function ScrollInkDrawing(): ReactElement {
   const lowFx = useAppSelector((state) => state.theme.lowFx)
+  const ambientMotion = useAppSelector((state) => state.content.profile?.themeConfig?.enableAmbientMotion !== false)
   const reduceMotion = useSafeReducedMotion()
 
   useGSAP(() => {
-    if (!canRunPortfolioMotion(lowFx) || reduceMotion) return
+    if (!ambientMotion || !canRunPortfolioMotion(lowFx) || reduceMotion) return
     registerGsapMotion()
 
     const paths = gsap.utils.toArray<SVGGeometryElement>('.scroll-ink-drawing [data-scroll-ink-path]')
@@ -62,9 +63,9 @@ export default function ScrollInkDrawing(): ReactElement {
         invalidateOnRefresh: true,
       },
     })
-  }, { dependencies: [lowFx, reduceMotion], revertOnUpdate: true })
+  }, { dependencies: [lowFx, reduceMotion, ambientMotion], revertOnUpdate: true })
 
-  const staticMode = lowFx || reduceMotion
+  const staticMode = lowFx || reduceMotion || !ambientMotion
 
   return (
     <svg className={`scroll-ink-drawing${staticMode ? ' scroll-ink-drawing--static' : ''}`} viewBox="0 0 1000 1200" preserveAspectRatio="none" aria-hidden="true">

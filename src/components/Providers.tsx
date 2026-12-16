@@ -82,6 +82,7 @@ function ThemeConfigBridge({ children }: { children: ReactNode }) {
     const root = document.documentElement
     root.setAttribute('data-type-style', themeConfig.typographyStyle || 'editorial')
     root.setAttribute('data-aurora', themeConfig.enableAurora === false ? 'off' : 'on')
+    root.setAttribute('data-ambient-motion', themeConfig.enableAmbientMotion === false ? 'off' : 'on')
 
     const clearInlineThemeVars = () => {
       root.style.removeProperty('--aurora-glow')
@@ -94,23 +95,44 @@ function ThemeConfigBridge({ children }: { children: ReactNode }) {
       root.style.removeProperty('--secondary-soft')
       root.style.removeProperty('--tertiary')
       root.style.removeProperty('--tertiary-soft')
+      root.style.removeProperty('--washi')
+      root.style.removeProperty('--washi-aged')
+      root.style.removeProperty('--paper-white')
+      root.style.removeProperty('--sumi')
+      root.style.removeProperty('--ink')
+      root.style.removeProperty('--ink-wet')
+      root.style.removeProperty('--ink-smoke')
+      root.style.removeProperty('--mist')
+      root.style.removeProperty('--mist-light')
+      root.style.removeProperty('--night-ink')
+      root.style.removeProperty('--shu')
+      root.style.removeProperty('--shu-deep')
+      root.style.removeProperty('--shu-glow')
+      root.style.removeProperty('--gold')
     }
 
     clearInlineThemeVars()
 
-    // Dark paper mode preserves luminous white ink; custom ink accents only apply on white paper.
-    if (mode !== 'daybreak') return
+    const palette: Array<[string, string | undefined]> = [
+      ['--washi', themeConfig.paperColor],
+      ['--washi-aged', themeConfig.agedPaperColor],
+      ['--paper-white', themeConfig.paperWhiteColor],
+      ['--sumi', themeConfig.nightWaterColor],
+      ['--ink', themeConfig.inkColor],
+      ['--ink-wet', themeConfig.inkWetColor],
+      ['--ink-smoke', themeConfig.inkSmokeColor],
+      ['--mist', themeConfig.mistColor],
+      ['--mist-light', themeConfig.mistLightColor],
+      ['--night-ink', themeConfig.nightInkColor],
+      ['--shu', themeConfig.sealColor],
+      ['--shu-deep', themeConfig.shuDeepColor],
+      ['--shu-glow', themeConfig.shuGlowColor],
+      ['--gold', themeConfig.goldColor],
+    ]
+    palette.forEach(([name, color]) => {
+      if (color && /^#[0-9a-f]{6}$/i.test(color)) root.style.setProperty(name, color)
+    })
 
-    if (isCustomHex(themeConfig.auroraColor)) {
-      root.style.setProperty('--aurora-glow', hexToRgba(themeConfig.auroraColor, 0.12))
-    }
-    if (isCustomHex(themeConfig.cursorColor)) root.style.setProperty('--cursor-color', themeConfig.cursorColor)
-    if (isCustomHex(themeConfig.cursorHoverColor)) root.style.setProperty('--cursor-hover-color', themeConfig.cursorHoverColor)
-    if (isCustomHex(themeConfig.accentColor)) {
-      root.style.setProperty('--accent', themeConfig.accentColor)
-      root.style.setProperty('--accent-soft', hexToRgba(themeConfig.accentColor, 0.12))
-      root.style.setProperty('--accent-glow', hexToRgba(themeConfig.accentColor, 0.30))
-    }
     if (isCustomHex(themeConfig.secondaryColor)) {
       root.style.setProperty('--secondary', themeConfig.secondaryColor)
       root.style.setProperty('--secondary-soft', hexToRgba(themeConfig.secondaryColor, 0.12))
@@ -119,13 +141,22 @@ function ThemeConfigBridge({ children }: { children: ReactNode }) {
       root.style.setProperty('--tertiary', themeConfig.tertiaryColor)
       root.style.setProperty('--tertiary-soft', hexToRgba(themeConfig.tertiaryColor, 0.12))
     }
+    if (isCustomHex(themeConfig.cursorColor)) root.style.setProperty('--cursor-color', themeConfig.cursorColor)
+    if (isCustomHex(themeConfig.cursorHoverColor)) root.style.setProperty('--cursor-hover-color', themeConfig.cursorHoverColor)
+
+    // Dark paper mode preserves luminous white ink; custom ink accents only apply on white paper.
+    if (mode !== 'daybreak') return
+
+    if (isCustomHex(themeConfig.auroraColor)) {
+      root.style.setProperty('--aurora-glow', hexToRgba(themeConfig.auroraColor, 0.12))
+    }
   }, [themeConfig, mode])
 
   return (
     <SiteToastProvider>
       <ArcCursor />
       <LenisSmoothScroll />
-      <SiteMusicPlayer config={profile?.musicConfig} />
+      <SiteMusicPlayer config={profile?.musicConfig} defaultAutoplay={themeConfig?.soundDefaultEnabled === true} />
       {children}
     </SiteToastProvider>
   )

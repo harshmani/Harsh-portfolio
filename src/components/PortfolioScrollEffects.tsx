@@ -4,24 +4,29 @@ import { ReactElement } from 'react'
 import { useAppSelector } from '@/store/hooks'
 import { gsap, registerGsapMotion, useGSAP } from '@/lib/gsapMotion'
 import { canRunPortfolioMotion } from '@/lib/motionPreference'
+import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 
 /** Shared ScrollTrigger walkthrough zoom & ink-stroke reveal choreography (GPU-composited only). */
 export default function PortfolioScrollEffects(): ReactElement | null {
   const lowFx = useAppSelector((state) => state.theme.lowFx)
+  const themeConfig = useAppSelector((state) => state.content.profile?.themeConfig)
+  const reducedMotion = useSafeReducedMotion()
 
   useGSAP(
     () => {
-      if (!canRunPortfolioMotion(lowFx)) return
+      if (!canRunPortfolioMotion(lowFx) || reducedMotion) return
 
       registerGsapMotion()
 
       const isCompact = window.matchMedia('(max-width: 767px)').matches
       const isDesktop = window.matchMedia('(min-width: 1024px)').matches
+      const enableParallax = themeConfig?.enableParallax !== false
+      const enableChapterWipes = themeConfig?.enableChapterWipes !== false
 
       // 1. Walkthrough Camera Zoom: inner .walkthrough-stage glides forward into focal depth
       // without mutating outer .portfolio-section bounding box dimensions.
       const stages = gsap.utils.toArray<HTMLElement>('main .portfolio-section .walkthrough-stage')
-      stages.forEach((stage) => {
+      if (enableParallax) stages.forEach((stage) => {
         const section = stage.closest<HTMLElement>('.portfolio-section')
         if (!section) return
         if (section.id === 'hero') {
@@ -29,10 +34,10 @@ export default function PortfolioScrollEffects(): ReactElement | null {
             stage,
             { scale: 1, y: 0, rotationX: 0, transformPerspective: 1200, autoAlpha: 1 },
             {
-              scale: isDesktop ? 1.04 : 1.01,
-              y: isDesktop ? -24 : -10,
-              rotationX: isDesktop ? -1.4 : -0.5,
-              autoAlpha: 0.78,
+              scale: isDesktop ? 0.975 : 0.99,
+              y: isDesktop ? 28 : 12,
+              rotationX: isDesktop ? 1.2 : 0.4,
+              autoAlpha: 0.72,
               ease: 'none',
               scrollTrigger: {
                 trigger: section,
@@ -85,7 +90,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
 
       // 2. Watercolor & Wash backdrop aura deepens at chapter center
       const paperSections = gsap.utils.toArray<HTMLElement>('main .portfolio-section')
-      paperSections.forEach((section) => {
+      if (enableParallax) paperSections.forEach((section) => {
         gsap.fromTo(
           section,
           { '--chapter-aura-opacity': 0.28 },
@@ -135,7 +140,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
 
       // 4. Footer Line-and-Wash Panorama Walkthrough Zoom
       const panorama = document.querySelector<HTMLElement>('.footer-panorama-zoom')
-      if (panorama) {
+      if (panorama && enableParallax) {
         gsap.fromTo(
           panorama,
           {
@@ -163,6 +168,21 @@ export default function PortfolioScrollEffects(): ReactElement | null {
       gsap.utils.toArray<HTMLElement>('main .anime-hud-divider').forEach((divider) => {
         const lines = divider.querySelectorAll<HTMLElement>('.anime-hud-divider__line')
         const center = divider.querySelector<HTMLElement>('.anime-hud-divider__center')
+        const bladeStroke = divider.querySelector<HTMLElement>('.chapter-sword-stroke')
+        if (bladeStroke && enableChapterWipes) {
+          gsap.fromTo(
+            bladeStroke,
+            { clipPath: 'inset(0 100% 0 0)', autoAlpha: 0 },
+            {
+              clipPath: 'inset(0 0% 0 0)',
+              autoAlpha: 0.42,
+              duration: 0.52,
+              ease: 'power2.out',
+              clearProps: 'clipPath,opacity,visibility',
+              scrollTrigger: { trigger: divider, start: 'top 92%', once: true },
+            },
+          )
+        }
         if (lines.length) {
           gsap.fromTo(
             lines,
@@ -329,7 +349,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         )
       })
     },
-    { dependencies: [lowFx], revertOnUpdate: true },
+    { dependencies: [lowFx, reducedMotion, themeConfig?.enableParallax, themeConfig?.enableChapterWipes], revertOnUpdate: true },
   )
 
   return null

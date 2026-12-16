@@ -32,7 +32,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
   }
 
   return (
-    <footer className="relative z-20 overflow-hidden border-t border-[var(--line)] bg-[var(--bg)]">
+    <footer className="chapter-tone chapter-tone--night relative z-20 overflow-hidden border-t border-[var(--line)] bg-[var(--bg)]">
       {/* Fine top ink hairline rule */}
       <div
         className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[1px] w-2/3 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-45"

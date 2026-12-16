@@ -1,10 +1,27 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-serif: "Cormorant Garamond", "Noto Serif JP", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-zen-kaku), "Yu Gothic", "Meiryo", sans-serif;
+  --font-display: var(--font-cormorant), "Yu Mincho", Georgia, serif;
+  --font-serif: var(--font-cormorant), "Yu Mincho", Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --washi: #F1EBDD;
+  --washi-aged: #E7DECD;
+  --paper-white: #F8F5EC;
+  --sumi: #0B0B0A;
+  --ink: #171715;
+  --ink-wet: #4A4741;
+  --ink-smoke: #68645C;
+  --mist: #8A8378;
+  --mist-light: #B9B2A4;
+  --shu: #B33A2F;
+  --shu-deep: #9E2F26;
+  --shu-glow: #D9574A;
+  --gold: #9C7C3C;
+  --night-ink: var(--washi);
 }
 
 /* ============================================================================
@@ -13,19 +30,19 @@
 :root,
 [data-theme="night"] {
   color-scheme: dark;
-  --bg: #171715;
+  --bg: var(--sumi);
   --bg-elevated: #242320;
   --surface: #292826;
   --surface-soft: rgba(244, 240, 232, 0.045);
   --surface-glass: rgba(30, 28, 24, 0.94);
-  --text: #F5F1E8;
-  --text-secondary: #D4CCBD;
-  --muted: #8A877F;
-  --accent: #B33A2F;
+  --text: var(--night-ink);
+  --text-secondary: var(--mist-light);
+  --muted: var(--mist-light);
+  --accent: var(--shu);
   --on-accent: #FFFFFF;
   --accent-soft: rgba(179, 58, 47, 0.2);
   --accent-glow: rgba(179, 58, 47, 0.38);
-  --secondary: #C8BDAA;
+  --secondary: var(--mist-light);
   --secondary-soft: rgba(200, 189, 170, 0.12);
   --secondary-glow: rgba(200, 189, 170, 0.28);
   --tertiary: #F1EBDD;
@@ -66,7 +83,7 @@
   --cloud-stroke: #F1EBDD;
   --manga-panel-line: rgba(241, 235, 221, 0.68);
   --manga-panel-shadow: rgba(0, 0, 0, 0.48);
-  --manga-ink: #F4F0E8;
+  --manga-ink: var(--night-ink);
   --manga-tone: rgba(241, 235, 221, 0.24);
 }
 
@@ -76,22 +93,22 @@
 [data-theme="daybreak"],
 [data-theme="day"] {
   color-scheme: light;
-  --bg: #F1EBDD;
+  --bg: var(--washi);
   --bg-elevated: #F5F1E8;
-  --surface: #E7DECD;
+  --surface: var(--washi-aged);
   --surface-soft: rgba(23, 23, 23, 0.035);
   --surface-glass: rgba(244, 240, 232, 0.94);
-  --text: #171717;
-  --text-secondary: #393733;
-  --muted: #8A8378;
-  --accent: #B33A2F;
+  --text: var(--ink);
+  --text-secondary: var(--ink-wet);
+  --muted: var(--ink-smoke);
+  --accent: var(--shu);
   --on-accent: #FFFFFF;
   --accent-soft: rgba(179, 58, 47, 0.1);
   --accent-glow: rgba(179, 58, 47, 0.24);
-  --secondary: #6E6961;
+  --secondary: var(--ink-wet);
   --secondary-soft: rgba(110, 105, 97, 0.09);
   --secondary-glow: rgba(110, 105, 97, 0.2);
-  --tertiary: #292824;
+  --tertiary: var(--ink-wet);
   --tertiary-soft: rgba(41, 40, 36, 0.06);
   --wash-a: rgba(80, 72, 60, 0.055);
   --wash-b: rgba(179, 58, 47, 0.035);
@@ -129,7 +146,7 @@
   --cloud-stroke: #393733;
   --manga-panel-line: rgba(23, 23, 23, 0.78);
   --manga-panel-shadow: rgba(23, 18, 12, 0.24);
-  --manga-ink: #171717;
+  --manga-ink: var(--ink);
   --manga-tone: rgba(23, 23, 23, 0.16);
 }
 
@@ -231,12 +248,8 @@ body {
   z-index: -1;
   inset: 0.15rem 0;
   pointer-events: none;
-  background:
-    radial-gradient(circle, var(--manga-tone) 1px, transparent 1.2px) left top / 7px 7px,
-    radial-gradient(circle, var(--manga-tone) 1px, transparent 1.2px) right bottom / 7px 7px,
-    linear-gradient(132deg, transparent 0 72%, color-mix(in srgb, var(--manga-tone) 34%, transparent) 72.1% 72.25%, transparent 72.4% 74%, color-mix(in srgb, var(--manga-tone) 28%, transparent) 74.1% 74.22%, transparent 74.4%),
-    radial-gradient(ellipse 44% 32% at 15% 18%, var(--wash-a), transparent 74%);
-  opacity: var(--chapter-aura-opacity, 0.6);
+  background: radial-gradient(circle, var(--manga-tone) 0.75px, transparent 1px) left top / 8px 8px;
+  opacity: var(--chapter-aura-opacity, 0.22);
 }
 
 .portfolio-section::after {
@@ -304,14 +317,11 @@ body::before {
   position: fixed;
   z-index: -2;
   inset: 0;
-  opacity: 0.75;
+  opacity: 0.28;
   pointer-events: none;
-  background-image:
-    radial-gradient(var(--ink-grid) 0.6px, transparent 0.6px),
-    linear-gradient(to right, var(--ink-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--ink-grid) 1px, transparent 1px);
-  background-size: 8px 8px, 64px 64px, 64px 64px;
-  mask-image: radial-gradient(ellipse 84% 78% at 50% 42%, #000 55%, transparent 100%);
+  background-image: radial-gradient(var(--ink-grid) 0.55px, transparent 0.7px);
+  background-size: 7px 7px;
+  mask-image: linear-gradient(#000, transparent 82%);
 }
 
 /* Ambient watercolor line-and-wash blooms */
@@ -321,15 +331,10 @@ body::after {
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 56% 38% at 14% 20%, var(--wash-a), transparent 72%),
-    radial-gradient(ellipse 52% 36% at 86% 42%, var(--wash-b), transparent 74%),
-    radial-gradient(ellipse 54% 40% at 48% 88%, var(--wash-c), transparent 70%);
-  background-size: 140% 135%, 145% 140%, auto;
-  background-position: center;
-  opacity: 0.95;
-  animation: ink-wash-breathe 36s ease-in-out infinite alternate;
-  will-change: transform;
+  background: none;
+  opacity: 0;
+  animation: none;
+  will-change: auto;
 }
 
 @keyframes ink-wash-breathe {
@@ -476,8 +481,23 @@ h1, h2, h3, h4 { text-wrap: balance; }
 p, li { text-wrap: pretty; }
 
 [data-type-style='modern'] {
-  --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Cormorant Garamond', 'Noto Serif JP', Georgia, serif;
+  --font-display: var(--font-zen-kaku), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), "Yu Mincho", Georgia, serif;
+}
+
+[data-type-style='sumi-e'] :is(h1, h2, h3, .font-display) {
+  font-family: var(--font-cormorant), "Yu Mincho", Georgia, serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+[lang="ja"], .manga-chapter-kanji, .manga-sticky-indicator__kanji {
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+}
+[data-ambient-motion="off"] body::after,
+[data-ambient-motion="off"] .hero-ronin-art__waterline,
+[data-ambient-motion="off"] .hero-ronin-art,
+[data-ambient-motion="off"] .hero-portrait-aura {
+  animation: none !important;
 }
 
 /* ============================================================================
@@ -490,6 +510,250 @@ p, li { text-wrap: pretty; }
   justify-content: center;
   min-height: clamp(20rem, 48vh, 27rem);
 }
+
+.manga-ronin-hero {
+  min-height: 100svh;
+  margin-block: 0;
+  isolation: isolate;
+  background: var(--bg);
+}
+@supports (height: 100dvh) {
+  .manga-ronin-hero { min-height: 100dvh; }
+}
+.hero-ronin-art {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.9;
+  transform-origin: center;
+  will-change: transform, clip-path;
+  animation: ronin-art-breathe 7s ease-in-out infinite;
+}
+@keyframes ronin-art-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.012); }
+}
+.hero-ronin-art::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--bg) 94%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 84%, transparent) 27%,
+      color-mix(in srgb, var(--bg) 64%, transparent) 43%,
+      color-mix(in srgb, var(--bg) 18%, transparent) 62%,
+      transparent 76%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg) 20%, transparent), transparent 20% 78%, color-mix(in srgb, var(--bg) 8%, transparent));
+}
+.hero-ronin-art__image {
+  object-fit: cover;
+  object-position: center 52%;
+  filter: grayscale(1) contrast(1.12);
+  mix-blend-mode: multiply;
+}
+.hero-ronin-art__picture,
+.way-opening__art-picture { position: absolute; inset: 0; display: block; }
+.hero-ronin-art__waterline {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--manga-ink) 42%, transparent) 52%, transparent);
+  opacity: 0.4;
+  transform-origin: center;
+  animation: hero-waterline-breathe 7s ease-in-out infinite;
+}
+@keyframes hero-waterline-breathe {
+  0%, 100% { transform: scaleX(.72); opacity: .2; }
+  50% { transform: scaleX(1); opacity: .48; }
+}
+[data-theme="night"] .hero-ronin-art__image {
+  filter: grayscale(1) invert(1) contrast(1.14);
+  mix-blend-mode: screen;
+}
+.hero-content-stage {
+  min-height: calc(100svh - var(--header-h) - 2rem);
+  align-content: center;
+}
+.hero-copy-column { position: relative; }
+.manga-ronin-hero .hero-copy-column { z-index: 2; }
+.manga-ronin-hero .hero-name {
+  max-width: 11ch;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-cormorant), "Yu Mincho", Georgia, serif;
+  font-size: clamp(3rem, 7vw, 6.25rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 0.94;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+.manga-ronin-hero .hero-role {
+  font-family: var(--font-cormorant), "Yu Mincho", Georgia, serif;
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  line-height: 1.2;
+}
+.hero-role-rule { height: 2px; width: 2.25rem; }
+.hero-status {
+  border-left: 2px solid var(--shu);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.hero-intro {
+  max-width: 42ch;
+  color: var(--text-secondary);
+  font-size: clamp(1rem, 1.2vw, 1.1rem);
+  line-height: 1.7;
+}
+.hero-metrics { column-gap: clamp(0.75rem, 2vw, 1.5rem); }
+.hero-metric > p:first-child {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1;
+}
+.hero-metric > p:last-child {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.65rem;
+  letter-spacing: 0.13em;
+}
+.hero-social-link { border-radius: 0; }
+.manga-ronin-hero .hero-status .animate-ping { animation-duration: 2.8s; }
+.manga-ronin-hero .developer-signature {
+  margin-top: 0.85rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.035em;
+}
+.manga-ronin-hero .hero-socials > span {
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding-left: 0.6rem;
+}
+.manga-ronin-hero .hero-social-link {
+  color: var(--text-secondary);
+}
+.manga-ronin-hero .hero-social-link:hover,
+.manga-ronin-hero .hero-social-link:focus-visible {
+  color: var(--shu-deep);
+}
+[data-theme="night"] .manga-ronin-hero .hero-social-link:hover,
+[data-theme="night"] .manga-ronin-hero .hero-social-link:focus-visible {
+  color: var(--shu-glow);
+}
+.hero-kanji {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: clamp(0.75rem, 1.4vw, 1.4rem);
+  color: var(--muted);
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: 1rem;
+  letter-spacing: 0.35em;
+  opacity: 0.72;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.hero-stage__backdrop { display: none; }
+.hero-portrait-aura { opacity: 0.25; }
+.manga-ronin-hero .hero-portrait-aura { display: none; }
+.manga-ronin-hero .anime-portrait-frame {
+  border: 1px solid color-mix(in srgb, var(--ink) 72%, transparent);
+  border-radius: 2px;
+  background: var(--bg-elevated);
+  box-shadow: 7px 7px 0 color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.manga-ronin-hero .anime-portrait-frame::after {
+  right: auto;
+  left: 0.7rem;
+  width: 2px;
+  height: 2rem;
+  background: var(--shu);
+}
+[data-theme="night"] .manga-ronin-hero .anime-portrait-frame {
+  border-color: color-mix(in srgb, var(--washi) 68%, transparent);
+  box-shadow: 7px 7px 0 color-mix(in srgb, var(--washi) 12%, transparent);
+}
+.manga-ronin-hero .anime-portrait-img { filter: contrast(1.06) saturate(0.94); }
+.manga-ronin-hero .anime-portrait-overlay {
+  background: linear-gradient(180deg, transparent, rgba(11, 11, 10, 0.86));
+}
+
+@media (min-width: 1024px) {
+  .hero-content-stage { display: block; padding-block: 3rem; }
+  .hero-copy-column {
+    width: min(45vw, 36rem);
+    margin-left: 0;
+  }
+  .hero-stage[data-hero-depth="portrait"] {
+    position: absolute;
+    right: clamp(1rem, 4vw, 4rem);
+    top: clamp(4.5rem, 11vh, 6.5rem);
+    bottom: auto;
+    width: clamp(18rem, 27vw, 26rem);
+    min-height: 0;
+    padding: 0;
+    opacity: 1;
+    z-index: 20;
+  }
+  .hero-portrait-container { max-width: 100% !important; }
+  .anime-portrait-overlay { padding: 0.6rem; }
+  .anime-portrait-overlay p:last-child { font-size: 0.58rem; line-height: 1.3; }
+  .hero-ronin-art { opacity: 1; }
+}
+
+@media (max-width: 1023px) {
+  .hero-stage[data-hero-depth="portrait"] {
+    order: -1;
+    min-height: 0;
+    padding-block: 0.5rem 0;
+  }
+  .hero-ronin-art { opacity: 0.42; }
+  .hero-ronin-art__image {
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  .hero-ronin-art::before {
+    background: linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 38%, color-mix(in srgb, var(--bg) 20%, transparent) 72%, transparent 100%);
+  }
+  [data-theme="night"] .hero-ronin-art__image { opacity: 0.6; }
+}
+@media (max-width: 767px) {
+  .manga-ronin-hero { min-height: 100svh; justify-content: flex-start; padding-top: clamp(2.5rem, 8svh, 4rem); }
+  .hero-content-stage { min-height: 0; align-content: start; }
+  .manga-ronin-hero .hero-name { max-width: 10ch; font-size: clamp(3rem, 12vw, 4.4rem); }
+  .hero-kanji { display: none; }
+  .hero-ronin-art { inset: auto 0 0; height: 48svh; opacity: 0.58; animation: none; }
+  .hero-ronin-art__image { object-fit: cover; object-position: center top; }
+  .hero-ronin-art::before { background: linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 58%, transparent) 18%, transparent 56%); }
+  [data-theme="night"] .hero-ronin-art__image { opacity: 0.5; }
+}
+@supports (height: 100dvh) {
+  .manga-ronin-hero { min-height: 100dvh; }
+}
+[data-calm-reading="true"] .hero-ronin-art,
+[data-calm-reading="true"] .hero-ronin-art__waterline { animation-play-state: paused; }
 
 .hero-portrait-aura {
   position: absolute;
@@ -722,6 +986,28 @@ p, li { text-wrap: pretty; }
   opacity: 0.92;
 }
 
+.chapter-sword-stroke {
+  position: absolute;
+  z-index: 0;
+  left: 26%;
+  top: 50%;
+  width: 48%;
+  height: 1px;
+  pointer-events: none;
+  transform: translateY(-50%) rotate(-2.2deg);
+  transform-origin: left center;
+  background: linear-gradient(90deg, transparent, var(--manga-ink) 15%, var(--manga-ink) 88%, transparent);
+  opacity: 0.32;
+}
+
+.manga-chapter-kanji {
+  align-self: center;
+  color: var(--accent);
+  font: 600 0.9rem/1 var(--font-serif);
+  writing-mode: vertical-rl;
+  opacity: 0.78;
+}
+
 .anime-hud-divider__line {
   flex: 1;
   height: 3px;
@@ -770,6 +1056,25 @@ p, li { text-wrap: pretty; }
   background-size: 5px 5px, 100% 7px;
   mask-image: linear-gradient(180deg, #000, transparent 92%);
 }
+.way-opening__art {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  clip-path: circle(0% at 42% 50%);
+  animation: way-art-awaken 1450ms cubic-bezier(.2,.72,.25,1) 1050ms forwards;
+}
+.way-opening__art-image {
+  object-fit: cover;
+  object-position: center 52%;
+  filter: grayscale(1) contrast(1.1);
+  mix-blend-mode: multiply;
+}
+[data-theme="night"] .way-opening__art-image {
+  filter: grayscale(1) invert(1) contrast(1.12);
+  mix-blend-mode: screen;
+}
 .way-opening__brush {
   position: absolute;
   z-index: 3;
@@ -777,6 +1082,25 @@ p, li { text-wrap: pretty; }
   height: auto;
   overflow: visible;
   transform: rotate(-7deg);
+}
+.way-opening__blade {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.way-opening__blade path {
+  fill: none;
+  stroke: var(--manga-ink);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 500;
+  stroke-dashoffset: 500;
+  opacity: 0.9;
+  animation: way-blade-flash 480ms ease-out 2100ms forwards;
 }
 .way-opening__brush path {
   fill: none;
@@ -851,29 +1175,42 @@ p, li { text-wrap: pretty; }
 .way-opening__particle--three { left: 34%; top: 64%; animation-delay: 1.1s; }
 .way-opening__title,
 .way-opening__subtitle {
-  position: relative;
+  position: absolute;
   z-index: 4;
   opacity: 0;
   clip-path: inset(0 100% 0 0);
-  animation: way-title-appear 720ms cubic-bezier(.2,.75,.2,1) 1180ms forwards;
+  left: clamp(1.4rem, 20vw, 25rem);
+  text-align: left;
+  animation: way-title-appear 720ms cubic-bezier(.2,.75,.2,1) 2260ms forwards;
 }
 .way-opening__title {
+  top: 35%;
   font: 600 clamp(3rem, 10vw, 6.5rem)/0.9 var(--font-display);
   letter-spacing: 0.12em;
   text-shadow: 0 1px color-mix(in srgb, var(--manga-ink) 16%, transparent);
 }
 .way-opening__subtitle {
-  margin-top: 0.85rem;
+  top: calc(35% + clamp(3.3rem, 10vw, 7rem));
   font: 500 clamp(0.75rem, 2vw, 1rem)/1.4 var(--font-mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  animation-delay: 1390ms;
+  animation-delay: 2440ms;
+}
+.way-opening__progress {
+  position: absolute;
+  z-index: 4;
+  left: clamp(1.4rem, 20vw, 25rem);
+  top: calc(35% + clamp(4.8rem, 14vw, 9.2rem));
+  color: var(--text-secondary);
+  font: 500 0.62rem/1.5 var(--font-mono);
+  letter-spacing: 0.14em;
+  animation: way-title-appear 520ms ease-out 2600ms both;
 }
 .way-opening__seal {
   position: absolute;
   z-index: 4;
-  left: calc(50% + min(12rem, 25vw));
-  top: calc(50% + 1rem);
+  left: clamp(16rem, 53vw, 58rem);
+  top: 38%;
   display: grid;
   width: 2.25rem;
   height: 2.25rem;
@@ -883,7 +1220,7 @@ p, li { text-wrap: pretty; }
   font: 600 1.2rem/1 "Noto Serif JP", serif;
   transform: rotate(7deg);
   opacity: 0;
-  animation: way-seal-stamp 420ms cubic-bezier(.15,.85,.35,1) 1580ms forwards;
+  animation: way-seal-stamp 420ms cubic-bezier(.15,.85,.35,1) 2650ms forwards;
 }
 .way-opening__skip {
   position: absolute;
@@ -915,6 +1252,8 @@ p, li { text-wrap: pretty; }
 }
 @keyframes way-landscape-rise { to { clip-path: inset(0 0 0 0); } }
 @keyframes way-opening-mist { to { transform: translateX(4.5%); } }
+@keyframes way-art-awaken { to { clip-path: circle(115% at 42% 50%); } }
+@keyframes way-blade-flash { to { stroke-dashoffset: 0; opacity: 0.2; } }
 @keyframes way-dust-drift {
   0%, 100% { opacity: 0; transform: translate3d(0,0,0); }
   35% { opacity: .16; }
@@ -932,6 +1271,28 @@ p, li { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   .way-opening,
   .way-opening * { animation-duration: 0.01ms !important; animation-delay: 0ms !important; }
+  .hero-ronin-art,
+  .hero-ronin-art__waterline,
+  .hero-portrait-aura { animation: none !important; }
+}
+@media (max-width: 767px) {
+  .way-opening__art-image {
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  .way-opening__title,
+  .way-opening__subtitle {
+    left: 1.25rem;
+  }
+  .way-opening__title { top: 11%; }
+  .way-opening__subtitle { top: calc(11% + 3.4rem); }
+  .way-opening__progress { left: 1.25rem; top: calc(11% + 5.4rem); }
+  .way-opening__seal {
+    top: 11%;
+    left: auto;
+    right: 1.25rem;
+  }
+  .way-opening__blade { transform: translateY(-8%); }
 }
 
 .manga-chapter-number {
@@ -1299,6 +1660,8 @@ p, li { text-wrap: pretty; }
 
 .portfolio-section h2,
 .case-study-spread h2 {
+  font-family: var(--font-display);
+  letter-spacing: 0.025em;
   text-wrap: balance;
   line-height: 1.18;
 }
@@ -1596,6 +1959,44 @@ p, li { text-wrap: pretty; }
 }
 
 /* Paper Masthead Header */
+.site-header[data-chapter-tone='paper'] {
+  --bg: var(--washi);
+  --bg-elevated: var(--paper-white);
+  --surface: var(--washi-aged);
+  --surface-glass: rgba(248, 245, 236, 0.94);
+  --surface-soft: rgba(23, 23, 21, 0.045);
+  --text: var(--ink);
+  --text-secondary: var(--ink-wet);
+  --muted: var(--ink-smoke);
+  --accent: var(--shu);
+  --accent-soft: rgba(179, 58, 47, 0.12);
+  --accent-glow: rgba(179, 58, 47, 0.24);
+  --on-accent: #fff;
+  --secondary: var(--ink-wet);
+  --tertiary: var(--ink);
+  --line: rgba(23, 23, 21, 0.2);
+  --line-glow: rgba(23, 23, 21, 0.44);
+  --shadow: 0 12px 32px -18px rgba(23, 18, 12, 0.28);
+}
+.site-header[data-chapter-tone='night'] {
+  --bg: var(--sumi);
+  --bg-elevated: #171614;
+  --surface: #242320;
+  --surface-glass: rgba(11, 11, 10, 0.92);
+  --surface-soft: rgba(241, 235, 221, 0.06);
+  --text: var(--washi);
+  --text-secondary: var(--mist-light);
+  --muted: var(--mist-light);
+  --accent: var(--shu-glow);
+  --accent-soft: rgba(217, 87, 74, 0.16);
+  --accent-glow: rgba(217, 87, 74, 0.34);
+  --on-accent: #fff;
+  --secondary: var(--mist-light);
+  --tertiary: var(--washi);
+  --line: rgba(241, 235, 221, 0.2);
+  --line-glow: rgba(241, 235, 221, 0.48);
+  --shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.72);
+}
 .site-header {
   background: transparent;
   backdrop-filter: blur(0px);
@@ -1607,6 +2008,11 @@ p, li { text-wrap: pretty; }
     backdrop-filter 0.35s ease,
     box-shadow 0.35s ease,
     border-color 0.35s ease;
+}
+.site-header nav,
+.site-header .nav-brand__mark,
+.site-header [aria-label='Main navigation'] a {
+  transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
 }
 
 .site-header[data-scrolled='true'] {
@@ -1881,15 +2287,16 @@ p, li { text-wrap: pretty; }
     width: 5px;
     height: 5px;
     background: var(--cursor-color, var(--accent));
-    box-shadow: 0 0 0 1px var(--bg);
+    box-shadow: 0 0 0 1px var(--bg), 0 0 7px color-mix(in srgb, var(--cursor-color, var(--accent)) 55%, transparent);
   }
 
   .arc-cursor__ring {
     z-index: 1;
     width: 30px;
     height: 30px;
-    border: 1.25px solid var(--cursor-color, var(--accent));
-    opacity: 0.7;
+    border: 1.5px solid var(--cursor-color, var(--accent));
+    box-shadow: 0 0 0 1px var(--bg), 0 0 12px color-mix(in srgb, var(--cursor-color, var(--accent)) 35%, transparent);
+    opacity: 0.92;
     transition: width 180ms ease, height 180ms ease, border-color 180ms ease, transform 180ms ease, opacity 180ms ease;
   }
 
@@ -2117,25 +2524,35 @@ p, li { text-wrap: pretty; }
   position: absolute;
   width: 18px;
   height: 18px;
-  border: 1px solid color-mix(in srgb, var(--secondary) 62%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ripple-ink, var(--secondary)) 62%, transparent);
   border-radius: 50%;
   transform: translate(-50%, -50%) scale(.2);
   animation: water-ripple-spread 980ms cubic-bezier(.18,.62,.28,1) forwards;
-  box-shadow: 0 0 5px color-mix(in srgb, var(--secondary) 16%, transparent);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--ripple-ink, var(--secondary)) 16%, transparent);
 }
 .water-ripple::before,
 .water-ripple::after {
   content: "";
   position: absolute;
   inset: 3px;
-  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ripple-seal, var(--accent)) 34%, transparent);
   border-radius: 50%;
 }
 .water-ripple::after {
   inset: -5px;
-  border-color: color-mix(in srgb, var(--secondary) 30%, transparent);
+  border-color: color-mix(in srgb, var(--ripple-ink, var(--secondary)) 30%, transparent);
 }
 .water-ripple--touch { width: 24px; height: 24px; }
+.water-ripple--splash {
+  width: 32px;
+  height: 32px;
+  border-width: 1.5px;
+  animation-duration: 1150ms;
+}
+.water-ripple--splash::after {
+  inset: -8px;
+  border-color: color-mix(in srgb, var(--manga-ink) 46%, transparent);
+}
 @keyframes water-ripple-spread {
   0% { opacity: .52; transform: translate(-50%, -50%) scale(.2); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(5.2); }
@@ -2197,11 +2614,15 @@ p, li { text-wrap: pretty; }
 
 .manga-background-texture {
   opacity: var(--paper-grain-opacity, 0.055);
-  background-image: url('/images/samurai-water-slash.png');
+  background-image: url('/art/ronin-hero.webp');
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
   mix-blend-mode: multiply;
+}
+
+@media (max-width: 767px) {
+  .manga-background-texture { background-image: url('/art/ronin-hero-mobile.webp'); }
 }
 
 [data-theme="night"] .manga-background-texture {
@@ -2257,6 +2678,7 @@ p, li { text-wrap: pretty; }
 }
 
 .anime-hud-divider__center {
+  z-index: 1;
   gap: clamp(0.35rem, 1vw, 0.65rem);
 }
 
@@ -2266,13 +2688,120 @@ p, li { text-wrap: pretty; }
   .anime-hud-divider__center { padding-inline: 0.55rem; }
 }
 
+/* The portfolio reads as alternating washi and night-water chapters. */
+.chapter-tone {
+  color: var(--text);
+  background-color: var(--bg);
+}
+.chapter-tone--paper {
+  --bg: var(--washi);
+  --bg-elevated: var(--paper-white);
+  --surface: var(--washi-aged);
+  --surface-glass: color-mix(in srgb, var(--paper-white) 96%, transparent);
+  --text: var(--ink);
+  --text-secondary: var(--ink-wet);
+  --muted: var(--ink-smoke);
+  --secondary: var(--ink-wet);
+  --tertiary: var(--ink);
+  --manga-ink: var(--ink);
+  --manga-tone: color-mix(in srgb, var(--ink) 16%, transparent);
+  --manga-panel-line: color-mix(in srgb, var(--ink) 78%, transparent);
+  --manga-panel-shadow: color-mix(in srgb, var(--ink) 24%, transparent);
+  --line: color-mix(in srgb, var(--ink) 22%, transparent);
+  --line-glow: color-mix(in srgb, var(--ink) 46%, transparent);
+}
+.chapter-tone--night {
+  --bg: var(--sumi);
+  --bg-elevated: #141412;
+  --surface: #1C1B18;
+  --surface-glass: color-mix(in srgb, #141412 96%, transparent);
+  --text: var(--night-ink);
+  --text-secondary: var(--mist-light);
+  --muted: var(--mist-light);
+  --secondary: var(--mist-light);
+  --tertiary: var(--washi);
+  --accent: var(--shu);
+  --manga-ink: var(--night-ink);
+  --manga-tone: color-mix(in srgb, var(--night-ink) 20%, transparent);
+  --manga-panel-line: color-mix(in srgb, var(--night-ink) 68%, transparent);
+  --manga-panel-shadow: rgba(0, 0, 0, 0.52);
+  --line: color-mix(in srgb, var(--night-ink) 22%, transparent);
+  --line-glow: color-mix(in srgb, var(--night-ink) 46%, transparent);
+}
+.chapter-tone--night .manga-footer-art {
+  filter: grayscale(1) invert(1) contrast(1.04);
+}
+.chapter-tone--paper img[data-manga-art="true"] {
+  filter: grayscale(1) contrast(1.12) brightness(1.04);
+}
+.chapter-tone--night img[data-manga-art="true"] {
+  filter: grayscale(1) invert(.88) contrast(1.12) brightness(1.04);
+}
+.manga-ronin-hero {
+  --bg: var(--paper-white);
+  --bg-elevated: var(--paper-white);
+  --surface: var(--washi-aged);
+  --text: var(--ink);
+  --text-secondary: var(--ink-wet);
+  --muted: var(--ink-smoke);
+  --manga-ink: var(--ink);
+}
+[data-theme="night"] .manga-ronin-hero {
+  --bg: var(--sumi);
+  --bg-elevated: #242320;
+  --surface: #292826;
+  --text: var(--washi);
+  --text-secondary: var(--mist-light);
+  --muted: var(--mist-light);
+  --accent: var(--shu-glow);
+  --secondary: var(--mist-light);
+  --manga-ink: var(--washi);
+  background: var(--bg);
+}
+[data-theme="night"] .manga-ronin-hero .hero-status { border-color: var(--shu-glow); }
+.manga-ronin-hero .hero-ronin-art__image,
+.way-opening .way-opening__art-image {
+  filter: grayscale(1) contrast(1.12);
+  mix-blend-mode: multiply;
+}
+[data-theme="night"] .manga-ronin-hero .hero-ronin-art__image {
+  filter: grayscale(1) invert(1) contrast(1.14);
+  mix-blend-mode: screen;
+}
+.way-opening {
+  --bg: var(--washi);
+  --bg-elevated: var(--paper-white);
+  --text: var(--ink);
+  --text-secondary: var(--ink-wet);
+  --manga-ink: var(--ink);
+  --manga-tone: color-mix(in srgb, var(--ink) 18%, transparent);
+  --accent: var(--shu);
+  background: var(--washi);
+  color: var(--ink);
+}
+.way-opening__progress {
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+}
+[data-type-style='sumi-e'] :is(.framer-btn-primary, .framer-btn-secondary, .anime-filter-chip) {
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--manga-panel-shadow) 64%, transparent);
+}
+[data-type-style='sumi-e'] .site-header :is(a, button) { border-radius: 2px; }
+[data-type-style='sumi-e'] footer :is(a, button) { border-radius: 2px; }
+[data-type-style='sumi-e'] :is(.framer-card-3d, .manga-project-cover, .manga-note-card, .manga-project-detail-image) {
+  border-radius: 2px;
+}
+[data-ambient-motion="off"] .way-opening__particle,
+[data-ambient-motion="off"] .way-opening__waterline { animation: none !important; }
+
 /* Generated project cover illustrations adapt to the paper/ink palette. Real screenshots stay untouched. */
 [data-theme="daybreak"] img[data-theme-art="vector"],
 [data-theme="day"] img[data-theme-art="vector"] {
-  filter: invert(.9) hue-rotate(178deg) saturate(.78) contrast(1.04);
+  filter: grayscale(1) contrast(1.08) brightness(1.05);
 }
 [data-theme="night"] img[data-theme-art="vector"] {
-  filter: grayscale(.84) saturate(.58) brightness(1.24) contrast(1.04);
+  filter: grayscale(1) invert(.86) contrast(1.08) brightness(1.04);
 }
 
 /* Portfolio screenshots use the reference's black-ink print treatment. */

@@ -9,8 +9,8 @@ export default function AdminProviders({ children }: { children: ReactNode }) {
   const mode = useAppSelector((s) => s.theme.mode)
   const themeConfig = useAppSelector((s) => s.content.profile?.themeConfig)
   const isNight = mode === 'night'
-  const savedInkAccent = themeConfig?.accentColor
-  const hasCustomAccent = !isNight && Boolean(savedInkAccent && /^#[0-9a-f]{6}$/i.test(savedInkAccent))
+  const savedInkAccent = themeConfig?.sealColor || themeConfig?.accentColor
+  const hasCustomAccent = Boolean(savedInkAccent && /^#[0-9a-f]{6}$/i.test(savedInkAccent))
   const colorPrimary = hasCustomAccent ? savedInkAccent! : '#B33A2F'
   const colorTextLightSolid = '#FFFFFF'
 
