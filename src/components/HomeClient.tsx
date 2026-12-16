@@ -10,6 +10,7 @@ import Footer from '@/components/Footer'
 import FilmStrip from '@/components/FilmStrip'
 import LineAndWashBackdrop from '@/components/LineAndWashBackdrop'
 import SumiInkInteraction from '@/components/SumiInkInteraction'
+import WaterSurfaceInteraction from '@/components/WaterSurfaceInteraction'
 import SectionProgressRail from '@/components/SectionProgressRail'
 import MobileActionBar from '@/components/MobileActionBar'
 import DeveloperTerminal from '@/components/DeveloperTerminal'
@@ -231,6 +232,10 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
       {/* Cotton rag paper grain & corner registration marks */}
       <LineAndWashBackdrop />
       <SumiInkInteraction />
+      <WaterSurfaceInteraction
+        enabled={content.profile?.themeConfig?.enableWaterRipple !== false}
+        strength={content.profile?.themeConfig?.waterRippleStrength ?? 18}
+      />
       <PortfolioScrollEffects />
 
       <Header

@@ -64,12 +64,21 @@ export default function SumiInkInteraction(): ReactElement {
     const move = (event: PointerEvent) => {
       if (event.pointerType !== 'touch') addMark(event.clientX, event.clientY)
     }
+    const onVisibilityChange = () => {
+      if (!document.hidden) return
+      if (raf) cancelAnimationFrame(raf)
+      raf = 0
+      marks = []
+      context.clearRect(0, 0, width, height)
+    }
     resize()
     window.addEventListener('resize', resize, { passive: true })
     window.addEventListener('pointermove', move, { passive: true })
+    document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       window.removeEventListener('resize', resize)
       window.removeEventListener('pointermove', move)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       if (raf) cancelAnimationFrame(raf)
       marks = []
       context.clearRect(0, 0, width, height)

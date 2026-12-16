@@ -42,6 +42,16 @@ export function HeroLineAndWashStage(): ReactElement {
           <ellipse cx="355" cy="365" rx="185" ry="150" fill="url(#heroWashB)" />
         </g>
 
+        {/* Original layered sumi-e ridgeline: atmospheric depth behind the portrait. */}
+        <g fill="var(--manga-ink)" stroke="var(--manga-ink)" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 345 82 281 118 294 194 221 230 242 308 164 347 190 417 126 454 158 556 92V560H4Z" opacity=".1" strokeWidth="2" />
+          <path d="m42 320 77-26 75-69 35 20 78-70 39 24 73-56 38 31 99-65" fill="none" opacity=".2" strokeWidth="2.5" />
+          <path d="M0 366c66-26 117-15 174-36 57-22 98-7 152-29 72-30 131-16 230-48v91H0Z" opacity=".075" stroke="none" />
+          <path d="M18 382c81-29 136-11 204-39 76-31 162-11 319-58" fill="none" opacity=".2" strokeWidth="1.2" />
+          <path d="M58 360c8-19 7-34 2-48m-2 18-13-12m14 6 13-16m-13 28-15-4m15-5 16-7M484 312c6-22 4-38-2-55m2 20-13-13m13 5 13-17m-13 30-16-4m16-7 17-7" fill="none" opacity=".26" strokeWidth="2.2" />
+          <path d="M0 407c81-23 139-8 202-24 93-24 189-16 358-52" fill="none" opacity=".1" strokeWidth="1" />
+        </g>
+
         {/* Subtle Pen-and-Ink Drafting Compass & Etching Marks */}
         <g stroke="var(--accent)" strokeLinecap="round" strokeLinejoin="round">
           <circle

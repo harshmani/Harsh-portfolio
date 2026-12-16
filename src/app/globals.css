@@ -698,6 +698,107 @@ p, li { text-wrap: pretty; }
   max-width: min(92vw, 56rem);
 }
 
+/* Brief branded opening, layered over already-rendered content. */
+.way-opening {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  animation: way-opening-in 180ms ease-out both;
+}
+.way-opening__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  background: url('/images/samurai-water-slash.png') center 60% / cover no-repeat;
+  filter: grayscale(1) contrast(1.2);
+  mix-blend-mode: multiply;
+}
+[data-theme="night"] .way-opening__grain {
+  opacity: 0.1;
+  filter: grayscale(1) invert(1);
+  mix-blend-mode: screen;
+}
+.way-opening__brush {
+  position: absolute;
+  width: min(78vw, 44rem);
+  height: auto;
+  overflow: visible;
+  transform: rotate(-7deg);
+}
+.way-opening__brush path {
+  fill: none;
+  stroke: var(--manga-ink);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dasharray: 920;
+  stroke-dashoffset: 920;
+  animation: way-brush-draw 780ms cubic-bezier(.5,0,.25,1) 100ms forwards;
+}
+.way-opening__brush path + path {
+  stroke-width: 4;
+  opacity: 0.38;
+  animation-delay: 210ms;
+}
+.way-opening__title,
+.way-opening__subtitle,
+.way-opening__seal {
+  position: relative;
+  opacity: 0;
+  animation: way-title-appear 420ms ease-out 420ms forwards;
+}
+.way-opening__title {
+  font: 600 clamp(3rem, 10vw, 6.5rem)/0.9 var(--font-display);
+  letter-spacing: 0.12em;
+}
+.way-opening__subtitle {
+  margin-top: 0.85rem;
+  font: 500 clamp(0.75rem, 2vw, 1rem)/1.4 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.way-opening__seal {
+  position: absolute;
+  left: calc(50% + min(12rem, 25vw));
+  top: calc(50% + 1rem);
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  font: 600 1.2rem/1 "Noto Serif JP", serif;
+  transform: rotate(7deg);
+}
+.way-opening__skip {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font: 500 0.7rem/1 var(--font-mono);
+  cursor: pointer;
+}
+.way-opening__skip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.way-opening--closing { animation: way-opening-out 380ms ease-in forwards; pointer-events: none; }
+@keyframes way-brush-draw { to { stroke-dashoffset: 0; } }
+@keyframes way-title-appear { to { opacity: 1; } }
+@keyframes way-opening-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes way-opening-out { to { opacity: 0; visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .way-opening,
+  .way-opening * { animation-duration: 0.01ms !important; animation-delay: 0ms !important; }
+}
+
 .manga-chapter-number {
   flex: 0 0 auto;
   padding: 0.1rem 0.35rem;
@@ -1872,7 +1973,7 @@ p, li { text-wrap: pretty; }
 }
 .water-ripple-field {
   position: fixed;
-  z-index: 21;
+  z-index: 8;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
@@ -1977,7 +2078,7 @@ p, li { text-wrap: pretty; }
 /* Transparent pointer ink blooms sit above the page but never intercept input. */
 .sumi-pointer-wash {
   position: fixed;
-  z-index: 35;
+  z-index: 8;
   inset: 0;
   width: 100vw;
   height: 100vh;
