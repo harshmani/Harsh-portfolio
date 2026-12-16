@@ -62,7 +62,7 @@ export default function AdminLoginPage(): ReactElement {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-[var(--bg)] relative">
+    <div className="admin-console min-h-screen flex items-center justify-center px-4 py-12 bg-[var(--bg)] relative">
       <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between gap-2">
         <Link
           href="/"

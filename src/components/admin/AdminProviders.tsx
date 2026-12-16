@@ -7,9 +7,12 @@ import { useAppSelector } from '@/store/hooks'
 
 export default function AdminProviders({ children }: { children: ReactNode }) {
   const mode = useAppSelector((s) => s.theme.mode)
+  const themeConfig = useAppSelector((s) => s.content.profile?.themeConfig)
   const isNight = mode === 'night'
-  const colorPrimary = isNight ? '#F7F6F1' : '#234B90'
-  const colorTextLightSolid = isNight ? '#090D16' : '#FCFBF7'
+  const savedInkAccent = themeConfig?.accentColor
+  const hasCustomAccent = !isNight && Boolean(savedInkAccent && /^#[0-9a-f]{6}$/i.test(savedInkAccent))
+  const colorPrimary = hasCustomAccent ? savedInkAccent! : '#B33A2F'
+  const colorTextLightSolid = '#FFFFFF'
 
   return (
     <AntdRegistry>
@@ -20,6 +23,14 @@ export default function AdminProviders({ children }: { children: ReactNode }) {
             colorPrimary,
             colorTextLightSolid,
             fontFamily: 'var(--font-sans)',
+            colorBgBase: 'var(--bg)',
+            colorBgContainer: 'var(--surface)',
+            colorBgElevated: 'var(--bg-elevated)',
+            colorBgLayout: 'var(--bg)',
+            colorText: 'var(--text)',
+            colorTextSecondary: 'var(--text-secondary)',
+            colorBorder: 'var(--line)',
+            borderRadius: 8,
           },
           components: {
             Button: {

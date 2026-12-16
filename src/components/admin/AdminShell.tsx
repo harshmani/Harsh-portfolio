@@ -31,6 +31,7 @@ import { logout, setCredentials } from '@/store/features/authSlice'
 import { setContent } from '@/store/features/contentSlice'
 import { adminClient } from '@/lib/adminClient'
 import ThemeToggle from '@/components/ThemeToggle'
+import CodeBracketsIcon from '@/components/CodeBracketsIcon'
 import { PublicContent } from '@/types/content'
 
 const { Header, Sider, Content } = Layout
@@ -59,6 +60,7 @@ export default function AdminShell({ children }: { children: ReactNode }): React
   const token = useAppSelector((s) => s.auth.token)
   const hydrated = useAppSelector((s) => s.auth.hydrated)
   const profile = useAppSelector((s) => s.content.profile)
+  const isNight = useAppSelector((s) => s.theme.mode === 'night')
   const targetSiteUrl = profile?.siteUrl || '/'
 
   useEffect(() => {
@@ -204,17 +206,18 @@ export default function AdminShell({ children }: { children: ReactNode }): React
 
   if (checking) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--bg)]">
+      <div className="admin-console min-h-screen flex items-center justify-center bg-[var(--bg)]">
         <Spin size="large" />
       </div>
     )
   }
 
   return (
-    <Layout style={{ minHeight: '100vh' }}>
+    <Layout className="admin-console" style={{ minHeight: '100vh' }}>
       {!isMobile && (
         <Sider
-          theme="dark"
+          theme={isNight ? 'dark' : 'light'}
+          className="admin-console__sider"
           width={250}
           style={{
             overflowY: 'auto',
@@ -223,53 +226,52 @@ export default function AdminShell({ children }: { children: ReactNode }): React
             top: 0,
             left: 0,
             zIndex: 100,
-            boxShadow: '2px 0 8px rgba(0,0,0,0.15)',
+            boxShadow: '2px 0 8px color-mix(in srgb, var(--manga-panel-shadow) 22%, transparent)',
           }}
         >
-          <div className="px-5 py-5 flex items-center justify-between border-b border-slate-800">
-            <div className="flex flex-col">
-              <Typography.Text style={{ color: '#fff', fontSize: '15px', fontWeight: 800 }}>
-                {profile?.name ? `${profile.name.split(' ')[0]} ADMIN` : 'HMS DEV ADMIN'}
-              </Typography.Text>
-              <Typography.Text
-                style={{
-                  color: '#64748b',
-                  fontSize: '10px',
-                  fontFamily: 'monospace',
-                  letterSpacing: '0.1em',
-                }}
-              >
-                // CONTROL CONSOLE
-              </Typography.Text>
+          <div className="admin-console__brand px-5 py-5 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="admin-console__brand-mark" aria-hidden="true"><CodeBracketsIcon size={18} /></div>
+              <div className="flex flex-col">
+                <Typography.Text className="admin-console__brand-title">
+                  {profile?.name ? `${profile.name.split(' ')[0]} ADMIN` : 'HMS DEV ADMIN'}
+                </Typography.Text>
+                <Typography.Text className="admin-console__brand-caption">
+                  // CONTROL CONSOLE
+                </Typography.Text>
+              </div>
             </div>
           </div>
           <div className="py-2">
-            <Menu theme="dark" mode="inline" selectedKeys={[pathname]} items={items} />
+            <Menu theme={isNight ? 'dark' : 'light'} mode="inline" selectedKeys={[pathname]} items={items} />
           </div>
         </Sider>
       )}
 
       <Drawer
         title={
-          <div className="flex flex-col">
-            <span style={{ color: '#fff', fontWeight: 800, fontSize: '15px' }}>
-              {profile?.name ? `${profile.name.split(' ')[0]} ADMIN` : 'HMS DEV ADMIN'}
-            </span>
-            <span style={{ color: '#64748b', fontSize: '10px', fontFamily: 'monospace' }}>
-              // MOBILE NAVIGATION
-            </span>
+          <div className="flex items-center gap-3">
+            <div className="admin-console__brand-mark" aria-hidden="true"><CodeBracketsIcon size={18} /></div>
+            <div className="admin-console__drawer-title flex flex-col">
+              <span className="admin-console__brand-title">
+                {profile?.name ? `${profile.name.split(' ')[0]} ADMIN` : 'HMS DEV ADMIN'}
+              </span>
+              <span className="admin-console__brand-caption">
+                // MOBILE NAVIGATION
+              </span>
+            </div>
           </div>
         }
         placement="left"
         onClose={() => setMobileOpen(false)}
         open={mobileOpen}
+        className="admin-console__drawer"
         styles={{
-          body: { padding: '8px 0', background: '#001529' },
-          header: { background: '#001529', borderBottom: '1px solid #1e293b' },
+          body: { padding: '8px 0' },
         }}
       >
         <Menu
-          theme="dark"
+          theme={isNight ? 'dark' : 'light'}
           mode="inline"
           selectedKeys={[pathname]}
           items={items}
@@ -277,9 +279,9 @@ export default function AdminShell({ children }: { children: ReactNode }): React
         />
       </Drawer>
 
-      <Layout className="min-w-0">
+      <Layout className="admin-console__workspace min-w-0">
         <Header
-          className="flex items-center justify-between px-3 sm:px-6"
+          className="admin-console__header flex items-center justify-between px-3 sm:px-6"
           style={{
             position: 'sticky',
             top: 0,
@@ -342,7 +344,7 @@ export default function AdminShell({ children }: { children: ReactNode }): React
         </Header>
 
         <Content
-          className="p-3 sm:p-6 md:p-8 overflow-x-hidden"
+          className="admin-console__content p-3 sm:p-6 md:p-8 overflow-x-hidden"
           style={{ minHeight: 'calc(100vh - 64px)' }}
         >
           {children}
