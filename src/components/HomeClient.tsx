@@ -9,8 +9,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import FilmStrip from '@/components/FilmStrip'
 import LineAndWashBackdrop from '@/components/LineAndWashBackdrop'
-import WaterSurfaceInteraction from '@/components/WaterSurfaceInteraction'
-import KineticTypographyBg from '@/components/KineticTypographyBg'
+import SumiInkInteraction from '@/components/SumiInkInteraction'
 import SectionProgressRail from '@/components/SectionProgressRail'
 import MobileActionBar from '@/components/MobileActionBar'
 import DeveloperTerminal from '@/components/DeveloperTerminal'
@@ -20,9 +19,6 @@ import WalkthroughController from '@/components/WalkthroughController'
 import { smoothScrollTo } from '@/lib/smoothScroll'
 
 const CommandPalette = dynamic(() => import('@/components/CommandPalette'), {
-  ssr: false,
-})
-const SiteArchitecture3DBg = dynamic(() => import('@/components/SiteArchitecture3DBg'), {
   ssr: false,
 })
 import Hero from '@/components/Hero'
@@ -94,6 +90,17 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
     (note) => note.visible !== false && note.category !== 'learning',
   )
   const visibleNovels = (content.novels || []).filter((n) => n.visible !== false)
+  const chapterTitles: Partial<Record<ReorderableSectionKey, string>> = {
+    about: 'ORIGIN',
+    achievements: 'DISCIPLINE',
+    skills: 'THE ARSENAL',
+    learning: 'THE MANUSCRIPTS',
+    experience: 'THE PATH',
+    projects: 'THE CRAFT',
+    anime: 'THE ARCHIVE',
+    novels: 'THE LIBRARY',
+    contact: 'THE TRANSMISSION',
+  }
   const sv = content.profile?.sectionVisibility
   const sh = content.profile?.sectionHeadings
 
@@ -138,21 +145,21 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
       case 'about':
         return (
           <div key={key}>
-            <FilmStrip label={strip} chapter={chapterCode} />
+            <FilmStrip label={strip} chapter={chapterCode} title={chapterTitles[key]} />
             <About profile={content.profile} skills={content.skills} learningNotes={learningNotes} />
           </div>
         )
       case 'achievements':
         return (
           <div key={key}>
-            <FilmStrip label={strip} chapter={chapterCode} />
+            <FilmStrip label={strip} chapter={chapterCode} title={chapterTitles[key]} />
             <Achievements items={content.achievements} heading={sh?.achievements} />
           </div>
         )
       case 'skills':
         return (
           <div key={key}>
-            <FilmStrip label={strip} chapter={chapterCode} />
+            <FilmStrip label={strip} chapter={chapterCode} title={chapterTitles[key]} />
             <Skills
               skills={content.skills}
               projects={content.projects}
@@ -165,7 +172,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
       case 'learning':
         return (
           <div key={key}>
-            <FilmStrip label={strip} chapter={chapterCode} />
+            <FilmStrip label={strip} chapter={chapterCode} title={chapterTitles[key]} />
             <LearningSection
               notes={learningNotes}
               heading={sh?.learning}
@@ -175,14 +182,14 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
       case 'experience':
         return (
           <div key={key}>
-            <FilmStrip label={strip} chapter={chapterCode} />
+            <FilmStrip label={strip} chapter={chapterCode} title={chapterTitles[key]} />
             <Experience items={content.experience} heading={sh?.experience} />
           </div>
         )
       case 'projects':
         return (
           <div key={key}>
-            <FilmStrip label={strip} chapter={chapterCode} />
+            <FilmStrip label={strip} chapter={chapterCode} title={chapterTitles[key]} />
             <Projects
               items={content.projects}
               presentation={content.profile?.projectPresentation}
@@ -196,14 +203,14 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
       case 'anime':
         return (
           <div key={key}>
-            <FilmStrip label={strip} chapter={chapterCode} />
+            <FilmStrip label={strip} chapter={chapterCode} title={chapterTitles[key]} />
             <StoryFuel anime={content.anime} heading={sh?.anime} />
           </div>
         )
       case 'novels':
         return (
           <div key={key}>
-            <FilmStrip label={strip} chapter={chapterCode} />
+            <FilmStrip label={strip} chapter={chapterCode} title={chapterTitles[key]} />
             <NovelIdeas novels={content.novels} heading={sh?.novels} />
           </div>
         )
@@ -223,15 +230,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
     <div className="min-h-screen relative selection:bg-[var(--accent)] selection:text-[var(--on-accent)]">
       {/* Cotton rag paper grain & corner registration marks */}
       <LineAndWashBackdrop />
-      {/* Pointer-following refraction is disabled automatically for Calm/reduced motion. */}
-      <WaterSurfaceInteraction
-        enabled={content.profile?.themeConfig?.enableWaterRipple !== false}
-        strength={content.profile?.themeConfig?.waterRippleStrength ?? 18}
-      />
-      {/* 3D Pen-and-Ink architectural rotunda on Hero load, extending into full-site scroll corridor */}
-      <SiteArchitecture3DBg />
-      {/* Subtle engraved letterpress background typography */}
-      <KineticTypographyBg profile={content.profile} />
+      <SumiInkInteraction />
       <PortfolioScrollEffects />
 
       <Header
@@ -267,7 +266,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
       <DeveloperTerminal open={terminalOpen} onClose={() => setTerminalOpen(false)} content={content} />
       <RecruiterQuickView open={recruiterOpen} onClose={() => setRecruiterOpen(false)} content={content} />
 
-      <main className="cosmic-flight-stage relative z-10">
+      <main className="relative z-10">
         {show.hero && (
           <Hero
             profile={content.profile}

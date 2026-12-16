@@ -5,9 +5,10 @@ import { ReactElement } from 'react'
 interface FilmStripProps {
   label?: string
   chapter?: string
+  title?: string
 }
 
-export default function FilmStrip({ label = 'SEC // ARCHIVE', chapter }: FilmStripProps): ReactElement {
+export default function FilmStrip({ label = 'SEC // ARCHIVE', chapter, title }: FilmStripProps): ReactElement {
   const displayLabel = chapter
     ? label.replace(/^(?:SEC|SECTION)\s*\/\/\s*\d+\s*[·:–-]\s*/i, '')
     : label
@@ -26,7 +27,8 @@ export default function FilmStrip({ label = 'SEC // ARCHIVE', chapter }: FilmStr
         />
         <span className="anime-hud-divider__node shrink-0" />
         {chapter && <span className="manga-chapter-number font-mono text-[10px] tracking-wider">CH. {chapter}</span>}
-        <span className="font-mono text-[10px] tracking-wider">{displayLabel}</span>
+        {title && <span className="manga-chapter-title">{title}</span>}
+        <span className="manga-chapter-label font-mono text-[10px] tracking-wider">{displayLabel}</span>
         <span className="anime-hud-divider__node shrink-0" />
       </div>
       <div className="anime-hud-divider__line" />

@@ -547,7 +547,7 @@ export default function Projects({
                     alt={selected.title}
                     data-manga-art="true"
                     data-theme-art={/\.svg(?:[?#]|$)/i.test(selected.image) ? 'vector' : undefined}
-                    className="aspect-video w-full max-h-72 object-contain bg-[var(--surface)]"
+                    className="manga-project-detail-image"
                     decoding="async"
                   />
                 </div>

@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-serif: "Cormorant Garamond", "Noto Serif JP", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 /* ============================================================================
@@ -13,61 +13,61 @@
 :root,
 [data-theme="night"] {
   color-scheme: dark;
-  --bg: #0A0A0A;
-  --bg-elevated: #121212;
-  --surface: #191919;
-  --surface-soft: rgba(255, 255, 255, 0.045);
-  --surface-glass: rgba(15, 15, 15, 0.94);
-  --text: #F7F7F5;
-  --text-secondary: #D8D8D5;
-  --muted: #A2A29E;
-  --accent: #F7F7F5;
-  --on-accent: #090909;
-  --accent-soft: rgba(255, 255, 255, 0.11);
-  --accent-glow: rgba(255, 255, 255, 0.3);
-  --secondary: #C8C8C4;
-  --secondary-soft: rgba(220, 220, 216, 0.11);
-  --secondary-glow: rgba(220, 220, 216, 0.28);
-  --tertiary: #E4E4E0;
-  --tertiary-soft: rgba(228, 228, 224, 0.1);
-  --wash-a: rgba(255, 255, 255, 0.06);
-  --wash-b: rgba(210, 210, 205, 0.07);
-  --wash-c: rgba(220, 220, 216, 0.05);
-  --wash-cursor: rgba(255, 255, 255, 0.12);
-  --aurora-glow: rgba(255, 255, 255, 0.06);
-  --ink-watermark: rgba(255, 255, 255, 0.12);
-  --ink-grid: rgba(255, 255, 255, 0.065);
-  --line: rgba(255, 255, 255, 0.18);
-  --line-glow: rgba(255, 255, 255, 0.48);
-  --shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.82);
-  --spot: rgba(255, 255, 255, 0.08);
-  --portrait-vignette: linear-gradient(180deg, transparent 42%, rgba(10, 10, 10, 0.78) 84%, rgba(10, 10, 10, 0.96) 100%);
-  --portrait-plate-text: #F7F7F5;
-  --portrait-plate-sub: #D8D8D5;
-  --code-bg: #080808;
-  --code-header: #111111;
-  --code-border: rgba(255, 255, 255, 0.18);
-  --code-text: #F7F7F5;
-  --code-muted: #A2A29E;
-  --status-ongoing-bg: rgba(255, 255, 255, 0.08);
-  --status-ongoing-text: #E4E4E0;
-  --status-ongoing-border: rgba(255, 255, 255, 0.24);
-  --status-draft-bg: rgba(255, 255, 255, 0.06);
-  --status-draft-text: #D0D0CC;
-  --status-draft-border: rgba(255, 255, 255, 0.2);
-  --status-done-bg: rgba(255, 255, 255, 0.1);
-  --status-done-text: #F1F1EE;
-  --status-done-border: rgba(255, 255, 255, 0.26);
-  --status-concept-bg: rgba(255, 255, 255, 0.055);
-  --status-concept-text: #C6C6C2;
-  --status-concept-border: rgba(255, 255, 255, 0.18);
-  --cloud-fill: rgba(245, 245, 242, 0.18);
-  --cloud-tint: rgba(220, 220, 216, 0.1);
-  --cloud-stroke: #E4E4E0;
-  --manga-panel-line: rgba(255, 255, 255, 0.78);
-  --manga-panel-shadow: rgba(0, 0, 0, 0.5);
-  --manga-ink: #F7F7F5;
-  --manga-tone: rgba(245, 245, 242, 0.28);
+  --bg: #171614;
+  --bg-elevated: #211F1B;
+  --surface: #292620;
+  --surface-soft: rgba(244, 240, 232, 0.045);
+  --surface-glass: rgba(30, 28, 24, 0.94);
+  --text: #F4F0E8;
+  --text-secondary: #D4CCBD;
+  --muted: #A79C8B;
+  --accent: #8E3028;
+  --on-accent: #FFFFFF;
+  --accent-soft: rgba(142, 48, 40, 0.2);
+  --accent-glow: rgba(142, 48, 40, 0.38);
+  --secondary: #C8BDAA;
+  --secondary-soft: rgba(200, 189, 170, 0.12);
+  --secondary-glow: rgba(200, 189, 170, 0.28);
+  --tertiary: #EAE4D8;
+  --tertiary-soft: rgba(234, 228, 216, 0.1);
+  --wash-a: rgba(234, 228, 216, 0.07);
+  --wash-b: rgba(200, 189, 170, 0.07);
+  --wash-c: rgba(200, 189, 170, 0.05);
+  --wash-cursor: rgba(234, 228, 216, 0.12);
+  --aurora-glow: rgba(200, 189, 170, 0.06);
+  --ink-watermark: rgba(244, 240, 232, 0.12);
+  --ink-grid: rgba(244, 240, 232, 0.065);
+  --line: rgba(234, 228, 216, 0.2);
+  --line-glow: rgba(234, 228, 216, 0.48);
+  --shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.72);
+  --spot: rgba(244, 240, 232, 0.08);
+  --portrait-vignette: linear-gradient(180deg, transparent 42%, rgba(23, 22, 20, 0.78) 84%, rgba(23, 22, 20, 0.96) 100%);
+  --portrait-plate-text: #F4F0E8;
+  --portrait-plate-sub: #D4CCBD;
+  --code-bg: #11100E;
+  --code-header: #211F1B;
+  --code-border: rgba(234, 228, 216, 0.2);
+  --code-text: #F4F0E8;
+  --code-muted: #A79C8B;
+  --status-ongoing-bg: rgba(200, 189, 170, 0.1);
+  --status-ongoing-text: #EAE4D8;
+  --status-ongoing-border: rgba(200, 189, 170, 0.26);
+  --status-draft-bg: rgba(200, 189, 170, 0.07);
+  --status-draft-text: #D4CCBD;
+  --status-draft-border: rgba(200, 189, 170, 0.2);
+  --status-done-bg: rgba(142, 48, 40, 0.17);
+  --status-done-text: #F4F0E8;
+  --status-done-border: rgba(142, 48, 40, 0.42);
+  --status-concept-bg: rgba(200, 189, 170, 0.065);
+  --status-concept-text: #C8BDAA;
+  --status-concept-border: rgba(200, 189, 170, 0.18);
+  --cloud-fill: rgba(244, 240, 232, 0.18);
+  --cloud-tint: rgba(200, 189, 170, 0.1);
+  --cloud-stroke: #EAE4D8;
+  --manga-panel-line: rgba(234, 228, 216, 0.68);
+  --manga-panel-shadow: rgba(0, 0, 0, 0.48);
+  --manga-ink: #F4F0E8;
+  --manga-tone: rgba(234, 228, 216, 0.24);
 }
 
 /* ============================================================================
@@ -76,61 +76,61 @@
 [data-theme="daybreak"],
 [data-theme="day"] {
   color-scheme: light;
-  --bg: #F7F7F5;
-  --bg-elevated: #FFFFFF;
-  --surface: #EEEEEB;
-  --surface-soft: rgba(0, 0, 0, 0.035);
-  --surface-glass: rgba(255, 255, 255, 0.93);
-  --text: #111111;
-  --text-secondary: #30302E;
-  --muted: #555551;
-  --accent: #111111;
+  --bg: #EAE4D8;
+  --bg-elevated: #F4F0E8;
+  --surface: #E2DBCE;
+  --surface-soft: rgba(23, 23, 23, 0.035);
+  --surface-glass: rgba(244, 240, 232, 0.94);
+  --text: #171717;
+  --text-secondary: #393733;
+  --muted: #68635C;
+  --accent: #8E3028;
   --on-accent: #FFFFFF;
-  --accent-soft: rgba(0, 0, 0, 0.08);
-  --accent-glow: rgba(0, 0, 0, 0.2);
-  --secondary: #4D4D49;
-  --secondary-soft: rgba(0, 0, 0, 0.06);
-  --secondary-glow: rgba(0, 0, 0, 0.19);
-  --tertiary: #262624;
-  --tertiary-soft: rgba(0, 0, 0, 0.055);
-  --wash-a: rgba(0, 0, 0, 0.05);
-  --wash-b: rgba(0, 0, 0, 0.035);
-  --wash-c: rgba(0, 0, 0, 0.04);
-  --wash-cursor: rgba(0, 0, 0, 0.08);
-  --aurora-glow: rgba(0, 0, 0, 0.045);
-  --ink-watermark: rgba(0, 0, 0, 0.12);
-  --ink-grid: rgba(0, 0, 0, 0.055);
-  --line: rgba(0, 0, 0, 0.2);
-  --line-glow: rgba(0, 0, 0, 0.44);
-  --shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.12);
-  --spot: rgba(0, 0, 0, 0.06);
-  --portrait-vignette: linear-gradient(180deg, transparent 44%, rgba(17, 17, 17, 0.78) 84%, rgba(17, 17, 17, 0.95) 100%);
+  --accent-soft: rgba(142, 48, 40, 0.1);
+  --accent-glow: rgba(142, 48, 40, 0.24);
+  --secondary: #6E6961;
+  --secondary-soft: rgba(110, 105, 97, 0.09);
+  --secondary-glow: rgba(110, 105, 97, 0.2);
+  --tertiary: #292824;
+  --tertiary-soft: rgba(41, 40, 36, 0.06);
+  --wash-a: rgba(80, 72, 60, 0.055);
+  --wash-b: rgba(142, 48, 40, 0.035);
+  --wash-c: rgba(80, 72, 60, 0.04);
+  --wash-cursor: rgba(23, 23, 23, 0.08);
+  --aurora-glow: rgba(142, 48, 40, 0.045);
+  --ink-watermark: rgba(23, 23, 23, 0.12);
+  --ink-grid: rgba(23, 23, 23, 0.055);
+  --line: rgba(23, 23, 23, 0.2);
+  --line-glow: rgba(23, 23, 23, 0.44);
+  --shadow: 0 18px 40px -16px rgba(23, 18, 12, 0.16);
+  --spot: rgba(23, 23, 23, 0.06);
+  --portrait-vignette: linear-gradient(180deg, transparent 44%, rgba(23, 23, 23, 0.78) 84%, rgba(23, 23, 23, 0.95) 100%);
   --portrait-plate-text: #FFFFFF;
-  --portrait-plate-sub: #E2E2DE;
-  --code-bg: #EEEEEB;
-  --code-header: #E4E4E0;
-  --code-border: rgba(0, 0, 0, 0.2);
-  --code-text: #111111;
-  --code-muted: #666662;
-  --status-ongoing-bg: rgba(0, 0, 0, 0.045);
-  --status-ongoing-text: #333331;
-  --status-ongoing-border: rgba(0, 0, 0, 0.2);
-  --status-draft-bg: rgba(0, 0, 0, 0.035);
-  --status-draft-text: #555551;
-  --status-draft-border: rgba(0, 0, 0, 0.17);
-  --status-done-bg: rgba(0, 0, 0, 0.055);
-  --status-done-text: #222220;
-  --status-done-border: rgba(0, 0, 0, 0.22);
-  --status-concept-bg: rgba(0, 0, 0, 0.03);
-  --status-concept-text: #555551;
-  --status-concept-border: rgba(0, 0, 0, 0.15);
-  --cloud-fill: #FFFFFF;
-  --cloud-tint: #E0E0DC;
-  --cloud-stroke: #333331;
-  --manga-panel-line: rgba(0, 0, 0, 0.82);
-  --manga-panel-shadow: rgba(0, 0, 0, 0.24);
-  --manga-ink: #111111;
-  --manga-tone: rgba(0, 0, 0, 0.18);
+  --portrait-plate-sub: #EAE4D8;
+  --code-bg: #E2DBCE;
+  --code-header: #D8D0C2;
+  --code-border: rgba(23, 23, 23, 0.2);
+  --code-text: #171717;
+  --code-muted: #68635C;
+  --status-ongoing-bg: rgba(110, 105, 97, 0.07);
+  --status-ongoing-text: #393733;
+  --status-ongoing-border: rgba(110, 105, 97, 0.2);
+  --status-draft-bg: rgba(110, 105, 97, 0.045);
+  --status-draft-text: #68635C;
+  --status-draft-border: rgba(110, 105, 97, 0.17);
+  --status-done-bg: rgba(142, 48, 40, 0.08);
+  --status-done-text: #292824;
+  --status-done-border: rgba(142, 48, 40, 0.25);
+  --status-concept-bg: rgba(110, 105, 97, 0.04);
+  --status-concept-text: #68635C;
+  --status-concept-border: rgba(110, 105, 97, 0.15);
+  --cloud-fill: #F4F0E8;
+  --cloud-tint: #D8D0C2;
+  --cloud-stroke: #393733;
+  --manga-panel-line: rgba(23, 23, 23, 0.78);
+  --manga-panel-shadow: rgba(23, 18, 12, 0.24);
+  --manga-ink: #171717;
+  --manga-tone: rgba(23, 23, 23, 0.16);
 }
 
 html {
@@ -475,8 +475,8 @@ h1, h2, h3, h4 { text-wrap: balance; }
 p, li { text-wrap: pretty; }
 
 [data-type-style='modern'] {
-  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond', 'Noto Serif JP', Georgia, serif;
 }
 
 /* ============================================================================
@@ -706,6 +706,29 @@ p, li { text-wrap: pretty; }
   letter-spacing: 0.08em;
 }
 
+.manga-chapter-title {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.manga-chapter-label {
+  color: var(--muted);
+  font-size: 0.58rem;
+}
+
+[data-theme="day"],
+[data-theme="daybreak"] {
+  --paper-grain-opacity: 0.055;
+}
+[data-theme="night"] {
+  --paper-grain-opacity: 0.035;
+}
+
 .manga-hero-chapter {
   position: absolute;
   z-index: 12;
@@ -722,6 +745,11 @@ p, li { text-wrap: pretty; }
   font-weight: 700;
   letter-spacing: 0.14em;
   box-shadow: 2px 2px 0 color-mix(in srgb, var(--manga-panel-shadow) 65%, transparent);
+}
+.manga-hero-chapter span:last-child {
+  font-family: "Noto Serif JP", var(--font-serif);
+  font-weight: 500;
+  letter-spacing: 0.18em;
 }
 .manga-hero-chapter span:first-child {
   padding: 0.08rem 0.28rem;
@@ -942,7 +970,8 @@ p, li { text-wrap: pretty; }
 .manga-project-cover {
   border-radius: 0.12rem !important;
   border: 2px solid var(--manga-panel-line) !important;
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--manga-panel-shadow) 65%, transparent);
+  background: var(--bg-elevated) !important;
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--manga-panel-shadow) 72%, transparent), 0 10px 24px color-mix(in srgb, var(--manga-panel-shadow) 12%, transparent);
   isolation: isolate;
 }
 .manga-project-cover::after {
@@ -951,8 +980,52 @@ p, li { text-wrap: pretty; }
   z-index: 1;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--bg) 24%, transparent), transparent 48%, color-mix(in srgb, var(--bg) 12%, transparent));
-  opacity: 0.6;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--bg) 6%, transparent), transparent 44%, color-mix(in srgb, var(--bg) 4%, transparent));
+  opacity: 0.42;
+}
+.manga-project-cover::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--manga-ink) 14%, transparent) 0.7px, transparent 0.9px) right bottom / 7px 7px no-repeat;
+  opacity: 0.5;
+}
+.manga-project-cover img {
+  display: block;
+  object-fit: cover;
+  image-rendering: auto;
+  backface-visibility: hidden;
+  filter: grayscale(1) contrast(1.18) brightness(1.08);
+  transition: filter 360ms ease, transform 650ms cubic-bezier(.22,1,.36,1);
+}
+[data-theme="night"] .manga-project-cover img {
+  filter: grayscale(1) invert(.88) contrast(1.2) brightness(1.08);
+}
+[data-theme="day"] .manga-project-cover img,
+[data-theme="daybreak"] .manga-project-cover img {
+  filter: grayscale(1) contrast(1.18) brightness(1.08);
+}
+.manga-project-cover:hover img,
+.manga-project-cover:focus-within img {
+  filter: grayscale(1) contrast(1.24) brightness(1.1);
+}
+[data-theme="night"] .manga-project-cover:hover img,
+[data-theme="night"] .manga-project-cover:focus-within img {
+  filter: grayscale(1) invert(.88) contrast(1.25) brightness(1.1);
+}
+.manga-project-detail-image {
+  display: block;
+  width: 100%;
+  max-height: 32rem;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--bg-elevated);
+  filter: grayscale(1) contrast(1.16) brightness(1.06);
+}
+[data-theme="night"] .manga-project-detail-image {
+  filter: grayscale(1) invert(.88) contrast(1.18) brightness(1.06);
 }
 .manga-project-cover__stamp {
   position: absolute;
@@ -1911,7 +1984,7 @@ p, li { text-wrap: pretty; }
 }
 
 .manga-background-texture {
-  opacity: 0.07;
+  opacity: var(--paper-grain-opacity, 0.055);
   background-image: url('/images/samurai-water-slash.png');
   background-position: center;
   background-size: cover;
@@ -1920,9 +1993,36 @@ p, li { text-wrap: pretty; }
 }
 
 [data-theme="night"] .manga-background-texture {
-  opacity: 0.075;
+  opacity: var(--paper-grain-opacity, 0.035);
   filter: grayscale(1) invert(1);
   mix-blend-mode: screen;
+}
+
+/* Transparent pointer ink blooms sit above the page but never intercept input. */
+.sumi-pointer-wash {
+  position: fixed;
+  z-index: 35;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  pointer-events: none;
+  color: var(--manga-ink);
+  mix-blend-mode: multiply;
+}
+[data-theme="night"] .sumi-pointer-wash {
+  mix-blend-mode: screen;
+}
+
+.anime-hud-divider__center {
+  gap: clamp(0.35rem, 1vw, 0.65rem);
+}
+
+@media (max-width: 640px) {
+  .manga-chapter-label { display: none; }
+  .anime-hud-divider { gap: 0.45rem; padding-inline: 0.45rem; }
+  .anime-hud-divider__center { padding-inline: 0.55rem; }
 }
 
 /* Generated project cover illustrations adapt to the paper/ink palette. Real screenshots stay untouched. */
@@ -1940,6 +2040,24 @@ img[data-manga-art="true"] {
 }
 [data-theme="night"] img[data-manga-art="true"] {
   filter: grayscale(1) invert(.82) contrast(1.08);
+}
+
+/* Keep project artwork crisp after the shared manga image treatment. */
+.manga-project-cover img[data-manga-art="true"],
+img.manga-project-detail-image[data-manga-art="true"] {
+  filter: grayscale(1) contrast(1.18) brightness(1.08);
+}
+[data-theme="night"] .manga-project-cover img[data-manga-art="true"],
+[data-theme="night"] img.manga-project-detail-image[data-manga-art="true"] {
+  filter: grayscale(1) invert(.88) contrast(1.2) brightness(1.08);
+}
+[data-theme="day"] .manga-project-cover img[data-manga-art="true"],
+[data-theme="daybreak"] .manga-project-cover img[data-manga-art="true"] {
+  filter: grayscale(1) contrast(1.18) brightness(1.08);
+}
+.manga-project-cover:hover img[data-manga-art="true"],
+.manga-project-cover:focus-within img[data-manga-art="true"] {
+  filter: grayscale(1) contrast(1.24) brightness(1.1);
 }
 
 .floating-cloud {

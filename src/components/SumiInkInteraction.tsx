@@ -1,0 +1,80 @@
+'use client'
+
+import { ReactElement, useEffect, useRef } from 'react'
+import { useAppSelector } from '@/store/hooks'
+import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
+
+type InkMark = { x: number; y: number; radius: number; alpha: number; vx: number; vy: number }
+
+/** A small, short-lived brush bloom at the pointer. Canvas stays transparent and never blocks input. */
+export default function SumiInkInteraction(): ReactElement {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const lowFx = useAppSelector((state) => state.theme.lowFx)
+  const reducedMotion = useSafeReducedMotion()
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas || lowFx || reducedMotion || !window.matchMedia('(pointer: fine)').matches) return
+    const context = canvas.getContext('2d', { alpha: true })
+    if (!context) return
+
+    let marks: InkMark[] = []
+    let raf = 0
+    let last = { x: -100, y: -100 }
+    let width = 0
+    let height = 0
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      width = window.innerWidth
+      height = window.innerHeight
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      context.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+    const addMark = (x: number, y: number) => {
+      const dx = x - last.x
+      const dy = y - last.y
+      if (dx * dx + dy * dy < 280) return
+      last = { x, y }
+      marks.push({ x, y, radius: 2 + Math.random() * 2, alpha: 0.16, vx: (Math.random() - 0.5) * 0.16, vy: (Math.random() - 0.5) * 0.16 })
+      if (marks.length > 28) marks = marks.slice(-28)
+      if (!raf) raf = requestAnimationFrame(draw)
+    }
+    const draw = () => {
+      raf = 0
+      context.clearRect(0, 0, width, height)
+      marks = marks.filter((mark) => mark.alpha > 0.008)
+      const ink = document.documentElement.dataset.theme === 'night' ? '244, 240, 232' : '23, 23, 23'
+      marks.forEach((mark) => {
+        mark.x += mark.vx
+        mark.y += mark.vy
+        mark.radius += 0.12
+        mark.alpha *= 0.965
+        const wash = context.createRadialGradient(mark.x, mark.y, 0, mark.x, mark.y, mark.radius * 4)
+        wash.addColorStop(0, `rgba(${ink}, ${mark.alpha})`)
+        wash.addColorStop(0.42, `rgba(${ink}, ${mark.alpha * 0.34})`)
+        wash.addColorStop(1, `rgba(${ink}, 0)`)
+        context.fillStyle = wash
+        context.beginPath()
+        context.arc(mark.x, mark.y, mark.radius * 4, 0, Math.PI * 2)
+        context.fill()
+      })
+      if (marks.length) raf = requestAnimationFrame(draw)
+    }
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') addMark(event.clientX, event.clientY)
+    }
+    resize()
+    window.addEventListener('resize', resize, { passive: true })
+    window.addEventListener('pointermove', move, { passive: true })
+    return () => {
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('pointermove', move)
+      if (raf) cancelAnimationFrame(raf)
+      marks = []
+      context.clearRect(0, 0, width, height)
+    }
+  }, [lowFx, reducedMotion])
+
+  return <canvas ref={canvasRef} className="sumi-pointer-wash" aria-hidden="true" />
+}
