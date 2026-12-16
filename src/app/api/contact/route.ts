@@ -1,7 +1,7 @@
 import crypto from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { checkRateLimit } from '@/lib/server/rateLimit'
-import { readThrough, writeThrough } from '@/lib/server/store'
+import { readThrough, recordAnalyticsEvent, writeThrough } from '@/lib/server/store'
 import { ContactMessage } from '@/types/content'
 
 export async function POST(req: NextRequest) {
@@ -49,10 +49,12 @@ export async function POST(req: NextRequest) {
       subject: subject || 'Portfolio Inquiry',
       message,
       read: false,
+      status: 'new',
       createdAt: new Date().toISOString(),
     }
 
     await writeThrough('messages', [item, ...(Array.isArray(list) ? list : [])])
+    await recordAnalyticsEvent('contact').catch(() => {})
 
     // Optional webhook alert (Slack/Discord/custom) if configured in env
     const webhookUrl = process.env.CONTACT_WEBHOOK_URL

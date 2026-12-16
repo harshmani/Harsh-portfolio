@@ -1,78 +1,42 @@
 'use client'
 
 import Image from 'next/image'
-import dynamic from 'next/dynamic'
 import {
   ArrowUpRight,
   ChevronDown,
   Code2,
   Cpu,
-  Gamepad2,
   MapPin,
   Terminal,
+  ZoomIn,
 } from 'lucide-react'
 import { ReactElement, useEffect, useRef, useState } from 'react'
 
 import SpotlightCard from './SpotlightCard'
 import TicketButton from './TicketButton'
 import MagneticButton from './animations/MagneticButton'
+import { HeroLineAndWashStage } from './LineAndWashArt'
 import { DEFAULT_HERO_LABELS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
 import { scrollToSection } from '@/lib/scrollToSection'
 import { gsap, registerGsapMotion, SplitText, useGSAP } from '@/lib/gsapMotion'
 import { useAppSelector } from '@/store/hooks'
 import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
-import { SOCIAL_ICON_COLORS, SOCIAL_ICON_MAP } from '@/lib/socialIcons'
-
-const CosmicThreeAccent = dynamic(() => import('./CosmicThreeAccent'), { ssr: false })
+import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 
 interface HeroProps {
   profile?: Profile | null
   onOpenTerminal?: () => void
   onOpenRecruiterView?: () => void
+  onOpenWalkthrough?: () => void
 }
 
-function LinkedInIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-    </svg>
-  )
-}
-
-function GitHubIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z" />
-    </svg>
-  )
-}
-
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.81 13.97c-.25.7-1.44 1.34-2 1.42-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.45.52-.15.15-.3.31-.13.61.17.3.76 1.26 1.64 2.04 1.13 1.01 2.08 1.32 2.38 1.47.3.15.47.12.65-.08.17-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.08.12.08.72-.17 1.42z" />
-    </svg>
-  )
-}
-
-function InstagramIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
-    </svg>
-  )
-}
-
-function FacebookIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02z" />
-    </svg>
-  )
-}
-
-export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: HeroProps): ReactElement | null {
+export default function Hero({
+  profile,
+  onOpenTerminal,
+  onOpenRecruiterView,
+  onOpenWalkthrough,
+}: HeroProps): ReactElement | null {
   const portraitConfigured = profile?.portraitImage || '/harsh-portrait.jpeg'
   const [portraitSrc, setPortraitSrc] = useState(portraitConfigured)
   const heroRef = useRef<HTMLElement>(null)
@@ -94,30 +58,38 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
       const portraitColumn = root.querySelector<HTMLElement>('[data-hero-depth="portrait"]')
 
       if (copyColumn) {
-        gsap.fromTo(copyColumn, { y: 8 }, {
-          y: -14,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: root,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.9,
-            invalidateOnRefresh: true,
+        gsap.fromTo(
+          copyColumn,
+          { y: 8 },
+          {
+            y: -14,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: root,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.9,
+              invalidateOnRefresh: true,
+            },
           },
-        })
+        )
       }
       if (portraitColumn) {
-        gsap.fromTo(portraitColumn, { y: 20 }, {
-          y: -24,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: root,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 1.05,
-            invalidateOnRefresh: true,
+        gsap.fromTo(
+          portraitColumn,
+          { y: 20 },
+          {
+            y: -24,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: root,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1.05,
+              invalidateOnRefresh: true,
+            },
           },
-        })
+        )
       }
 
       const intro = gsap.timeline({ delay: 0.04 })
@@ -174,25 +146,26 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
 
   return (
     <section id="hero" ref={heroRef} className="portfolio-section relative overflow-hidden">
+      {/* Subtle watercolor wash ambient pools */}
       <div
-        className="pointer-events-none absolute top-1/4 -left-32 h-[320px] w-[320px] sm:h-[480px] sm:w-[480px] rounded-full opacity-25"
-        style={{ background: 'radial-gradient(circle, var(--accent-soft) 0%, transparent 70%)' }}
+        className="pointer-events-none absolute top-1/4 -left-32 h-[320px] w-[320px] sm:h-[480px] sm:w-[480px] rounded-full opacity-55"
+        style={{ background: 'radial-gradient(circle, var(--wash-a) 0%, transparent 70%)' }}
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute top-1/3 -right-32 h-[360px] w-[360px] sm:h-[540px] sm:w-[540px] rounded-full opacity-20"
-        style={{ background: 'radial-gradient(circle, var(--secondary-soft) 0%, transparent 70%)' }}
+        className="pointer-events-none absolute top-1/3 -right-32 h-[360px] w-[360px] sm:h-[540px] sm:w-[540px] rounded-full opacity-50"
+        style={{ background: 'radial-gradient(circle, var(--wash-b) 0%, transparent 70%)' }}
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-7 sm:gap-8 px-4 sm:px-6 lg:grid-cols-[1.15fr_.85fr] lg:gap-8">
-        {/* Left Column */}
+      <div className="walkthrough-stage relative z-10 mx-auto grid w-full max-w-6xl items-center gap-7 sm:gap-8 px-4 sm:px-6 lg:grid-cols-[1.15fr_.85fr] lg:gap-8">
+        {/* Left Column: Editorial Typography & Pen-Ink Stamps */}
         <div data-hero-depth="copy" className="flex flex-col items-start min-w-0">
           <div className="mb-3 sm:mb-4 flex flex-wrap items-center gap-2 max-w-full">
             <div data-hero-enter className="anime-badge flex items-center gap-2 text-[11px] sm:text-xs py-1 px-3 max-w-full">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-60" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent)]" />
               </span>
               <span className="truncate">
                 {profile.statusText || 'ONLINE // AVAILABLE FOR ROLES'}
@@ -206,29 +179,29 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
           </div>
 
           <div className="w-full">
-            <h1 className="font-display text-2xl min-[400px]:text-3xl sm:text-4xl lg:text-5xl xl:text-[3.4rem] font-bold tracking-tight leading-[1.06] text-[var(--text)] break-words">
+            <h1 className="font-display text-3xl min-[400px]:text-4xl sm:text-5xl lg:text-[3.35rem] xl:text-[3.7rem] font-semibold tracking-tight leading-[1.04] text-[var(--text)] break-words">
               {profile.name}
             </h1>
             <div data-hero-enter className="mt-2.5 flex items-center gap-2.5">
               <span
-                className="h-[2px] w-6 sm:w-8 shrink-0 bg-gradient-to-r from-[var(--accent)] to-[var(--secondary)]"
+                className="h-[1.5px] w-7 sm:w-9 shrink-0 bg-gradient-to-r from-[var(--accent)] to-[var(--secondary)]"
                 aria-hidden="true"
               />
-              <p className="font-mono text-[11px] sm:text-xs lg:text-sm font-medium tracking-wider text-[var(--accent)] uppercase">
+              <p className="font-serif italic text-xs sm:text-sm lg:text-base font-medium tracking-wide text-[var(--accent)]">
                 {profile.title}
               </p>
             </div>
           </div>
 
-          <p data-hero-enter className="mt-3.5 sm:mt-4 max-w-xl text-sm sm:text-[0.95rem] leading-relaxed text-[var(--text-secondary)]">
+          <p data-hero-enter className="mt-3.5 sm:mt-4 max-w-xl text-sm sm:text-[0.96rem] leading-relaxed text-[var(--text-secondary)]">
             {profile.tagline ||
               'Building high-scale business engines, real-time distributed platforms, and full-stack software architectures with relentless precision.'}
           </p>
 
-          {/* Metrics Bar */}
+          {/* Archival Metrics Index */}
           <div data-hero-enter className="mt-4 sm:mt-5 grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-lg">
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]">
-              <p className="font-display text-base min-[400px]:text-lg sm:text-xl font-semibold text-[var(--accent)]">
+              <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl font-semibold text-[var(--accent)]">
                 {profile.experienceYears || '2+ Yrs'}
               </p>
               <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
@@ -236,15 +209,15 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
               </p>
             </div>
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--secondary)]">
-              <p className="font-display text-base min-[400px]:text-lg sm:text-xl font-semibold text-[var(--secondary)]">
+              <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl font-semibold text-[var(--secondary)]">
                 {profile.systemUptime || '99.9%'}
               </p>
               <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
                 {hl.systemUptimeLabel}
               </p>
             </div>
-            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--tertiary)]">
-              <p className="font-display text-base min-[400px]:text-lg sm:text-xl font-semibold text-[var(--tertiary)]">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]">
+              <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl font-semibold text-[var(--text)]">
                 {profile.animeLogged || '60+'}
               </p>
               <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
@@ -264,6 +237,12 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
                 <ArrowUpRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
             </MagneticButton>
+            {onOpenWalkthrough && (
+              <button type="button" onClick={onOpenWalkthrough} className="framer-btn-secondary group text-xs sm:text-sm">
+                <ZoomIn size={14} className="text-[var(--accent)]" aria-hidden="true" />
+                <span>Walkthrough Zoom</span>
+              </button>
+            )}
             <button type="button" onClick={onOpenTerminal} className="framer-btn-secondary group text-xs sm:text-sm">
               <Terminal size={14} className="text-[var(--accent)]" aria-hidden="true" />
               <span>Terminal</span>
@@ -276,13 +255,9 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
               <Code2 size={14} className="text-[var(--secondary)]" aria-hidden="true" />
               <span>{hl.projectsButtonLabel}</span>
             </a>
-            <a href="#arcade" onClick={(event) => { event.preventDefault(); scrollToSection('arcade') }} className="framer-btn-secondary group text-xs sm:text-sm">
-              <Gamepad2 size={14} className="text-[var(--accent)]" aria-hidden="true" />
-              <span>Asteroid Dodger</span>
-            </a>
           </div>
 
-          {/* Social Badges */}
+          {/* Ink Social Badges */}
           <div data-hero-enter className="mt-4 sm:mt-5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-medium text-[var(--text-secondary)]">
             {profile.location && (
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-[var(--muted)] text-[11px] sm:text-xs">
@@ -292,7 +267,6 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
 
             {socialLinks.map((link, index) => {
               const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
-              const iconColor = SOCIAL_ICON_COLORS[link.icon] || SOCIAL_ICON_COLORS.FaGlobe
               const external = isExternalSocialLink(link.url)
               return (
                 <a
@@ -301,16 +275,17 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
                   target={external ? '_blank' : undefined}
                   rel={external ? 'noreferrer' : undefined}
                   aria-label={link.label}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] transition-colors hover:border-[var(--secondary)] hover:text-[var(--secondary)] sm:text-xs"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:text-xs"
                 >
-                  <Icon size={12} aria-hidden="true" style={{ color: iconColor }} />
+                  <Icon size={12} aria-hidden="true" className="text-[var(--accent)]" />
                   <span>{link.label}</span>
                 </a>
               )
             })}
           </div>
 
-          <a data-hero-enter
+          <a
+            data-hero-enter
             href="#about"
             onClick={(event) => { event.preventDefault(); scrollToSection('about') }}
             aria-label="Scroll to profile section"
@@ -324,10 +299,10 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
           </a>
         </div>
 
-        {/* Right Column: Portrait Stage */}
+        {/* Right Column: Portrait Etching Plate & Line-and-Wash Stage */}
         <div data-hero-depth="portrait" className="hero-stage flex justify-center w-full min-w-0 relative px-2 sm:px-0">
           <div className="hero-stage__backdrop" aria-hidden="true" />
-          <CosmicThreeAccent />
+          <HeroLineAndWashStage />
 
           <div data-hero-enter className="hero-portrait-container relative z-10 w-full max-w-[300px] sm:max-w-[350px] lg:max-w-[365px]">
             <div className="hero-portrait-aura" aria-hidden="true" />
@@ -346,7 +321,7 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
                 </div>
               )}
 
-              <div data-hero-portrait-media className="relative overflow-hidden rounded-xl bg-[var(--bg-elevated)] aspect-[4/4.6]">
+              <div data-hero-portrait-media className="relative overflow-hidden rounded-lg bg-[var(--surface)] aspect-[4/4.6]">
                 <Image
                   src={portraitSrc}
                   alt={profile.name || 'Harsh Mani Singh'}
@@ -365,20 +340,20 @@ export default function Hero({ profile, onOpenTerminal, onOpenRecruiterView }: H
 
                 {hl.portraitCornerTag && (
                   <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10">
-                    <span className="anime-badge anime-badge--cyan text-[9px] sm:text-[10px] py-0.5 px-2 backdrop-blur-md">
+                    <span className="anime-badge bg-[var(--bg-elevated)]/90 text-[9px] sm:text-[10px] py-0.5 px-2 backdrop-blur-md">
                       {hl.portraitCornerTag}
                     </span>
                   </div>
                 )}
 
                 <div className="anime-portrait-overlay p-4">
-                  <p className="font-mono text-[10px] font-semibold tracking-widest text-[var(--secondary)] uppercase">
+                  <p className="font-mono text-[10px] font-semibold tracking-widest uppercase" style={{ color: 'var(--portrait-plate-sub)' }}>
                     {hl.portraitOverlayLabel}
                   </p>
-                  <p className="font-display text-base sm:text-xl font-semibold text-white mt-0.5">
+                  <p className="font-display text-base sm:text-xl font-semibold mt-0.5" style={{ color: 'var(--portrait-plate-text)' }}>
                     {profile.name}
                   </p>
-                  <p className="text-xs text-slate-300 mt-1 line-clamp-2 leading-relaxed">
+                  <p className="text-xs mt-1 line-clamp-2 leading-relaxed opacity-90" style={{ color: 'var(--portrait-plate-sub)' }}>
                     {hl.portraitOverlayNote}
                   </p>
                 </div>

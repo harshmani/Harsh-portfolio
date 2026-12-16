@@ -1,7 +1,7 @@
 'use client'
 
 import { ReactElement } from 'react'
-import { Cpu, GitCommit, Layers } from 'lucide-react'
+import { Compass, GitCommit, Layers } from 'lucide-react'
 import { ProjectItem } from '@/types/content'
 
 export default function ProjectBlueprintVisual({
@@ -20,31 +20,31 @@ export default function ProjectBlueprintVisual({
         compact ? 'p-3.5' : 'p-5'
       } flex flex-col justify-between h-full min-h-[170px]`}
     >
-      {/* Subtle Blueprint Grid */}
+      {/* Pen-and-Ink Drafting Grid */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-20"
+        className="pointer-events-none absolute inset-0 opacity-60"
         style={{
           backgroundImage:
-            'linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px)',
+            'linear-gradient(to right, var(--ink-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--ink-grid) 1px, transparent 1px)',
           backgroundSize: '20px 20px',
         }}
       />
       <div
-        className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full blur-2xl opacity-25"
-        style={{ background: 'var(--secondary)' }}
+        className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full blur-2xl opacity-75"
+        style={{ background: 'var(--wash-b)' }}
       />
 
-      {/* Top Window Chrome */}
+      {/* Top Plate Header */}
       <div className="relative z-10 flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--line)]">
         <div className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-rose-500/80" />
-          <span className="h-2 w-2 rounded-full bg-amber-500/80" />
-          <span className="h-2 w-2 rounded-full bg-emerald-500/80" />
+          <span className="h-2 w-2 rounded-full border border-[var(--accent)] bg-[var(--accent)]" />
+          <span className="h-2 w-2 rounded-full border border-[var(--accent)] bg-[var(--accent-soft)]" />
+          <span className="h-2 w-2 rounded-full border border-[var(--line-glow)]" />
           <span className="ml-2 font-mono text-[10px] font-bold text-[var(--muted)] truncate">
-            arch://{project.id}
+            plate://{project.id}
           </span>
         </div>
-        <Cpu size={13} className="text-[var(--secondary)] shrink-0" />
+        <Compass size={13} className="text-[var(--accent)] shrink-0" />
       </div>
 
       {/* Pipeline Nodes */}
@@ -60,7 +60,7 @@ export default function ProjectBlueprintVisual({
                 <span className="truncate">{m.name}</span>
               </span>
               <span className="text-[10px] text-[var(--secondary)] shrink-0">
-                NODE_0{i + 1}
+                FIG_0{i + 1}
               </span>
             </div>
           ))

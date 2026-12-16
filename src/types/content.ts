@@ -29,6 +29,9 @@ export interface ThemeConfig {
   auroraColor?: string
   cursorColor?: string
   cursorHoverColor?: string
+  enableWaterRipple?: boolean
+  waterRippleStrength?: number
+  typographyStyle?: 'editorial' | 'modern'
 }
 
 export interface SectionVisibility {
@@ -220,6 +223,11 @@ export interface Profile {
   seoConfig?: SeoConfig
   resumeTracks?: ResumeTrack[]
   musicConfig?: MusicConfig
+  projectPresentation?: {
+    layout: 'grid' | 'horizontal'
+    initialVisibleCount: number
+    showMoreButton: boolean
+  }
 }
 
 export interface SkillCategory {
@@ -266,7 +274,9 @@ export interface ProjectGalleryItem {
 
 export interface ProjectCaseStudy {
   problem?: string
+  outcome?: string
   architecture?: string[]
+  tradeoffs?: string[]
   benchmarks?: ProjectBenchmark[]
   gallery?: ProjectGalleryItem[]
 }
@@ -357,6 +367,7 @@ export interface ContactMessage {
   subject: string
   message: string
   read: boolean
+  status?: 'new' | 'handled' | 'spam'
   createdAt: string
 }
 
@@ -365,6 +376,8 @@ export interface AnalyticsData {
   resumeDownloads: number
   novelReads: Record<string, number>
   projectClicks: Record<string, number>
+  projectDetailViews: number
+  contactSubmissions: number
   updatedAt: string
 }
 

@@ -1,7 +1,6 @@
 'use client'
 
 import { FormEvent, useState, ReactElement } from 'react'
-import type { CSSProperties } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import axios from 'axios'
 import {
@@ -19,9 +18,9 @@ import MagneticButton from './animations/MagneticButton'
 import { useSiteToast } from './SiteToast'
 import { DEFAULT_HERO_LABELS, DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { Profile } from '@/types/content'
-import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
-import { SOCIAL_ICON_COLORS, SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 import { getProfileEmails, getProfilePhoneNumbers } from '@/lib/profileContacts'
+import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
+import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 
 interface ContactProps {
   profile?: Profile | null
@@ -95,11 +94,11 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
       className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
       <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[680px] rounded-full opacity-20"
-        style={{ background: 'radial-gradient(circle, var(--accent-soft) 0%, var(--secondary-soft) 45%, transparent 72%)' }}
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[680px] rounded-full opacity-45"
+        style={{ background: 'radial-gradient(circle, var(--wash-a) 0%, var(--wash-b) 45%, transparent 72%)' }}
         aria-hidden="true"
       />
-      <div className="relative z-10 mx-auto w-full max-w-4xl">
+      <div className="walkthrough-stage relative z-10 mx-auto w-full max-w-4xl">
         <TitleCard className="mb-5 sm:mb-6" eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 
         <div className="grid gap-5 lg:grid-cols-2">
@@ -126,7 +125,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                               onClick={() => handleCopyEmail(address)}
                               className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all"
                             >
-                              {copiedEmail === address ? <><Check size={13} className="text-emerald-500" /><span className="text-emerald-500">Copied!</span></> : <><Copy size={13} /><span>Copy</span></>}
+                              {copiedEmail === address ? <><Check size={13} className="text-[var(--accent)]" /><span className="text-[var(--accent)]">Copied!</span></> : <><Copy size={13} /><span>Copy</span></>}
                             </button>
                           </div>
                         ))}
@@ -160,7 +159,6 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
 
               {socialLinks.map((link, index) => {
                 const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
-                const accent = SOCIAL_ICON_COLORS[link.icon] || SOCIAL_ICON_COLORS.FaGlobe
                 const external = isExternalSocialLink(link.url)
                 return (
                   <Reveal key={link.id || `${link.url}-${index}`} delay={Math.min(0.08 + index * 0.02, 0.3)}>
@@ -169,14 +167,13 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                       target={external ? '_blank' : undefined}
                       rel={external ? 'noreferrer' : undefined}
                       aria-label={link.label}
-                      style={{ '--social-accent': accent } as CSSProperties}
-                      className="group flex min-w-0 items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--social-accent)] hover:shadow-md"
+                      className="group flex min-w-0 items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
                     >
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-transform duration-200 group-hover:scale-105" style={{ color: accent, backgroundColor: `${accent}24` }}>
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] transition-transform duration-200 group-hover:scale-105">
                         <Icon size={16} aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
-                        <span className="font-mono text-sm font-bold text-[var(--text)] transition-colors group-hover:text-[var(--social-accent)]">{link.label}</span>
+                        <span className="font-mono text-sm font-bold text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">{link.label}</span>
                       </div>
                     </a>
                   </Reveal>
@@ -277,8 +274,8 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                       transition={{ duration: 0.22 }}
                       className={`rounded-xl border p-3 text-xs font-medium ${
                         sentStatus.ok
-                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
-                          : 'border-rose-500/40 bg-rose-500/10 text-rose-400'
+                          ? 'border-[var(--line-glow)] bg-[var(--accent-soft)] text-[var(--text)]'
+                          : 'border-rose-500/40 bg-rose-500/10 text-[var(--text)]'
                       }`}
                     >
                       {sentStatus.text}

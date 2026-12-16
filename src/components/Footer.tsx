@@ -1,13 +1,14 @@
 'use client'
 
 import { ReactElement } from 'react'
-import { ArrowUp, Sparkles } from 'lucide-react'
+import { ArrowUp, Feather } from 'lucide-react'
 import Link from 'next/link'
 import MagneticButton from './animations/MagneticButton'
+import { FooterLineAndWashPanorama } from './LineAndWashArt'
 import { DEFAULT_FOOTER_CONFIG } from '@/lib/defaults'
 import { Profile } from '@/types/content'
 import { smoothScrollTo } from '@/lib/smoothScroll'
-import { SOCIAL_ICON_COLORS, SOCIAL_ICON_MAP } from '@/lib/socialIcons'
+import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
 
 interface FooterProps {
@@ -30,19 +31,22 @@ export default function Footer({ profile }: FooterProps): ReactElement {
   }
 
   return (
-    <footer className="relative overflow-hidden border-t border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl">
+    <footer className="relative z-20 overflow-hidden border-t border-[var(--line)] bg-[var(--bg)]">
+      {/* Fine top ink hairline rule */}
       <div
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[1px] w-2/3 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-60"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[1px] w-2/3 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-45"
         aria-hidden="true"
       />
-      <div className="mx-auto max-w-6xl px-4 pt-10 pb-28 sm:py-12 sm:px-6">
+
+      {/* Editorial Columns & Colophon */}
+      <div className="relative z-10 mx-auto max-w-4xl px-4 pt-8 pb-3 sm:pt-10 sm:pb-4 sm:px-6">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-[var(--line)]">
           <div className="flex items-center gap-3 w-full md:w-auto justify-center md:justify-start">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--line-glow)] shrink-0">
-              <Sparkles size={16} />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--on-accent)] shadow-sm shrink-0">
+              <Feather size={16} />
             </div>
             <div>
-              <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--text)]">
+              <span className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[var(--text)]">
                 {brandName}
                 <span className="text-[var(--accent)]">.DEV</span>
               </span>
@@ -55,7 +59,6 @@ export default function Footer({ profile }: FooterProps): ReactElement {
           <div className="grid w-full grid-cols-2 min-[400px]:grid-cols-3 sm:flex sm:w-auto sm:flex-wrap items-center justify-center gap-2 text-xs font-mono">
             {socialLinks.map((link) => {
               const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
-              const iconColor = SOCIAL_ICON_COLORS[link.icon] || SOCIAL_ICON_COLORS.FaGlobe
               const external = isExternalSocialLink(link.url)
               return (
                 <a
@@ -65,20 +68,21 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                   rel={external ? 'noreferrer' : undefined}
                   aria-label={link.label}
                   title={link.label}
-                  className="flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--secondary)] transition-all"
+                  className="flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface-glass)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--manga-ink)] hover:border-[var(--manga-ink)] transition-all"
                 >
-                  <Icon size={16} aria-hidden="true" style={{ color: iconColor }} />
+                  <Icon size={15} aria-hidden="true" className="text-[var(--manga-ink)]" />
                   <span>{link.label}</span>
                 </a>
               )
             })}
           </div>
+
           <MagneticButton className="w-full md:w-auto relative z-10" strength={0.2}>
             <button
               type="button"
               onClick={scrollToTop}
               aria-label="Back to top"
-              className="flex w-full md:w-auto items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 sm:py-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all shrink-0 cursor-pointer touch-manipulation"
+              className="flex w-full md:w-auto items-center justify-center gap-2 rounded-xl border border-[var(--line-glow)] bg-[var(--surface-glass)] px-4 py-2.5 sm:py-2 text-xs font-bold text-[var(--text)] hover:text-[var(--on-accent)] hover:bg-[var(--accent)] hover:border-[var(--accent)] transition-all shrink-0 cursor-pointer touch-manipulation"
             >
               <span>Back to top</span>
               <ArrowUp size={13} />
@@ -91,14 +95,14 @@ export default function Footer({ profile }: FooterProps): ReactElement {
             © {currentYear} {profile?.name || 'Harsh Mani Singh'}. {copyrightNote}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <span className="text-emerald-500 flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-[var(--accent)] flex items-center gap-1.5 font-semibold">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
               {statusText}
             </span>
             <Link href="/notes" className="hover:text-[var(--accent)] transition-colors">
               // Tech Notes
             </Link>
-            <Link href="/resume" className="hover:text-[var(--secondary)] transition-colors">
+            <Link href="/resume" className="hover:text-[var(--accent)] transition-colors">
               // Web Resume
             </Link>
             <Link href="/admin" className="hover:text-[var(--accent)] transition-colors">
@@ -107,6 +111,10 @@ export default function Footer({ profile }: FooterProps): ReactElement {
           </div>
         </div>
       </div>
+
+      {/* Compact centered manga illustration, kept within the site content width. */}
+      <div className="h-[clamp(8rem,18vw,13rem)]" aria-hidden="true" />
+      <FooterLineAndWashPanorama />
     </footer>
   )
 }

@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     const messages = await readThrough('messages')
     return NextResponse.json({
       ...content,
-      unreadMessages: Array.isArray(messages) ? messages.filter((m) => !m.read).length : 0,
+      unreadMessages: Array.isArray(messages) ? messages.filter((m) => (m.status || (m.read ? 'handled' : 'new')) === 'new').length : 0,
     })
   } catch (err) {
     console.error(err)

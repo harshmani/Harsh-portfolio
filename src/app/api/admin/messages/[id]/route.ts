@@ -13,13 +13,15 @@ export async function PATCH(
 
   try {
     const { id } = await context.params
-    const body = (await req.json()) as { read?: boolean }
+    const body = (await req.json()) as { read?: boolean; status?: 'new' | 'handled' | 'spam' }
     const list = await readThrough('messages')
     const idx = list.findIndex((m) => m.id === id)
     if (idx === -1) {
       return NextResponse.json({ error: 'Message not found.' }, { status: 404 })
     }
-    list[idx] = { ...list[idx], read: Boolean(body.read) }
+    const validStatus = body.status === 'new' || body.status === 'handled' || body.status === 'spam'
+    const status = validStatus ? body.status : body.read === false ? 'new' : body.read === true ? 'handled' : list[idx].status || (list[idx].read ? 'handled' : 'new')
+    list[idx] = { ...list[idx], status, read: status !== 'new' }
     await writeThrough('messages', list)
     return NextResponse.json({ ok: true, message: list[idx], messages: list })
   } catch (err) {

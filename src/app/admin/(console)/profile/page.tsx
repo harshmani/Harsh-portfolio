@@ -5,6 +5,7 @@ import {
   Button,
   Form,
   Input,
+  InputNumber,
   Card,
   Typography,
   Tag,
@@ -95,9 +96,12 @@ export default function AdminProfilePage(): ReactElement {
             defaultLowFx: Boolean(profile.themeConfig?.defaultLowFx),
             enableCustomCursor: profile.themeConfig?.enableCustomCursor !== false,
             enableAurora: profile.themeConfig?.enableAurora !== false,
-            auroraColor: profile.themeConfig?.auroraColor || '#7542ff',
-            cursorColor: profile.themeConfig?.cursorColor || '#e11d48',
-            cursorHoverColor: profile.themeConfig?.cursorHoverColor || '#0284c7',
+            auroraColor: profile.themeConfig?.auroraColor || '#385faa',
+            cursorColor: profile.themeConfig?.cursorColor || '#234b90',
+            cursorHoverColor: profile.themeConfig?.cursorHoverColor || '#385faa',
+            enableWaterRipple: profile.themeConfig?.enableWaterRipple !== false,
+            waterRippleStrength: profile.themeConfig?.waterRippleStrength ?? 18,
+            typographyStyle: profile.themeConfig?.typographyStyle || 'editorial',
           },
           musicConfig: {
             enabled: profile.musicConfig?.enabled ?? true,
@@ -118,6 +122,14 @@ export default function AdminProfilePage(): ReactElement {
           socialLinks: Array.isArray(profile.socialLinks)
             ? profile.socialLinks
             : getLegacySocialLinks(profile),
+          kineticTypography: {
+            watermarks: profile.kineticTypography?.watermarks || ['ARCHITECT', 'SYSTEMS', 'FULLSTACK'],
+            marqueeTrack1: profile.kineticTypography?.marqueeTrack1 || ['// HARSH MANI SINGH', 'FULL-STACK SOFTWARE ENGINEER', '// ERP & HRMS SYSTEMS'],
+            marqueeTrack2: profile.kineticTypography?.marqueeTrack2 || ['// REAL-TIME STREAMING', 'REACT · ASP.NET · NODE.JS', 'SQL SERVER · SYSTEM DESIGN'],
+            marqueeTrack3: profile.kineticTypography?.marqueeTrack3 || ['MODULAR DISTRIBUTED DESIGN', 'SUB-SECOND LATENCY', 'AUTOMATED PAYROLL & ESS'],
+            ribbonLeft: profile.kineticTypography?.ribbonLeft || ['// REAL-TIME SYSTEMS', 'RTSP & FFMPEG', 'DELHI · INDIA'],
+            ribbonRight: profile.kineticTypography?.ribbonRight || ['// FULL-STACK DEVELOPMENT', 'DISTRIBUTED SYSTEMS', 'EST. 2024'],
+          },
         })
         setDirty(false)
       })
@@ -500,7 +512,7 @@ export default function AdminProfilePage(): ReactElement {
       <Card
         title={
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>Site Theme, Colors &amp; Visual Branding</span>
+            <span>Paper, Ink &amp; Editorial Theme</span>
             <Tag color="volcano">Live Theme Engine</Tag>
           </div>
         }
@@ -512,10 +524,10 @@ export default function AdminProfilePage(): ReactElement {
           </Typography.Text>
           <div className="flex flex-wrap gap-2">
             {[
-              { name: 'Cyber Crimson & Sky Cyan', a: '#e11d48', s: '#0284c7', t: '#7c3aed' },
-              { name: 'Emerald Matrix & Gold', a: '#10b981', s: '#38bdf8', t: '#fbbf24' },
-              { name: 'Royal Violet & Fuchsia', a: '#8b5cf6', s: '#ec4899', t: '#06b6d4' },
-              { name: 'Sunset Magma & Amber', a: '#f97316', s: '#e11d48', t: '#fbbf24' },
+              { name: 'Wren Ivory & Prussian Blue', a: '#234b90', s: '#385faa', t: '#16336b' },
+              { name: 'Cobalt Ink & Cotton Paper', a: '#1243c4', s: '#1d5ce0', t: '#27347a' },
+              { name: 'Prussian Blueprint & Ivory', a: '#0f2557', s: '#234b90', t: '#4b6593' },
+              { name: 'Cerulean Fountain Pen', a: '#0369a1', s: '#1d4ed8', t: '#1e293b' },
             ].map((preset) => (
               <Button
                 key={preset.name}
@@ -670,14 +682,14 @@ export default function AdminProfilePage(): ReactElement {
           </Form.Item>
           <Form.Item
             name={['themeConfig', 'enableAurora']}
-            label="Enable Cosmic Aurora Background"
+            label="Enable Ambient Ink Wash"
             valuePropName="checked"
           >
             <Switch />
           </Form.Item>
           <Form.Item
             name={['themeConfig', 'auroraColor']}
-            label="Aurora Glow Color"
+            label="Wash Tint Color"
             getValueFromEvent={(color) => (typeof color === 'string' ? color : color.toHexString())}
           >
             <ColorPicker showText format="hex" />
@@ -695,6 +707,25 @@ export default function AdminProfilePage(): ReactElement {
             getValueFromEvent={(color) => (typeof color === 'string' ? color : color.toHexString())}
           >
             <ColorPicker showText format="hex" />
+          </Form.Item>
+          <Form.Item
+            name={['themeConfig', 'enableWaterRipple']}
+            label="Enable Water Refraction on Pointer"
+            valuePropName="checked"
+          >
+            <Switch />
+          </Form.Item>
+          <Form.Item
+            name={['themeConfig', 'waterRippleStrength']}
+            label="Water Refraction Strength (0–24)"
+          >
+            <InputNumber min={0} max={24} step={1} style={{ width: '100%' }} />
+          </Form.Item>
+          <Form.Item name={['themeConfig', 'typographyStyle']} label="Typography Style">
+            <Select options={[
+              { value: 'editorial', label: 'Editorial serif headings' },
+              { value: 'modern', label: 'Modern sans headings' },
+            ]} />
           </Form.Item>
         </div>
 
@@ -786,37 +817,28 @@ export default function AdminProfilePage(): ReactElement {
         </div>
       </Card>
 
-      {/* Kinetic Typography */}
-      <Card
-        title={
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span>Floating Kinetic Background Typography</span>
-            <Tag color="magenta">Dynamic Background Engine</Tag>
-          </div>
-        }
-        className="mb-6 shadow-sm"
-      >
-        <Form.Item
-          name={['kineticTypography', 'watermarks']}
-          label="Giant Architectural Watermark Words"
-        >
-          <Select mode="tags" style={{ width: '100%' }} />
-        </Form.Item>
-        <Form.Item name={['kineticTypography', 'marqueeTrack1']} label="Marquee Track 1 Phrases">
-          <Select mode="tags" style={{ width: '100%' }} />
-        </Form.Item>
-        <Form.Item name={['kineticTypography', 'marqueeTrack2']} label="Marquee Track 2 Phrases">
-          <Select mode="tags" style={{ width: '100%' }} />
-        </Form.Item>
-        <Form.Item name={['kineticTypography', 'marqueeTrack3']} label="Marquee Track 3 Phrases">
-          <Select mode="tags" style={{ width: '100%' }} />
-        </Form.Item>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Form.Item name={['kineticTypography', 'ribbonLeft']} label="Left Vertical Ribbon">
-            <Select mode="tags" style={{ width: '100%' }} />
+      <Card title="Floating Marquee & Background Typography" className="mb-5">
+        <p className="mb-4 text-sm text-[var(--muted)]">
+          Edit the quiet editorial words and scrolling background ribbons behind the portfolio. Add or remove phrases with Enter, then save profile changes.
+        </p>
+        <div className="grid gap-x-5 sm:grid-cols-2">
+          <Form.Item name={['kineticTypography', 'watermarks']} label="Large Background Watermarks">
+            <Select mode="tags" tokenSeparators={[',']} placeholder="ARCHITECT, SYSTEMS, FULLSTACK" />
           </Form.Item>
-          <Form.Item name={['kineticTypography', 'ribbonRight']} label="Right Vertical Ribbon">
-            <Select mode="tags" style={{ width: '100%' }} />
+          <Form.Item name={['kineticTypography', 'marqueeTrack1']} label="Marquee Track 1">
+            <Select mode="tags" tokenSeparators={[',']} placeholder="Portfolio name, role, experience" />
+          </Form.Item>
+          <Form.Item name={['kineticTypography', 'marqueeTrack2']} label="Marquee Track 2">
+            <Select mode="tags" tokenSeparators={[',']} placeholder="Technologies and systems" />
+          </Form.Item>
+          <Form.Item name={['kineticTypography', 'marqueeTrack3']} label="Marquee Track 3">
+            <Select mode="tags" tokenSeparators={[',']} placeholder="Engineering highlights" />
+          </Form.Item>
+          <Form.Item name={['kineticTypography', 'ribbonLeft']} label="Left Edge Ribbon (Desktop)">
+            <Select mode="tags" tokenSeparators={[',']} placeholder="Short vertical labels" />
+          </Form.Item>
+          <Form.Item name={['kineticTypography', 'ribbonRight']} label="Right Edge Ribbon (Desktop)">
+            <Select mode="tags" tokenSeparators={[',']} placeholder="Short vertical labels" />
           </Form.Item>
         </div>
       </Card>

@@ -116,43 +116,45 @@ export default function Achievements({ items = [], heading }: AchievementsProps)
       id="achievements"
       className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
-      <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
+      <div className="walkthrough-stage w-full">
+        <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 
-      <div className={`grid gap-4 sm:gap-5 ${gridColsClass}`}>
-        {items.map((a, idx) => {
-          const isWide = useFiveBento && idx < 2
-          const spanClass = useFiveBento ? (isWide ? 'lg:col-span-3' : 'lg:col-span-2') : ''
-          return (
-            <Reveal
-              key={a.id || idx}
-              delay={idx * 0.04}
-              className={spanClass}
-            >
-              <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5 transition-all hover:border-[var(--secondary)]">
-                <div className="flex flex-col h-full justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="font-mono text-[10px] font-bold text-[var(--muted)]">
-                        TELEMETRY // {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <MiniSparkline seed={idx + 1} />
-                        <Zap size={13} className="text-[var(--accent)]" />
+        <div className={`grid gap-4 sm:gap-5 ${gridColsClass}`}>
+          {items.map((a, idx) => {
+            const isWide = useFiveBento && idx < 2
+            const spanClass = useFiveBento ? (isWide ? 'lg:col-span-3' : 'lg:col-span-2') : ''
+            return (
+              <Reveal
+                key={a.id || idx}
+                delay={idx * 0.04}
+                className={spanClass}
+              >
+                <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5 transition-all hover:border-[var(--secondary)]">
+                  <div className="flex flex-col h-full justify-between">
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="font-mono text-[10px] font-bold text-[var(--muted)]">
+                          TELEMETRY // {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <MiniSparkline seed={idx + 1} />
+                          <Zap size={13} className="text-[var(--accent)]" />
+                        </div>
                       </div>
+                      <AnimatedMetricValue value={a.value} />
+                      <p className="font-display text-sm sm:text-[0.95rem] font-semibold text-[var(--text)] mt-1.5">
+                        {a.label}
+                      </p>
                     </div>
-                    <AnimatedMetricValue value={a.value} />
-                    <p className="font-display text-sm sm:text-[0.95rem] font-semibold text-[var(--text)] mt-1.5">
-                      {a.label}
+                    <p className="font-mono text-xs leading-relaxed text-[var(--text-secondary)] mt-3 pt-3 border-t border-[var(--line)]">
+                      {a.detail}
                     </p>
                   </div>
-                  <p className="font-mono text-xs leading-relaxed text-[var(--text-secondary)] mt-3 pt-3 border-t border-[var(--line)]">
-                    {a.detail}
-                  </p>
-                </div>
-              </SpotlightCard>
-            </Reveal>
-          )
-        })}
+                </SpotlightCard>
+              </Reveal>
+            )
+          })}
+        </div>
       </div>
     </section>
   )

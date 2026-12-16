@@ -12,11 +12,13 @@ import { EngineeringNote } from '@/types/content'
 interface NoteReaderClientProps {
   note: EngineeringNote | null
   adjacent?: { prev?: EngineeringNote | null; next?: EngineeringNote | null }
+  related?: EngineeringNote[]
 }
 
 export default function NoteReaderClient({
   note,
   adjacent,
+  related = [],
 }: NoteReaderClientProps): ReactElement {
   const [progress, setProgress] = useState(0)
   const { showToast } = useSiteToast()
@@ -118,12 +120,13 @@ export default function NoteReaderClient({
           {note.tags?.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-1.5">
               {note.tags.map((t) => (
-                <span
+                <Link
                   key={t}
-                  className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-xs font-mono text-[var(--text)]"
+                  href={`/?skill=${encodeURIComponent(t)}#projects`}
+                  className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2.5 py-0.5 text-xs font-mono text-[var(--text)] hover:border-[var(--secondary)] hover:text-[var(--secondary)]"
                 >
                   #{t}
-                </span>
+                </Link>
               ))}
             </div>
           )}
@@ -187,6 +190,21 @@ export default function NoteReaderClient({
               </Link>
             )}
           </div>
+        )}
+
+        {related.length > 0 && (
+          <section aria-labelledby="related-notes-title">
+            <h2 id="related-notes-title" className="mb-3 font-display text-lg font-bold">Related notes</h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((item) => (
+                <Link key={item.id} href={`/notes/${encodeURIComponent(item.id)}`} className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 no-underline transition-colors hover:border-[var(--accent)]">
+                  <span className="font-mono text-[10px] text-[var(--muted)]">{estimateReadingMinutes(item.content, item.readingMinutes)} min read</span>
+                  <h3 className="mt-1 font-display text-sm font-bold text-[var(--text)]">{item.title}</h3>
+                  {item.subtitle && <p className="mt-1 line-clamp-2 text-xs text-[var(--text-secondary)]">{item.subtitle}</p>}
+                </Link>
+              ))}
+            </div>
+          </section>
         )}
       </main>
     </div>

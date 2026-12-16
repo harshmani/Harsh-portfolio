@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import ProjectCaseStudyClient from '@/components/ProjectCaseStudyClient'
-import { readThrough } from '@/lib/server/store'
+import { readThrough, recordAnalyticsEvent } from '@/lib/server/store'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,7 +10,7 @@ export async function generateMetadata(context: {
   const { id } = await context.params
   try {
     const projects = await readThrough('projects')
-    const project = projects.find((p) => p.id === id)
+    const project = projects.find((p) => p.id === id && p.visible !== false)
     if (project) {
       return {
         title: `${project.title} — Case Study`,
@@ -39,5 +39,6 @@ export default async function ProjectCaseStudyPage(context: {
   const { id } = await context.params
   const projects = await readThrough('projects')
   const project = projects.find((p) => p.id === id && p.visible !== false) || null
+  if (project) await recordAnalyticsEvent('project_detail').catch(() => {})
   return <ProjectCaseStudyClient project={project} />
 }

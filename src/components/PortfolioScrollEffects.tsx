@@ -5,7 +5,7 @@ import { useAppSelector } from '@/store/hooks'
 import { gsap, registerGsapMotion, useGSAP } from '@/lib/gsapMotion'
 import { canRunPortfolioMotion } from '@/lib/motionPreference'
 
-/** Shared ScrollTrigger choreography powered by @gsap/react (GPU-composited only). */
+/** Shared ScrollTrigger walkthrough zoom & ink-stroke reveal choreography (GPU-composited only). */
 export default function PortfolioScrollEffects(): ReactElement | null {
   const lowFx = useAppSelector((state) => state.theme.lowFx)
 
@@ -16,19 +16,121 @@ export default function PortfolioScrollEffects(): ReactElement | null {
       registerGsapMotion()
 
       const isCompact = window.matchMedia('(max-width: 767px)').matches
+      const isDesktop = window.matchMedia('(min-width: 1024px)').matches
+
+      // 1. Walkthrough Camera Zoom: inner .walkthrough-stage glides forward into focal depth
+      // without mutating outer .portfolio-section bounding box dimensions.
+      const stages = gsap.utils.toArray<HTMLElement>('main .portfolio-section .walkthrough-stage')
+      stages.forEach((stage) => {
+        const section = stage.closest<HTMLElement>('.portfolio-section')
+        if (!section) return
+        if (section.id === 'hero') {
+          gsap.fromTo(
+            stage,
+            { scale: 1, y: 0, autoAlpha: 1 },
+            {
+              scale: isDesktop ? 1.04 : 1.01,
+              y: isDesktop ? -24 : -10,
+              autoAlpha: 0.78,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top top',
+                end: 'bottom top',
+                scrub: 0.75,
+                invalidateOnRefresh: true,
+              },
+            },
+          )
+          return
+        }
+
+        const enterScale = isDesktop ? 0.91 : isCompact ? 0.97 : 0.94
+        const exitScale = isDesktop ? 1.045 : isCompact ? 1.015 : 1.025
+        const shiftY = isDesktop ? 28 : isCompact ? 10 : 18
+        const fade = isDesktop ? 0.72 : 0.9
+        const zoomTimeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
+        })
+        zoomTimeline
+          .fromTo(
+            stage,
+            { scale: enterScale, y: shiftY, autoAlpha: fade },
+            { scale: 1, y: 0, autoAlpha: 1, duration: 0.42, ease: 'none' },
+          )
+          .to(stage, { scale: 1, y: 0, autoAlpha: 1, duration: 0.18, ease: 'none' })
+          .to(stage, { scale: exitScale, y: -shiftY * 0.7, autoAlpha: fade + 0.1, duration: 0.4, ease: 'none' })
+      })
+
+      // 2. Watercolor & Wash backdrop aura deepens at chapter center
       const paperSections = gsap.utils.toArray<HTMLElement>('main .portfolio-section')
       paperSections.forEach((section) => {
-        gsap.fromTo(section, {
-          '--chapter-aura-opacity': 0.18,
-        }, {
-          '--chapter-aura-opacity': 0.5,
-          duration: isCompact ? 0.65 : 0.9,
+        gsap.fromTo(
+          section,
+          { '--chapter-aura-opacity': 0.28 },
+          {
+            '--chapter-aura-opacity': 0.85,
+            duration: isCompact ? 0.6 : 0.9,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: section, start: 'top 78%', once: true },
+          },
+        )
+      })
+
+      // 3. Pen-and-Ink SVG Line Draw animations ([data-ink-draw])
+      gsap.utils.toArray<SVGGeometryElement>('svg [data-ink-draw]').forEach((path) => {
+        if (typeof path.getTotalLength !== 'function') return
+        const length = path.getTotalLength()
+        if (!Number.isFinite(length) || length <= 0) return
+        const existingDash = path.getAttribute('stroke-dasharray')
+        if (existingDash) return
+        gsap.set(path, { strokeDasharray: length, strokeDashoffset: length })
+        gsap.to(path, {
+          strokeDashoffset: 0,
+          duration: isCompact ? 0.9 : 1.35,
           ease: 'power2.out',
-          scrollTrigger: { trigger: section, start: 'top 78%', once: true },
+          clearProps: 'strokeDasharray,strokeDashoffset',
+          scrollTrigger: {
+            trigger: path.closest('section, footer, .hero-stage') || path,
+            start: 'top 86%',
+            once: true,
+          },
         })
       })
 
-      // 1. Chapter dividers expand cleanly from center when entering the viewport
+      // 4. Footer Line-and-Wash Panorama Walkthrough Zoom
+      const panorama = document.querySelector<HTMLElement>('.footer-panorama-zoom')
+      if (panorama) {
+        gsap.fromTo(
+          panorama,
+          {
+            scale: isDesktop ? 1.1 : 1.04,
+            y: isCompact ? 8 : 18,
+            clipPath: 'inset(0 0 100% 0)',
+          },
+          {
+            scale: 1,
+            y: 0,
+            clipPath: 'inset(0 0 0% 0)',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: panorama.closest('footer') || panorama,
+              start: 'top bottom',
+              end: 'top 18%',
+              scrub: 0.9,
+              invalidateOnRefresh: true,
+            },
+          },
+        )
+      }
+
+      // 5. Chapter dividers expand cleanly from center when entering the viewport
       gsap.utils.toArray<HTMLElement>('main .anime-hud-divider').forEach((divider) => {
         const lines = divider.querySelectorAll<HTMLElement>('.anime-hud-divider__line')
         const center = divider.querySelector<HTMLElement>('.anime-hud-divider__center')
@@ -64,7 +166,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         }
       })
 
-      // 2. Search bars, filter bars, and interactive skill map panels glide in on scroll
+      // 6. Search bars, filter bars, and interactive skill map panels glide in on scroll
       gsap.utils.toArray<HTMLElement>('main [data-scroll-bar]').forEach((bar) => {
         gsap.fromTo(
           bar,
@@ -80,7 +182,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         )
       })
 
-      // 3. Interactive skill map pipeline nodes stagger in sequentially
+      // 7. Interactive skill map pipeline nodes stagger in sequentially
       const skillMapNodes = gsap.utils.toArray<HTMLElement>('main .cosmic-map-node')
       if (skillMapNodes.length) {
         gsap.fromTo(
@@ -105,8 +207,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         )
       }
 
-      // 4. Experience timeline node pop-ins. The progress beam itself is
-      // scroll-position driven in Experience so it also works in Calm mode.
+      // 8. Experience timeline node pop-ins
       gsap.utils.toArray<HTMLElement>('main [data-experience-dot]').forEach((dot) => {
         gsap.fromTo(
           dot,
@@ -122,7 +223,7 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         )
       })
 
-      // 5. Scroll-triggered stagger for chapter cards with gallery unveil pacing
+      // 9. Scroll-triggered stagger for chapter cards with gallery unveil pacing
       const animatedCards = gsap.utils.toArray<HTMLElement>('main [data-scroll-card]')
       animatedCards.forEach((card, idx) => {
         gsap.fromTo(
@@ -140,6 +241,25 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         )
       })
 
+      // Manga panel reveal: each existing card is uncovered like a printed panel,
+      // using a horizontal ink-mask wipe without changing its layout dimensions.
+      gsap.utils.toArray<HTMLElement>('main .framer-card-3d').forEach((card) => {
+        gsap.fromTo(
+          card,
+          { clipPath: 'inset(0 100% 0 0)' },
+          {
+            clipPath: 'inset(0 0% 0 0)',
+            duration: isCompact ? 0.58 : 0.78,
+            ease: 'power2.inOut',
+            clearProps: 'clipPath',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 92%',
+              once: true,
+            },
+          },
+        )
+      })
     },
     { dependencies: [lowFx], revertOnUpdate: true },
   )

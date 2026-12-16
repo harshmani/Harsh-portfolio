@@ -78,6 +78,15 @@ export default function AdminDashboardPage(): ReactElement {
   )
   const totalNovelReads = Object.values(analytics?.novelReads || {}).reduce((a, b) => a + b, 0)
   const totalProjectClicks = Object.values(analytics?.projectClicks || {}).reduce((a, b) => a + b, 0)
+  const interactionStats = [
+    { label: 'Site views', value: analytics?.pageViews || 0, color: '#38bdf8' },
+    { label: 'CV downloads', value: analytics?.resumeDownloads || 0, color: '#a78bfa' },
+    { label: 'Project card opens', value: totalProjectClicks, color: '#f472b6' },
+    { label: 'Case study views', value: analytics?.projectDetailViews || 0, color: '#c084fc' },
+    { label: 'Contact submissions', value: analytics?.contactSubmissions || 0, color: '#fb923c' },
+    { label: 'Novel opens', value: totalNovelReads, color: '#34d399' },
+  ]
+  const maxInteraction = Math.max(...interactionStats.map((item) => item.value), 1)
 
   async function handleExportBackup() {
     try {
@@ -253,9 +262,50 @@ export default function AdminDashboardPage(): ReactElement {
             <Statistic title="Project Inspects" value={totalProjectClicks} />
           </Col>
           <Col xs={12} sm={6}>
+            <Statistic title="Case Study Views" value={analytics?.projectDetailViews || 0} />
+          </Col>
+          <Col xs={12} sm={6}>
             <Statistic title="Novel Opens" value={totalNovelReads} />
           </Col>
+          <Col xs={12} sm={6}>
+            <Statistic title="Contact Submissions" value={analytics?.contactSubmissions || 0} />
+          </Col>
         </Row>
+
+        <div className="mt-6 border-t border-[var(--line)] pt-5">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <Typography.Text strong>Interaction overview</Typography.Text>
+              <Typography.Paragraph type="secondary" style={{ margin: '2px 0 0', fontSize: 12 }}>
+                Aggregate event counts recorded by the portfolio.
+              </Typography.Paragraph>
+            </div>
+            <Tag color="blue">{interactionStats.reduce((sum, item) => sum + item.value, 0).toLocaleString()} events</Tag>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {interactionStats.map((item) => (
+              <div key={item.label} className="min-w-0 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] p-3">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <Typography.Text type="secondary" ellipsis>{item.label}</Typography.Text>
+                  <Typography.Text strong>{item.value.toLocaleString()}</Typography.Text>
+                </div>
+                <div
+                  className="h-2 overflow-hidden rounded-full bg-[var(--line)]"
+                  role="meter"
+                  aria-label={`${item.label} relative count`}
+                  aria-valuemin={0}
+                  aria-valuemax={maxInteraction}
+                  aria-valuenow={item.value}
+                >
+                  <div
+                    className="h-full rounded-full transition-[width] duration-700 ease-out"
+                    style={{ width: `${(item.value / maxInteraction) * 100}%`, backgroundColor: item.color }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </Card>
 
       {/* Collection Cards */}

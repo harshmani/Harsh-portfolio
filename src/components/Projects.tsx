@@ -20,7 +20,6 @@ import axios from 'axios'
 import SpotlightCard from './SpotlightCard'
 import TitleCard from './TitleCard'
 import Reveal from './Reveal'
-import StaggerReveal from './animations/StaggerReveal'
 import ProjectBlueprintVisual from './ProjectBlueprintVisual'
 import { useSiteToast } from './SiteToast'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
@@ -42,11 +41,10 @@ function getProjectRole(project: ProjectItem): string {
 
 interface ProjectCardProps {
   project: ProjectItem
-  isBentoWide?: boolean
   onOpen: (p: ProjectItem) => void
 }
 
-function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps): ReactElement {
+function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
   const [tip, setTip] = useState(false)
 
   const moveProjectImage = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -86,34 +84,35 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
         <div
           onPointerMove={moveProjectImage}
           onPointerLeave={resetProjectImage}
-          className="w-full overflow-hidden rounded-xl border border-[var(--line)] bg-[#090d16] aspect-[16/9] shadow-md [--image-shift-x:0px] [--image-shift-y:0px]"
+          className="w-full overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] aspect-[16/9] shadow-sm [--image-shift-x:0px] [--image-shift-y:0px]"
         >
           <img
             src={project.image}
             alt={project.title}
+            data-manga-art="true"
+            data-theme-art={/\.svg(?:[?#]|$)/i.test(project.image) ? 'vector' : undefined}
             className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:scale-[1.04]"
             style={{ transform: 'translate3d(var(--image-shift-x), var(--image-shift-y), 0) scale(1.015)' }}
             loading="lazy"
+            decoding="async"
           />
         </div>
       ) : (
-        <ProjectBlueprintVisual project={project} compact={!isBentoWide} />
+        <ProjectBlueprintVisual project={project} compact />
       )}
     </div>
   )
 
   return (
-    <SpotlightCard className="group h-full border border-[var(--line)] bg-[var(--surface-glass)]">
+    <SpotlightCard tilt={false} className="group h-full rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] shadow-md transition-[border-color,box-shadow] duration-300 hover:border-[var(--secondary)] hover:shadow-xl">
       <div
         className="pointer-events-none absolute inset-x-6 top-0 h-[1.5px] origin-center scale-x-0 bg-gradient-to-r from-transparent via-[var(--secondary)] to-transparent transition-transform duration-500 group-hover:scale-x-100"
         aria-hidden="true"
       />
       <div
-        className={`flex h-full flex-col p-5 sm:p-6 md:p-7 ${
-          isBentoWide ? 'lg:grid lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:items-center' : ''
-        }`}
+        className="flex h-full flex-col p-4 sm:p-5"
       >
-        <div className={isBentoWide ? 'mb-4 lg:mb-0 min-w-0 flex items-center' : 'mb-4 min-w-0'}>
+        <div className="mb-4 min-w-0">
           {visualSlot}
         </div>
 
@@ -190,11 +189,15 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
             </div>
           </div>
 
-          <StaggerReveal stagger={0.03} className="mb-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]/70 p-2.5">
-            <span data-stagger-item className="mr-1 inline-flex items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-1 text-[10px] font-mono font-bold text-[var(--accent)]"><span className="opacity-70">ROLE</span>{projectRole}</span>
-            {primaryImpact && <span data-stagger-item className="inline-flex items-center gap-1 rounded-md bg-[var(--secondary-soft)] px-2 py-1 text-[10px] font-mono font-bold text-[var(--secondary)]"><span className="text-sm">{primaryImpact.value}</span><span>{primaryImpact.metric}</span></span>}
-            {(project.tech || []).map((technology) => <span data-stagger-item key={technology} className="rounded-md border border-[var(--line)] px-2 py-1 text-[10px] font-mono text-[var(--text-secondary)] transition-colors hover:border-[var(--secondary)] hover:text-[var(--text)]">{technology}</span>)}
-          </StaggerReveal>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-glow)] bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-mono font-bold text-[var(--accent)]"><span className="opacity-70">ROLE</span>{projectRole}</span>
+            {primaryImpact && <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[10px] font-mono font-semibold text-[var(--secondary)]"><span className="font-display text-sm font-bold">{primaryImpact.value}</span><span>{primaryImpact.metric}</span></span>}
+          </div>
+          {(project.tech || []).length > 0 && (
+            <div className="mb-4 flex flex-wrap gap-1.5">
+              {project.tech.map((technology) => <span key={technology} className="rounded-full border border-[var(--line)] bg-[var(--surface)]/60 px-2.5 py-1 text-[10px] font-mono text-[var(--text-secondary)] transition-colors hover:border-[var(--secondary)] hover:text-[var(--text)]">{technology}</span>)}
+            </div>
+          )}
 
           {tip && project.commentary ? (
             <div className="mb-4 rounded-xl border border-[var(--line-glow)] bg-[var(--surface)] p-3 text-xs italic text-[var(--text)] shadow-md">
@@ -205,26 +208,15 @@ function ProjectCard({ project, isBentoWide = false, onOpen }: ProjectCardProps)
             </div>
           ) : null}
 
-          <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)] mb-4">
+          <p className="line-clamp-3 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)] mb-4">
             {project.description}
           </p>
 
-          {project.modules?.length ? (
-            <div className="space-y-2 mb-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-xs font-mono">
-              {project.modules.map((m, mIdx) => (
-                <div key={mIdx} className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-1.5">
-                  <span className="font-bold text-[var(--accent)] shrink-0">[{m.name}]</span>
-                  <span className="text-[var(--text-secondary)] break-words">{m.detail}</span>
-                </div>
-              ))}
-            </div>
-          ) : null}
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 pt-2">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--line)] pt-3">
             {isCompany ? (
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted)]">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[var(--muted)]">
                 <Building2 size={12} className="text-[var(--secondary)] shrink-0" />
-                <span>Enterprise Internal System // Confidential IP</span>
+                <span>Internal enterprise system</span>
               </span>
             ) : (
               <div className="flex flex-wrap items-center gap-2.5">
@@ -275,6 +267,7 @@ interface ProjectsProps {
   heading?: SectionHeadingConfig
   externalFilter?: string | null
   onClearExternalFilter?: () => void
+  presentation?: { initialVisibleCount?: number; showMoreButton?: boolean }
 }
 
 export default function Projects({
@@ -282,11 +275,14 @@ export default function Projects({
   heading,
   externalFilter,
   onClearExternalFilter,
+  presentation,
 }: ProjectsProps): ReactElement {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const [selected, setSelected] = useState<ProjectItem | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
+  const [showAll, setShowAll] = useState(false)
+  const initialVisibleCount = Math.max(1, presentation?.initialVisibleCount || 6)
   const { showToast } = useSiteToast()
 
   useEffect(() => {
@@ -351,6 +347,11 @@ export default function Projects({
   }, [visibleProjects, search, filter])
 
   const h = { ...DEFAULT_SECTION_HEADINGS.projects, ...(heading || {}) }
+  const displayed = presentation?.showMoreButton !== false && !showAll
+    ? filtered.slice(0, initialVisibleCount)
+    : filtered
+
+  useEffect(() => setShowAll(false), [search, filter])
 
   const shareProject = (p: ProjectItem) => {
     const url = `${window.location.origin}/projects/${encodeURIComponent(p.id)}`
@@ -364,100 +365,109 @@ export default function Projects({
       id="projects"
       className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
-      <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
+      <div className="walkthrough-stage w-full">
+        <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
 
-      {visibleProjects.length > 2 && (
-        <div data-scroll-bar className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-3 sm:p-3.5 shadow-xl">
-          <div className="relative flex-1 sm:max-w-sm">
-            <Search
-              size={15}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search systems or tech stack..."
-              className="anime-search-input text-base sm:text-sm"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[var(--muted)] hover:text-[var(--text)]"
-              >
-                CLEAR
-              </button>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {[
-              { id: 'all', label: `All (${visibleProjects.length})` },
-              { id: 'featured', label: 'Featured' },
-              { id: 'company', label: 'Company' },
-              { id: 'individual', label: 'Individual' },
-            ].map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={() => {
-                  setFilter(chip.id)
-                  onClearExternalFilter?.()
-                }}
-                className={`anime-filter-chip text-[11px] sm:text-xs ${
-                  filter === chip.id ? 'anime-filter-chip--active' : ''
-                }`}
-              >
-                {chip.label}
-              </button>
-            ))}
-            {topTech.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => {
-                  setFilter(t)
-                  onClearExternalFilter?.()
-                }}
-                className={`anime-filter-chip text-[11px] sm:text-xs ${
-                  filter.toLowerCase() === t.toLowerCase() ? 'anime-filter-chip--active' : ''
-                }`}
-              >
-                {t}
-              </button>
-            ))}
-            {externalFilter &&
-              !['all', 'featured', 'company', 'individual', ...topTech].some(
-                (k) => k.toLowerCase() === filter.toLowerCase(),
-              ) && (
+        {visibleProjects.length > 2 && (
+          <div data-scroll-bar className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-3 sm:p-3.5 shadow-xl">
+            <div className="relative flex-1 sm:max-w-sm">
+              <Search
+                size={15}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
+              />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search systems or tech stack..."
+                className="anime-search-input text-base sm:text-sm"
+              />
+              {search && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setFilter('all')
-                    onClearExternalFilter?.()
-                  }}
-                  className="anime-filter-chip anime-filter-chip--active text-[11px] sm:text-xs"
+                  onClick={() => setSearch('')}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[var(--muted)] hover:text-[var(--text)]"
                 >
-                  {filter} ×
+                  CLEAR
                 </button>
               )}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              {[
+                { id: 'all', label: `All (${visibleProjects.length})` },
+                { id: 'featured', label: 'Featured' },
+                { id: 'company', label: 'Company' },
+                { id: 'individual', label: 'Individual' },
+              ].map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => {
+                    setFilter(chip.id)
+                    onClearExternalFilter?.()
+                  }}
+                  className={`anime-filter-chip text-[11px] sm:text-xs ${
+                    filter === chip.id ? 'anime-filter-chip--active' : ''
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              ))}
+              {topTech.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => {
+                    setFilter(t)
+                    onClearExternalFilter?.()
+                  }}
+                  className={`anime-filter-chip text-[11px] sm:text-xs ${
+                    filter.toLowerCase() === t.toLowerCase() ? 'anime-filter-chip--active' : ''
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+              {externalFilter &&
+                !['all', 'featured', 'company', 'individual', ...topTech].some(
+                  (k) => k.toLowerCase() === filter.toLowerCase(),
+                ) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFilter('all')
+                      onClearExternalFilter?.()
+                    }}
+                    className="anime-filter-chip anime-filter-chip--active text-[11px] sm:text-xs"
+                  >
+                    {filter} ×
+                  </button>
+                )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {filtered.map((p, idx) => {
-          const isBentoWide = idx === 0 && Boolean(p.featured) && filtered.length > 1
-          return (
-            <Reveal
-              key={p.id || idx}
-              delay={idx * 0.05}
-              className={isBentoWide ? 'md:col-span-2' : ''}
-            >
-              <ProjectCard project={p} isBentoWide={isBentoWide} onOpen={setSelected} />
-            </Reveal>
-          )
-        })}
+        <div className="grid items-stretch gap-4 sm:gap-5 lg:grid-cols-2">
+          {displayed.map((p, idx) => {
+            return (
+              <Reveal
+                key={p.id || idx}
+                delay={(idx % 4) * 0.04}
+                className="h-full min-w-0"
+              >
+                <ProjectCard project={p} onOpen={setSelected} />
+              </Reveal>
+            )
+          })}
+        </div>
+
+        {presentation?.showMoreButton !== false && filtered.length > initialVisibleCount && (
+          <div className="mt-6 flex justify-center">
+            <button type="button" className="framer-btn-secondary text-xs" onClick={() => setShowAll((value) => !value)}>
+              {showAll ? 'Show fewer projects' : `Show all projects (${filtered.length})`}
+            </button>
+          </div>
+        )}
       </div>
 
       <AnimatePresence>
@@ -521,7 +531,10 @@ export default function Projects({
                   <img
                     src={selected.image}
                     alt={selected.title}
+                    data-manga-art="true"
+                    data-theme-art={/\.svg(?:[?#]|$)/i.test(selected.image) ? 'vector' : undefined}
                     className="w-full max-h-72 object-cover"
+                    decoding="async"
                   />
                 </div>
               ) : (

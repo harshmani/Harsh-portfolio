@@ -4,7 +4,7 @@ import { ArrowLeft, BookOpen, Compass, Mail } from 'lucide-react'
 export default function NotFound() {
   return (
     <main className="min-h-[100dvh] flex flex-col items-center justify-center gap-5 bg-[var(--bg)] px-4 py-12 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--line-glow)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-[0_0_28px_var(--accent-glow)]">
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--line-glow)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-sm">
         <Compass size={28} />
       </div>
 
@@ -17,7 +17,7 @@ export default function NotFound() {
       </h1>
 
       <p className="max-w-md text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
-        The route you requested does not exist or was moved during a recent system update.
+        The route you requested does not exist or was moved during a recent folio revision.
       </p>
 
       <div className="mt-2 flex flex-wrap items-center justify-center gap-3 w-full max-w-md">

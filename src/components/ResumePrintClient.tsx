@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import { getProfileSocialLinks } from '@/lib/profileSocialLinks'
 import { getProfileEmails, getProfilePhoneNumbers } from '@/lib/profileContacts'
-import { SOCIAL_ICON_COLORS, SOCIAL_ICON_MAP } from '@/lib/socialIcons'
+import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 import {
   AchievementItem,
   ExperienceItem,
@@ -113,7 +113,7 @@ export default function ResumePrintClient({
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 py-6 px-3 sm:px-6 print:bg-white print:p-0">
+    <div className="min-h-screen bg-[#F2E8D9] text-[#0F2557] py-6 px-3 sm:px-6 print:bg-white print:p-0">
       <style jsx global>{`
         @media print {
           @page {
@@ -122,7 +122,7 @@ export default function ResumePrintClient({
           }
           body {
             background: #ffffff !important;
-            color: #0f172a !important;
+            color: #0F2557 !important;
           }
           body::before,
           body::after {
@@ -141,17 +141,17 @@ export default function ResumePrintClient({
       `}</style>
 
       {/* Top Non-Print Action Toolbar */}
-      <div className="resume-no-print mx-auto mb-5 max-w-4xl space-y-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <div className="resume-no-print mx-auto mb-5 max-w-4xl space-y-3 rounded-2xl border border-[#234B90]/20 bg-[#F9F1E6] px-4 py-3 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#234B90]/20 bg-[#F2E8D9] px-3 py-1.5 text-xs font-semibold text-[#0F2557] hover:border-[#234B90] transition-colors"
             >
               <ArrowLeft size={14} />
               <span>Back to Portfolio</span>
             </Link>
-            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-mono font-semibold text-emerald-700">
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#234B90]/10 border border-[#234B90]/25 px-2.5 py-1 text-[11px] font-mono font-semibold text-[#234B90]">
               <Sparkles size={11} />
               <span>Synced Live with Admin Store</span>
             </span>
@@ -161,14 +161,14 @@ export default function ResumePrintClient({
             <button
               type="button"
               onClick={copyShareUrl}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#234B90]/20 bg-[#FCF8F1] px-3 py-1.5 text-xs font-semibold text-[#0F2557] hover:border-[#234B90] transition-colors cursor-pointer"
             >
-              {copiedLink ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+              {copiedLink ? <Check size={13} className="text-[#234B90]" /> : <Copy size={13} />}
               <span>{copiedLink ? 'Copied Link' : 'Share Track Link'}</span>
             </button>
             <a
               href="/api/resume"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#234B90]/20 bg-[#FCF8F1] px-3 py-1.5 text-xs font-semibold text-[#0F2557] hover:border-[#234B90] transition-colors"
             >
               <Download size={13} />
               <span>Uploaded PDF</span>
@@ -176,7 +176,7 @@ export default function ResumePrintClient({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-rose-700 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#234B90] px-4 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-[#16336B] transition-colors cursor-pointer"
             >
               <Printer size={13} />
               <span>Print / Save as PDF</span>
@@ -186,8 +186,8 @@ export default function ResumePrintClient({
 
         {/* Role Track Filter Bar */}
         {tracks.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-            <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold uppercase text-slate-500 mr-1">
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#234B90]/15">
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold uppercase text-[#4B6593] mr-1">
               <Layers size={12} /> Role Focus:
             </span>
             <button
@@ -195,8 +195,8 @@ export default function ResumePrintClient({
               onClick={() => selectTrack('')}
               className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                 !activeTrack
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-[#0F2557] text-white'
+                  : 'bg-[#F2E8D9] text-[#1E3F7D] hover:bg-[#E7DAC6]'
               }`}
             >
               General
@@ -210,8 +210,8 @@ export default function ResumePrintClient({
                   onClick={() => selectTrack(t.slug)}
                   className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-rose-600 text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      ? 'bg-[#234B90] text-white'
+                      : 'bg-[#F2E8D9] text-[#1E3F7D] hover:bg-[#E7DAC6]'
                   }`}
                 >
                   {t.label}
@@ -222,35 +222,35 @@ export default function ResumePrintClient({
         )}
       </div>
 
-      {/* Executive Print-Ready Resume Sheet */}
-      <article className="resume-sheet mx-auto max-w-4xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-10 shadow-xl">
+      {/* Executive Print-Ready Resume Sheet (White Paper & Blue Ink) */}
+      <article className="resume-sheet mx-auto max-w-4xl rounded-2xl border border-[#234B90]/20 bg-[#F9F1E6] p-6 sm:p-10 shadow-xl">
         {activeTrack?.accentNote && (
-          <div className="resume-no-print mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-mono text-rose-700">
+          <div className="resume-no-print mb-4 rounded-lg border border-[#234B90]/25 bg-[#234B90]/8 px-3 py-1.5 text-xs font-mono text-[#234B90]">
             Track Focus: <strong>{activeTrack.label}</strong> — {activeTrack.accentNote}
           </div>
         )}
 
         {/* Header */}
-        <header className="border-b-2 border-slate-900 pb-5 mb-6">
+        <header className="border-b-2 border-[#0F2557] pb-5 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 uppercase">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F2557] uppercase">
                 {profile?.name || 'Harsh Mani Singh'}
               </h1>
-              <p className="text-sm sm:text-base font-bold text-rose-600 mt-0.5">
+              <p className="text-sm sm:text-base font-bold text-[#234B90] mt-0.5">
                 {activeTrack?.headline || profile?.title || 'Software Developer | Aspiring Software Architect'}
               </p>
             </div>
-            <div className="text-xs font-mono text-slate-600 space-y-1 sm:text-right">
+            <div className="text-xs font-mono text-[#4B6593] space-y-1 sm:text-right">
               {getProfileEmails(profile).map((email) => (
                 <div key={email} className="flex sm:justify-end items-center gap-1.5">
                   <Mail size={11} />
-                  <a href={`mailto:${email}`} className="hover:underline text-slate-800">{email}</a>
+                  <a href={`mailto:${email}`} className="hover:underline text-[#0F2557]">{email}</a>
                 </div>
               ))}
               <div className="flex flex-wrap sm:justify-end items-center gap-3">
                 {getProfilePhoneNumbers(profile).map((phone, index) => (
-                  <a key={`${phone}-${index}`} href={`tel:${phone}`} className="inline-flex items-center gap-1 text-slate-700 hover:underline">
+                  <a key={`${phone}-${index}`} href={`tel:${phone}`} className="inline-flex items-center gap-1 text-[#1E3F7D] hover:underline">
                     <Phone size={11} /> {phone}
                   </a>
                 ))}
@@ -263,15 +263,14 @@ export default function ResumePrintClient({
               <div className="flex flex-wrap sm:justify-end items-center gap-3 text-[11px]">
                 {getProfileSocialLinks(profile).map((link, index) => {
                   const Icon = SOCIAL_ICON_MAP[link.icon] || SOCIAL_ICON_MAP.FaGlobe
-                  const iconColor = SOCIAL_ICON_COLORS[link.icon] || SOCIAL_ICON_COLORS.FaGlobe
                   return (
-                    <a key={link.id || `${link.url}-${index}`} href={link.url} className="inline-flex items-center gap-1 text-slate-700 hover:underline">
-                      <Icon size={10} style={{ color: iconColor }} /> {link.label}
+                    <a key={link.id || `${link.url}-${index}`} href={link.url} className="inline-flex items-center gap-1 text-[#1E3F7D] hover:underline">
+                      <Icon size={10} className="text-[var(--accent)]" /> {link.label}
                     </a>
                   )
                 })}
                 {profile?.siteUrl && (
-                  <a href={profile.siteUrl} className="inline-flex items-center gap-1 text-slate-700 hover:underline">
+                  <a href={profile.siteUrl} className="inline-flex items-center gap-1 text-[#1E3F7D] hover:underline">
                     Portfolio
                   </a>
                 )}
@@ -280,7 +279,7 @@ export default function ResumePrintClient({
           </div>
 
           {(activeTrack?.summary || profile?.about || profile?.tagline) && (
-            <p className="mt-4 text-xs sm:text-sm leading-relaxed text-slate-700">
+            <p className="mt-4 text-xs sm:text-sm leading-relaxed text-[#1E3F7D]">
               {activeTrack?.summary || profile?.about || profile?.tagline}
             </p>
           )}
@@ -289,18 +288,18 @@ export default function ResumePrintClient({
         {/* Impact Telemetry Strip */}
         {achievements?.length > 0 && (
           <section className="mb-6">
-            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-slate-500 mb-2.5">
+            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-[#4B6593] mb-2.5">
               Key Production Impact
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {achievements.slice(0, 4).map((a) => (
                 <div
                   key={a.id}
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2"
+                  className="rounded-lg border border-[#234B90]/20 bg-[#F2E8D9]/60 px-3 py-2"
                 >
-                  <p className="text-base font-black text-rose-600 leading-tight">{a.value}</p>
-                  <p className="text-[11px] font-bold text-slate-900">{a.label}</p>
-                  <p className="text-[10px] text-slate-600 line-clamp-2">{a.detail}</p>
+                  <p className="font-display text-lg font-bold text-[#234B90] leading-tight">{a.value}</p>
+                  <p className="text-[11px] font-bold text-[#0F2557]">{a.label}</p>
+                  <p className="text-[10px] text-[#4B6593] line-clamp-2">{a.detail}</p>
                 </div>
               ))}
             </div>
@@ -310,16 +309,16 @@ export default function ResumePrintClient({
         {/* Technical Skills */}
         {prioritizedCategories.length > 0 && (
           <section className="mb-6">
-            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-slate-500 border-b border-slate-200 pb-1 mb-3">
+            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-[#4B6593] border-b border-[#234B90]/20 pb-1 mb-3">
               Technical Skills
             </h2>
             <div className="grid sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
               {prioritizedCategories.map((cat) => (
                 <div key={cat.id} className="flex flex-col sm:flex-row sm:gap-2">
-                  <span className="font-bold text-slate-900 shrink-0 min-w-[120px]">
+                  <span className="font-bold text-[#0F2557] shrink-0 min-w-[120px]">
                     {cat.name}:
                   </span>
-                  <span className="text-slate-700">{(cat.items || []).join(', ')}</span>
+                  <span className="text-[#1E3F7D]">{(cat.items || []).join(', ')}</span>
                 </div>
               ))}
             </div>
@@ -329,7 +328,7 @@ export default function ResumePrintClient({
         {/* Experience */}
         {prioritizedExperience.length > 0 && (
           <section className="mb-6">
-            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-slate-500 border-b border-slate-200 pb-1 mb-3">
+            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-[#4B6593] border-b border-[#234B90]/20 pb-1 mb-3">
               Professional Experience
             </h2>
             <div className="space-y-4">
@@ -337,18 +336,18 @@ export default function ResumePrintClient({
                 <div key={exp.id} className="break-inside-avoid">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-950">{exp.role}</h3>
-                      <p className="text-xs font-semibold text-rose-600">
+                      <h3 className="text-sm font-bold text-[#0F2557]">{exp.role}</h3>
+                      <p className="text-xs font-semibold text-[#234B90]">
                         {exp.company}
                         {exp.location ? ` · ${exp.location}` : ''}
                       </p>
                     </div>
-                    <span className="text-xs font-mono font-semibold text-slate-600">
+                    <span className="text-xs font-mono font-semibold text-[#4B6593]">
                       {exp.start} — {exp.end}
                     </span>
                   </div>
                   {exp.bullets?.length > 0 && (
-                    <ul className="mt-1.5 list-disc pl-4 space-y-1 text-xs text-slate-700 leading-relaxed">
+                    <ul className="mt-1.5 list-disc pl-4 space-y-1 text-xs text-[#1E3F7D] leading-relaxed">
                       {exp.bullets.map((b, i) => (
                         <li key={i}>{b}</li>
                       ))}
@@ -363,32 +362,32 @@ export default function ResumePrintClient({
         {/* Shipped Projects */}
         {prioritizedProjects.length > 0 && (
           <section className="mb-6">
-            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-slate-500 border-b border-slate-200 pb-1 mb-3">
+            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-[#4B6593] border-b border-[#234B90]/20 pb-1 mb-3">
               Selected Engineering Projects
             </h2>
             <div className="grid sm:grid-cols-2 gap-3.5">
               {prioritizedProjects.map((proj) => (
                 <div
                   key={proj.id}
-                  className="rounded-lg border border-slate-200 p-3 break-inside-avoid"
+                  className="rounded-lg border border-[#234B90]/20 p-3 break-inside-avoid"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-950">{proj.title}</h3>
+                    <h3 className="text-xs sm:text-sm font-bold text-[#0F2557]">{proj.title}</h3>
                     <Link
                       href={`/projects/${encodeURIComponent(proj.id)}`}
-                      className="resume-no-print text-[10px] font-mono font-bold text-rose-600 hover:underline shrink-0"
+                      className="resume-no-print text-[10px] font-mono font-bold text-[#234B90] hover:underline shrink-0"
                     >
                       Case Study →
                     </Link>
                   </div>
                   {proj.subtitle && (
-                    <p className="text-[11px] font-medium text-slate-600 mt-0.5">{proj.subtitle}</p>
+                    <p className="text-[11px] font-medium text-[#4B6593] mt-0.5">{proj.subtitle}</p>
                   )}
-                  <p className="text-xs text-slate-700 mt-1.5 leading-relaxed line-clamp-3">
+                  <p className="text-xs text-[#1E3F7D] mt-1.5 leading-relaxed line-clamp-3">
                     {proj.description}
                   </p>
                   {proj.tech?.length > 0 && (
-                    <p className="mt-2 text-[10px] font-mono font-semibold text-slate-500">
+                    <p className="mt-2 text-[10px] font-mono font-semibold text-[#4B6593]">
                       Stack: {proj.tech.join(' · ')}
                     </p>
                   )}
@@ -401,17 +400,17 @@ export default function ResumePrintClient({
         {/* Education */}
         {profile?.education && profile.education.length > 0 && (
           <section>
-            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-slate-500 border-b border-slate-200 pb-1 mb-3">
+            <h2 className="text-xs font-mono font-bold uppercase tracking-widest text-[#4B6593] border-b border-[#234B90]/20 pb-1 mb-3">
               Education
             </h2>
             <div className="grid sm:grid-cols-2 gap-3">
               {profile.education.map((ed) => (
                 <div key={ed.id} className="flex items-baseline justify-between gap-2 text-xs">
                   <div>
-                    <p className="font-bold text-slate-900">{ed.degree}</p>
-                    <p className="text-slate-600">{ed.school}</p>
+                    <p className="font-bold text-[#0F2557]">{ed.degree}</p>
+                    <p className="text-[#4B6593]">{ed.school}</p>
                   </div>
-                  <span className="font-mono text-slate-600 shrink-0">{ed.years}</span>
+                  <span className="font-mono text-[#4B6593] shrink-0">{ed.years}</span>
                 </div>
               ))}
             </div>

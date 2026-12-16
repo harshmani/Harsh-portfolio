@@ -7,11 +7,11 @@ import {
   BookOpen,
   Code2,
   Download,
+  Feather,
   Film,
   Layers,
   Moon,
   Search,
-  Sparkles,
   Sun,
   Terminal,
   X,
@@ -81,7 +81,7 @@ export default function CommandPalette({
         group: 'Sections',
         title: s.label,
         subtitle: s.sub,
-        icon: <Sparkles size={14} className="text-[var(--accent)]" />,
+        icon: <Feather size={14} className="text-[var(--accent)]" />,
         onSelect: () => jump(s.id),
       })
     })
@@ -123,8 +123,8 @@ export default function CommandPalette({
       {
         id: 'act-theme',
         group: 'Actions',
-        title: mode === 'night' ? 'Switch to Daybreak Mode' : 'Switch to Night Mode',
-        subtitle: 'Toggle light / dark color scheme',
+        title: mode === 'night' ? 'Switch to White Paper & Blue Ink' : 'Switch to Dark Paper & White Ink',
+        subtitle: 'Toggle paper & ink color scheme',
         icon: mode === 'night' ? <Sun size={14} /> : <Moon size={14} />,
         onSelect: () => {
           dispatch(toggleTheme())
@@ -134,9 +134,9 @@ export default function CommandPalette({
       {
         id: 'act-fx',
         group: 'Actions',
-        title: lowFx ? 'Enable Full Space FX' : 'Enable Calm / Low-FX Mode',
-        subtitle: 'Toggle animated starfield & cosmic interactions',
-        icon: <Zap size={14} className="text-amber-400" />,
+        title: lowFx ? 'Enable Full Ink & Wash FX' : 'Enable Calm / Low-FX Mode',
+        subtitle: 'Toggle animated paper washes & walkthrough zoom',
+        icon: <Zap size={14} className="text-[var(--accent)]" />,
         onSelect: () => {
           dispatch(toggleLowFx())
           onClose()
@@ -217,7 +217,7 @@ export default function CommandPalette({
         group: 'Anime Vault',
         title: a.title,
         subtitle: `${a.status || 'Completed'} · ★ ${a.rating || '—'}`,
-        icon: <Film size={14} className="text-pink-400" />,
+        icon: <Film size={14} className="text-[var(--secondary)]" />,
         onSelect: () => jump('anime'),
       })
     })

@@ -27,62 +27,64 @@ export default function About({ profile }: AboutProps): ReactElement | null {
       id="about"
       className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6"
     >
-      <TitleCard
-        eyebrow={heading.eyebrow}
-        title={heading.title}
-        kicker={heading.kicker}
-      />
+      <div className="walkthrough-stage w-full">
+        <TitleCard
+          eyebrow={heading.eyebrow}
+          title={heading.title}
+          kicker={heading.kicker}
+        />
 
-      <div className="grid gap-6 lg:grid-cols-[1.3fr_.7fr]">
-        <Reveal>
-          <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-5 sm:p-7 md:p-8">
-            <div className="flex items-center gap-2 mb-4">
-              <span className="anime-badge text-[10px] py-0.5 px-2.5">
-                <Terminal size={11} />
-                <span>{al.ethosBadge}</span>
-              </span>
-            </div>
+        <div className="grid gap-6 lg:grid-cols-[1.3fr_.7fr]">
+          <Reveal>
+            <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-5 sm:p-7 md:p-8">
+              <div className="flex items-center gap-2 mb-4">
+                <span className="anime-badge text-[10px] py-0.5 px-2.5">
+                  <Terminal size={11} />
+                  <span>{al.ethosBadge}</span>
+                </span>
+              </div>
 
-            <TextReveal
-              text={profile.about}
-              mode="lines"
-              className="text-sm sm:text-[0.95rem] md:text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-line"
-            />
+              <TextReveal
+                text={profile.about}
+                mode="lines"
+                className="text-sm sm:text-[0.95rem] md:text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-line"
+              />
 
-            <div className="mt-6 pt-5 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-[var(--muted)]">
-              <span>{al.specialtyLabel}</span>
-              <span className="text-[var(--accent)] font-semibold">{al.levelTag}</span>
-            </div>
-          </SpotlightCard>
-        </Reveal>
+              <div className="mt-6 pt-5 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-[var(--muted)]">
+                <span>{al.specialtyLabel}</span>
+                <span className="text-[var(--accent)] font-semibold">{al.levelTag}</span>
+              </div>
+            </SpotlightCard>
+          </Reveal>
 
-        <div className="flex flex-col gap-4">
-          {profile.education?.map((ed, idx) => (
-            <Reveal key={ed.id || idx} delay={idx * 0.08}>
-              <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5 transition-colors hover:border-[var(--secondary)]">
-                <div className="flex items-center gap-2 mb-2">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] shrink-0">
-                    <GraduationCap size={14} />
+          <div className="flex flex-col gap-4">
+            {profile.education?.map((ed, idx) => (
+              <Reveal key={ed.id || idx} delay={idx * 0.08}>
+                <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5 transition-colors hover:border-[var(--secondary)]">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] shrink-0">
+                      <GraduationCap size={14} />
+                    </div>
+                    <span className="font-mono text-[10px] sm:text-[11px] font-bold text-[var(--accent)] uppercase tracking-wider">
+                      {al.academicBadge}
+                    </span>
                   </div>
-                  <span className="font-mono text-[10px] sm:text-[11px] font-bold text-[var(--accent)] uppercase tracking-wider">
-                    {al.academicBadge}
-                  </span>
-                </div>
-                <h3 className="font-display text-base sm:text-[1.05rem] font-semibold text-[var(--text)]">
-                  {ed.degree}
-                </h3>
-                <p className="font-mono text-xs text-[var(--text-secondary)] mt-1">
-                  {ed.school}
-                </p>
-                <div className="mt-3 flex items-center justify-between font-mono text-[10px] sm:text-[11px] text-[var(--muted)]">
-                  <span>{al.classOfLabel}</span>
-                  <span className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 font-bold text-[var(--secondary)]">
-                    {ed.years}
-                  </span>
-                </div>
-              </SpotlightCard>
-            </Reveal>
-          ))}
+                  <h3 className="font-display text-base sm:text-[1.05rem] font-semibold text-[var(--text)]">
+                    {ed.degree}
+                  </h3>
+                  <p className="font-mono text-xs text-[var(--text-secondary)] mt-1">
+                    {ed.school}
+                  </p>
+                  <div className="mt-3 flex items-center justify-between font-mono text-[10px] sm:text-[11px] text-[var(--muted)]">
+                    <span>{al.classOfLabel}</span>
+                    <span className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 font-bold text-[var(--secondary)]">
+                      {ed.years}
+                    </span>
+                  </div>
+                </SpotlightCard>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </div>
     </section>

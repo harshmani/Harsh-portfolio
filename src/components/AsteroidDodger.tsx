@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactElement } from 'react'
 import { Gamepad2, RotateCcw, Rocket } from 'lucide-react'
 import TitleCard from '@/components/TitleCard'
+import { useAppSelector } from '@/store/hooks'
 
 type Phase = 'ready' | 'playing' | 'crashed' | 'cleared'
 
@@ -13,6 +14,8 @@ const RUN_SECONDS = 30
 export default function AsteroidDodger(): ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const controlsRef = useRef({ left: false, right: false })
+  const mode = useAppSelector((s) => s.theme.mode)
+  const isNight = mode === 'night'
   const [phase, setPhase] = useState<Phase>('ready')
   const [score, setScore] = useState(0)
   const [secondsLeft, setSecondsLeft] = useState(RUN_SECONDS)
@@ -34,7 +37,7 @@ export default function AsteroidDodger(): ReactElement {
     const stars = Array.from({ length: 54 }, (_, i) => ({
       x: (i * 197 + 31) % GAME_WIDTH,
       y: (i * 113 + 47) % GAME_HEIGHT,
-      radius: (i % 3) * 0.35 + 0.5,
+      radius: (i % 3) * 0.35 + 0.55,
       alpha: 0.28 + ((i * 17) % 55) / 100,
     }))
     let leftHeld = false
@@ -68,15 +71,31 @@ export default function AsteroidDodger(): ReactElement {
 
     const draw = (time: number) => {
       context.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT)
+      const paperTop = isNight ? '#090D16' : '#F9F1E6'
+      const paperBottom = isNight ? '#111828' : '#EFE5D6'
+      const inkStroke = isNight ? '#F7F6F1' : '#234B90'
+      const inkWash = isNight ? 'rgba(247, 246, 241, 0.14)' : 'rgba(35, 75, 144, 0.15)'
+      const inkSoft = isNight ? 'rgba(189, 211, 255, 0.65)' : 'rgba(56, 95, 170, 0.58)'
+
       const background = context.createLinearGradient(0, 0, 0, GAME_HEIGHT)
-      background.addColorStop(0, '#08101f')
-      background.addColorStop(1, '#10162b')
+      background.addColorStop(0, paperTop)
+      background.addColorStop(1, paperBottom)
       context.fillStyle = background
       context.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT)
 
+      // Faint ink drafting lines
+      context.strokeStyle = isNight ? 'rgba(247, 246, 241, 0.05)' : 'rgba(18, 67, 196, 0.06)'
+      context.lineWidth = 1
+      for (let gx = 40; gx < GAME_WIDTH; gx += 40) {
+        context.beginPath()
+        context.moveTo(gx, 0)
+        context.lineTo(gx, GAME_HEIGHT)
+        context.stroke()
+      }
+
       for (const star of stars) {
         context.globalAlpha = star.alpha * (0.8 + Math.sin(time * 0.0015 + star.x) * 0.2)
-        context.fillStyle = '#dbeafe'
+        context.fillStyle = inkStroke
         context.beginPath()
         context.arc(star.x, star.y, star.radius, 0, Math.PI * 2)
         context.fill()
@@ -87,9 +106,9 @@ export default function AsteroidDodger(): ReactElement {
         context.save()
         context.translate(rock.x, rock.y)
         context.rotate(rock.angle)
-        context.strokeStyle = 'rgba(157, 180, 224, .88)'
-        context.fillStyle = 'rgba(66, 80, 115, .8)'
-        context.lineWidth = 2
+        context.strokeStyle = inkStroke
+        context.fillStyle = inkWash
+        context.lineWidth = 1.7
         context.beginPath()
         for (let point = 0; point < 9; point += 1) {
           const angle = (point / 9) * Math.PI * 2
@@ -102,15 +121,18 @@ export default function AsteroidDodger(): ReactElement {
         context.closePath()
         context.fill()
         context.stroke()
+        // Pen cross-hatch stroke across asteroid face
+        context.beginPath()
+        context.moveTo(-rock.radius * 0.45, -rock.radius * 0.2)
+        context.lineTo(rock.radius * 0.45, rock.radius * 0.25)
+        context.stroke()
         context.restore()
       }
 
-      // Thruster and ship silhouette
+      // Pen-and-Ink nib spacecraft
       context.save()
       context.translate(ship.x, ship.y)
-      context.shadowColor = '#54d9ff'
-      context.shadowBlur = 18
-      context.fillStyle = '#72e4ff'
+      context.fillStyle = inkStroke
       context.beginPath()
       context.moveTo(0, -19)
       context.lineTo(14, 15)
@@ -118,15 +140,14 @@ export default function AsteroidDodger(): ReactElement {
       context.lineTo(-14, 15)
       context.closePath()
       context.fill()
-      context.shadowBlur = 0
-      context.fillStyle = '#e8f5ff'
+      context.fillStyle = paperTop
       context.beginPath()
       context.moveTo(0, -10)
       context.lineTo(4, 4)
       context.lineTo(-4, 4)
       context.closePath()
       context.fill()
-      context.fillStyle = `rgba(255, 124, 88, ${0.45 + Math.sin(time * 0.025) * 0.2})`
+      context.fillStyle = inkSoft
       context.beginPath()
       context.moveTo(-5, 13)
       context.lineTo(0, 27 + Math.sin(time * 0.03) * 3)
@@ -206,7 +227,7 @@ export default function AsteroidDodger(): ReactElement {
       window.removeEventListener('blur', onBlur)
       controlsRef.current = { left: false, right: false }
     }
-  }, [phase, runId])
+  }, [phase, runId, isNight])
 
   const setTouchDirection = (direction: 'left' | 'right', active: boolean) => (event: PointerEvent<HTMLButtonElement>) => {
     event.preventDefault()
@@ -228,58 +249,60 @@ export default function AsteroidDodger(): ReactElement {
 
   return (
     <section id="arcade" className="portfolio-section relative mx-auto max-w-6xl px-4 sm:px-6">
-      <TitleCard
-        eyebrow="Arcade Uplink // Bonus Mission"
-        title="Asteroid Dodger"
-        kicker="A quick flight through the debris field. Use ← / → or A / D, and touch the controls on mobile."
-      />
+      <div className="walkthrough-stage w-full">
+        <TitleCard
+          eyebrow="Ink Sketch Arcade // Bonus Plate"
+          title="Asteroid Dodger"
+          kicker="A quick flight through the sketched debris field. Use ← / → or A / D, and touch the controls on mobile."
+        />
 
-      <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] shadow-[0_18px_60px_rgba(0,0,0,.2)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3 sm:px-5">
-          <div className="flex items-center gap-2 font-mono text-xs text-[var(--muted)]">
-            <Gamepad2 size={15} className="text-[var(--accent)]" aria-hidden="true" />
-            <span>SECTOR 07 // NAV TRAINING</span>
-          </div>
-          <div className="flex items-center gap-4 font-mono text-xs">
-            <span className="text-[var(--muted)]">TIME <b className="text-[var(--text)]">{secondsLeft}s</b></span>
-            <span className="text-[var(--muted)]">SCORE <b className="text-[var(--secondary)]">{score}</b></span>
-          </div>
-        </div>
-
-        <div className="relative bg-[#08101f]">
-          <canvas ref={canvasRef} width={GAME_WIDTH} height={GAME_HEIGHT} className="block h-auto max-h-[min(52vw,360px)] w-full object-contain" aria-label="Asteroid Dodger game field" />
-          {phase !== 'playing' && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/45 px-5 text-center backdrop-blur-[2px]">
-              <p className="max-w-lg text-sm text-white/80">{endMessage}</p>
-              <button type="button" onClick={launch} className="framer-btn-primary inline-flex items-center gap-2 text-sm">
-                {phase === 'ready' ? <Rocket size={15} aria-hidden="true" /> : <RotateCcw size={15} aria-hidden="true" />}
-                <span>{phase === 'ready' ? 'Launch mission' : 'Fly again'}</span>
-              </button>
+        <div className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] shadow-lg">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3 sm:px-5">
+            <div className="flex items-center gap-2 font-mono text-xs text-[var(--muted)]">
+              <Gamepad2 size={15} className="text-[var(--accent)]" aria-hidden="true" />
+              <span>SECTOR 07 // NAV TRAINING</span>
             </div>
-          )}
-        </div>
+            <div className="flex items-center gap-4 font-mono text-xs">
+              <span className="text-[var(--muted)]">TIME <b className="text-[var(--text)]">{secondsLeft}s</b></span>
+              <span className="text-[var(--muted)]">SCORE <b className="text-[var(--secondary)]">{score}</b></span>
+            </div>
+          </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[var(--line)] px-4 py-3 sm:px-5">
-          <p className="text-xs text-[var(--muted)]">Dodge the rocks. Each one you pass adds 10 points.</p>
-          <div className="flex shrink-0 gap-2 md:hidden" aria-label="Touch flight controls">
-            <button
-              type="button"
-              aria-label="Steer left"
-              onPointerDown={setTouchDirection('left', true)}
-              onPointerUp={setTouchDirection('left', false)}
-              onPointerCancel={setTouchDirection('left', false)}
-              onPointerLeave={setTouchDirection('left', false)}
-              className="grid h-11 w-14 touch-none place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-lg text-[var(--text)] active:border-[var(--accent)]"
-            >←</button>
-            <button
-              type="button"
-              aria-label="Steer right"
-              onPointerDown={setTouchDirection('right', true)}
-              onPointerUp={setTouchDirection('right', false)}
-              onPointerCancel={setTouchDirection('right', false)}
-              onPointerLeave={setTouchDirection('right', false)}
-              className="grid h-11 w-14 touch-none place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-lg text-[var(--text)] active:border-[var(--accent)]"
-            >→</button>
+          <div className="relative bg-[var(--surface)]">
+            <canvas ref={canvasRef} width={GAME_WIDTH} height={GAME_HEIGHT} className="block h-auto max-h-[min(52vw,360px)] w-full object-contain" aria-label="Asteroid Dodger game field" />
+            {phase !== 'playing' && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--bg)]/80 px-5 text-center backdrop-blur-[2px]">
+                <p className="max-w-lg text-sm text-[var(--text-secondary)]">{endMessage}</p>
+                <button type="button" onClick={launch} className="framer-btn-primary inline-flex items-center gap-2 text-sm">
+                  {phase === 'ready' ? <Rocket size={15} aria-hidden="true" /> : <RotateCcw size={15} aria-hidden="true" />}
+                  <span>{phase === 'ready' ? 'Launch mission' : 'Fly again'}</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-3 border-t border-[var(--line)] px-4 py-3 sm:px-5">
+            <p className="text-xs text-[var(--muted)]">Dodge the inked asteroids. Each one you pass adds 10 points.</p>
+            <div className="flex shrink-0 gap-2 md:hidden" aria-label="Touch flight controls">
+              <button
+                type="button"
+                aria-label="Steer left"
+                onPointerDown={setTouchDirection('left', true)}
+                onPointerUp={setTouchDirection('left', false)}
+                onPointerCancel={setTouchDirection('left', false)}
+                onPointerLeave={setTouchDirection('left', false)}
+                className="grid h-11 w-14 touch-none place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-lg text-[var(--text)] active:border-[var(--accent)]"
+              >←</button>
+              <button
+                type="button"
+                aria-label="Steer right"
+                onPointerDown={setTouchDirection('right', true)}
+                onPointerUp={setTouchDirection('right', false)}
+                onPointerCancel={setTouchDirection('right', false)}
+                onPointerLeave={setTouchDirection('right', false)}
+                className="grid h-11 w-14 touch-none place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-lg text-[var(--text)] active:border-[var(--accent)]"
+              >→</button>
+            </div>
           </div>
         </div>
       </div>

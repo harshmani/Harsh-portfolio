@@ -341,7 +341,12 @@ export default function AdminNovelsPage(): ReactElement {
                       dataIndex: 'pages',
                       width: 80,
                       render: (p?: NovelPage[]) => (
-                        <Badge count={(p || []).length} showZero color="var(--accent)" />
+                        <Badge
+                          count={(p || []).length}
+                          showZero
+                          color="var(--accent)"
+                          style={{ color: 'var(--on-accent)' }}
+                        />
                       ),
                     },
                     {

@@ -84,8 +84,8 @@ export default function KineticTypographyBg({
 
     const handleMouseMove = (e: MouseEvent) => {
       const { innerWidth, innerHeight } = window
-      targetX = (e.clientX / Math.max(1, innerWidth) - 0.5) * 24
-      targetY = (e.clientY / Math.max(1, innerHeight) - 0.5) * 24
+      targetX = (e.clientX / Math.max(1, innerWidth) - 0.5) * 20
+      targetY = (e.clientY / Math.max(1, innerHeight) - 0.5) * 20
       if (!rafId) rafId = window.requestAnimationFrame(tick)
     }
 
@@ -96,16 +96,16 @@ export default function KineticTypographyBg({
     }
   }, [calm])
 
-  const y1 = useTransform(scrollY, [0, 3000], [0, -260])
-  const y2 = useTransform(scrollY, [0, 3000], [0, 260])
-  const y3 = useTransform(scrollY, [0, 3000], [0, -180])
+  const y1 = useTransform(scrollY, [0, 3000], [0, -240])
+  const y2 = useTransform(scrollY, [0, 3000], [0, 240])
+  const y3 = useTransform(scrollY, [0, 3000], [0, -160])
   const drift = reduce || compactMotion
     ? undefined
     : {
-        x: lowFx ? [0, 14, -8, 7, 0] : [0, 28, -18, 14, 0],
-        y: lowFx ? [0, -20, -4, 15, 0] : [0, -42, -8, 30, 0],
-        rotate: lowFx ? [-0.25, 0.3, 0.1, -0.2, -0.25] : [-0.7, 0.8, 0.2, -0.6, -0.7],
-        scale: lowFx ? [1, 1.01, 1.015, 1.005, 1] : [1, 1.025, 1.035, 1.015, 1],
+        x: lowFx ? [0, 10, -6, 5, 0] : [0, 22, -14, 10, 0],
+        y: lowFx ? [0, -16, -4, 12, 0] : [0, -34, -8, 24, 0],
+        rotate: lowFx ? [-0.2, 0.25, 0.1, -0.15, -0.2] : [-0.55, 0.65, 0.15, -0.45, -0.55],
+        scale: lowFx ? [1, 1.008, 1.012, 1.004, 1] : [1, 1.02, 1.028, 1.012, 1],
       }
 
   return (
@@ -118,24 +118,25 @@ export default function KineticTypographyBg({
           'radial-gradient(ellipse 92% 88% at 50% 50%, rgba(0,0,0,0.45) 35%, rgba(0,0,0,1) 100%)',
       }}
     >
+      {/* Soft Ink Wash Pools */}
       <div
-        className="absolute -top-40 -left-40 h-[420px] w-[420px] sm:h-[620px] sm:w-[620px] rounded-full opacity-25"
-        style={{ background: 'radial-gradient(circle, var(--accent-soft) 0%, transparent 68%)' }}
+        className="absolute -top-40 -left-40 h-[420px] w-[420px] sm:h-[620px] sm:w-[620px] rounded-full opacity-55"
+        style={{ background: 'radial-gradient(circle, var(--wash-a) 0%, transparent 68%)' }}
       />
       <div
-        className="absolute top-1/3 -right-40 h-[460px] w-[460px] sm:h-[720px] sm:w-[720px] rounded-full opacity-22"
-        style={{ background: 'radial-gradient(circle, var(--secondary-soft) 0%, transparent 68%)' }}
+        className="absolute top-1/3 -right-40 h-[460px] w-[460px] sm:h-[720px] sm:w-[720px] rounded-full opacity-50"
+        style={{ background: 'radial-gradient(circle, var(--wash-b) 0%, transparent 68%)' }}
       />
       <div
-        className="absolute bottom-10 left-1/4 h-[420px] w-[420px] sm:h-[640px] sm:w-[640px] rounded-full opacity-20"
-        style={{ background: 'radial-gradient(circle, var(--tertiary-soft) 0%, transparent 68%)' }}
+        className="absolute bottom-10 left-1/4 h-[420px] w-[420px] sm:h-[640px] sm:w-[640px] rounded-full opacity-45"
+        style={{ background: 'radial-gradient(circle, var(--wash-c) 0%, transparent 68%)' }}
       />
 
       <div ref={parallaxLayerRef} className="relative h-full w-full">
         {watermarks[0] && (
           <motion.div
             style={{ y: calm ? 0 : y1 }}
-            className="absolute top-16 -left-12 font-display text-[14vw] font-bold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.08]"
+            className="absolute top-16 -left-12 font-display text-[13vw] font-semibold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.42]"
           >
             <motion.span
               className="kinetic-watermark-float"
@@ -150,11 +151,11 @@ export default function KineticTypographyBg({
         {watermarks[1] && (
           <motion.div
             style={{ y: calm ? 0 : y2 }}
-            className="absolute top-[42%] -right-16 font-display text-[15vw] font-bold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.07]"
+            className="absolute top-[42%] -right-16 font-display text-[14vw] font-semibold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.38]"
           >
             <motion.span
               className="kinetic-watermark-float"
-              animate={drift && { ...drift, x: lowFx ? [0, -12, 8, -6, 0] : [0, -30, 16, -12, 0], y: lowFx ? [0, 18, -10, -22, 0] : [0, 32, -20, -38, 0] }}
+              animate={drift && { ...drift, x: lowFx ? [0, -10, 6, -4, 0] : [0, -24, 14, -10, 0], y: lowFx ? [0, 14, -8, -18, 0] : [0, 28, -16, -32, 0] }}
               transition={{ duration: lowFx ? 32 : 19, ease: 'easeInOut', repeat: Infinity, delay: -8 }}
             >
               {watermarks[1]}
@@ -165,11 +166,11 @@ export default function KineticTypographyBg({
         {watermarks[2] && (
           <motion.div
             style={{ y: calm ? 0 : y3 }}
-            className="absolute top-[75%] -left-8 font-display text-[13vw] font-bold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.07]"
+            className="absolute top-[75%] -left-8 font-display text-[12vw] font-semibold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.35]"
           >
             <motion.span
               className="kinetic-watermark-float"
-              animate={drift && { ...drift, x: lowFx ? [0, 8, -14, 4, 0] : [0, 18, -28, 8, 0], y: lowFx ? [0, -14, 20, 7, 0] : [0, -25, 34, 12, 0] }}
+              animate={drift && { ...drift, x: lowFx ? [0, 6, -12, 4, 0] : [0, 16, -24, 6, 0], y: lowFx ? [0, -12, 16, 6, 0] : [0, -22, 30, 10, 0] }}
               transition={{ duration: lowFx ? 36 : 22, ease: 'easeInOut', repeat: Infinity, delay: -12 }}
             >
               {watermarks[2]}
@@ -177,12 +178,12 @@ export default function KineticTypographyBg({
           </motion.div>
         )}
 
-        <div className="absolute top-28 -left-[20%] w-[140%] -rotate-2 overflow-hidden opacity-[0.08] kinetic-track">
-          <div className="flex w-max animate-marquee whitespace-nowrap py-2 font-display text-2xl sm:text-4xl font-bold uppercase tracking-widest">
+        <div className="absolute top-28 -left-[20%] w-[140%] -rotate-2 overflow-hidden opacity-[0.06] kinetic-track">
+          <div className="flex w-max animate-marquee whitespace-nowrap py-2 font-display italic text-2xl sm:text-4xl font-semibold uppercase tracking-widest">
             {track1.concat(track1).map((phrase, i) => (
               <span
                 key={i}
-                className={`mr-8 ${i % 2 === 0 ? 'text-[var(--accent)] font-semibold' : 'text-stroke-primary'}`}
+                className={`mr-8 ${i % 2 === 0 ? 'text-[var(--accent)]' : 'text-stroke-primary'}`}
               >
                 {phrase}
               </span>
@@ -190,8 +191,8 @@ export default function KineticTypographyBg({
           </div>
         </div>
 
-        <div className="absolute top-[52%] -left-[20%] w-[140%] rotate-1 overflow-hidden opacity-[0.07] kinetic-track">
-          <div className="flex w-max animate-marquee-reverse whitespace-nowrap py-2 font-mono text-lg sm:text-3xl font-semibold uppercase tracking-widest">
+        <div className="absolute top-[52%] -left-[20%] w-[140%] rotate-1 overflow-hidden opacity-[0.055] kinetic-track">
+          <div className="flex w-max animate-marquee-reverse whitespace-nowrap py-2 font-mono text-lg sm:text-3xl font-medium uppercase tracking-widest">
             {track2.concat(track2).map((phrase, i) => (
               <span
                 key={i}
@@ -203,8 +204,8 @@ export default function KineticTypographyBg({
           </div>
         </div>
 
-        <div className="absolute top-[82%] -left-[20%] w-[140%] -rotate-1 overflow-hidden opacity-[0.06] kinetic-track">
-          <div className="flex w-max animate-marquee whitespace-nowrap py-2 font-display text-xl sm:text-4xl font-bold uppercase tracking-wider">
+        <div className="absolute top-[82%] -left-[20%] w-[140%] -rotate-1 overflow-hidden opacity-[0.05] kinetic-track">
+          <div className="flex w-max animate-marquee whitespace-nowrap py-2 font-display italic text-xl sm:text-4xl font-semibold uppercase tracking-wider">
             {track3.concat(track3).map((phrase, i) => (
               <span
                 key={i}
@@ -217,7 +218,7 @@ export default function KineticTypographyBg({
         </div>
 
         {ribbonRight.length > 0 && (
-          <div className="hidden xl:flex fixed right-6 top-1/4 flex-col items-center gap-6 font-mono text-[11px] font-bold tracking-[0.3em] text-[var(--muted)] opacity-40 select-none [writing-mode:vertical-rl]">
+          <div className="hidden xl:flex fixed right-6 top-1/4 flex-col items-center gap-6 font-mono text-[10px] font-semibold tracking-[0.28em] text-[var(--muted)] opacity-35 select-none [writing-mode:vertical-rl]">
             {ribbonRight.map((r, i) => (
               <span key={i} className={`kinetic-ribbon-float ${i % 2 === 0 ? 'text-[var(--accent)]' : ''}`} style={{ animationDelay: `${i * -0.7}s` }}>
                 {r}
@@ -227,7 +228,7 @@ export default function KineticTypographyBg({
         )}
 
         {ribbonLeft.length > 0 && (
-          <div className="hidden xl:flex fixed left-6 top-1/3 flex-col items-center gap-6 font-mono text-[11px] font-bold tracking-[0.3em] text-[var(--muted)] opacity-40 select-none [writing-mode:vertical-rl]">
+          <div className="hidden xl:flex fixed left-6 top-1/3 flex-col items-center gap-6 font-mono text-[10px] font-semibold tracking-[0.28em] text-[var(--muted)] opacity-35 select-none [writing-mode:vertical-rl]">
             {ribbonLeft.map((r, i) => (
               <span key={i} className={`kinetic-ribbon-float ${i % 2 === 0 ? 'text-[var(--secondary)]' : ''}`} style={{ animationDelay: `${i * -0.7}s` }}>
                 {r}

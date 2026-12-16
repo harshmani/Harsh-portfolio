@@ -30,6 +30,7 @@ import { adminClient } from '@/lib/adminClient'
 import { estimateReadingMinutes } from '@/lib/readingTime'
 import { useAppSelector } from '@/store/hooks'
 import ReorderButtons from '@/components/admin/ReorderButtons'
+import MarkdownArticle from '@/components/MarkdownArticle'
 import type { EngineeringNote } from '@/types/content'
 
 export default function AdminNotesPage(): ReactElement {
@@ -40,6 +41,9 @@ export default function AdminNotesPage(): ReactElement {
   const [loading, setLoading] = useState(false)
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<EngineeringNote | null>(null)
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const [preview, setPreview] = useState<EngineeringNote | null>(null)
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop')
   const [form] = Form.useForm<EngineeringNote>()
 
   async function load() {
@@ -68,7 +72,7 @@ export default function AdminNotesPage(): ReactElement {
       tags: ['Architecture', 'TypeScript'],
       category: 'engineering',
       publishedAt: new Date().toISOString().slice(0, 10),
-      visible: true,
+      visible: false,
       featured: false,
       content: '## Problem\n\nDescribe the constraint.\n\n## Solution\n\n```ts\nconsole.log("hello")\n```',
     })
@@ -85,13 +89,13 @@ export default function AdminNotesPage(): ReactElement {
     setOpen(true)
   }
 
-  async function save() {
+  async function save(publishOverride?: boolean) {
     try {
       const values = await form.validateFields()
       const payload: EngineeringNote = {
         ...values,
         id: editing ? editing.id : (values.id || `note-${Date.now().toString(36)}`).trim(),
-        visible: values.visible !== false,
+        visible: publishOverride ?? values.visible !== false,
         tags: values.tags || [],
       }
 
@@ -246,9 +250,10 @@ export default function AdminNotesPage(): ReactElement {
         open={open}
         title={editing ? `Edit Note: ${editing.title}` : 'Write Engineering Note'}
         onCancel={() => setOpen(false)}
-        onOk={save}
+        onOk={() => save()}
         okText="Save Note"
         width={780}
+        footer={<Space><Button onClick={() => setOpen(false)}>Cancel</Button><Button onClick={() => { setPreview({ ...form.getFieldsValue(true), id: editing?.id || form.getFieldValue('id') } as EngineeringNote); setPreviewOpen(true) }}>Preview draft</Button><Button onClick={() => save(false)}>Save Draft</Button><Button onClick={() => save()}>Save Changes</Button><Button type="primary" onClick={() => save(true)}>Publish</Button></Space>}
       >
         <Form form={form} layout="vertical">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -288,7 +293,7 @@ export default function AdminNotesPage(): ReactElement {
             <Form.Item name="readingMinutes" label="Read Mins (Optional)">
               <InputNumber min={1} max={60} placeholder="Auto" style={{ width: '100%' }} />
             </Form.Item>
-            <Form.Item name="visible" label="Published" valuePropName="checked">
+            <Form.Item name="visible" label="Publish when saved" valuePropName="checked">
               <Switch />
             </Form.Item>
             <Form.Item name="featured" label="Featured" valuePropName="checked">
@@ -308,6 +313,20 @@ export default function AdminNotesPage(): ReactElement {
             <Input.TextArea rows={12} className="font-mono text-xs" />
           </Form.Item>
         </Form>
+      </Modal>
+
+      <Modal open={previewOpen} title={preview?.title || 'Note preview'} onCancel={() => setPreviewOpen(false)} footer={<Button onClick={() => setPreviewOpen(false)}>Close preview</Button>} width={820}>
+        <div className="mb-3 flex justify-end gap-2">
+          <Button type={previewDevice === 'desktop' ? 'primary' : 'default'} onClick={() => setPreviewDevice('desktop')}>Desktop</Button>
+          <Button type={previewDevice === 'mobile' ? 'primary' : 'default'} onClick={() => setPreviewDevice('mobile')}>Mobile</Button>
+        </div>
+        {preview && <div style={{ maxWidth: previewDevice === 'mobile' ? 390 : undefined }} className="mx-auto max-h-[65vh] overflow-y-auto rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4 sm:p-7">
+          <Tag color={preview.visible ? 'green' : 'gold'}>{preview.visible ? 'Will publish on save' : 'Draft — hidden from visitors'}</Tag>
+          <h1 className="mt-3 font-display text-2xl font-bold">{preview.title || 'Untitled note'}</h1>
+          {preview.subtitle && <p className="mt-2 text-[var(--text-secondary)]">{preview.subtitle}</p>}
+          <p className="my-3 font-mono text-xs text-[var(--muted)]">{estimateReadingMinutes(preview.content || '')} min read · {(preview.tags || []).join(' · ')}</p>
+          <MarkdownArticle content={preview.content || ''} />
+        </div>}
       </Modal>
     </div>
   )

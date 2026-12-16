@@ -70,7 +70,7 @@ function NovelCard({ novel, idx }: NovelCardProps): ReactElement {
             <div className="flex items-center gap-2.5">
               <div
                 className="h-8 w-2 rounded-full shrink-0"
-                style={{ background: novel.coverColor || '#e11d48' }}
+                style={{ background: novel.coverColor || 'var(--accent)' }}
               />
               <div>
                 <span
@@ -215,82 +215,84 @@ export default function NovelIdeas({
       className="portfolio-section relative overflow-hidden mx-auto max-w-6xl px-4 sm:px-6"
     >
       <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[600px] sm:h-[400px] rounded-full opacity-18"
-        style={{ background: 'radial-gradient(circle, var(--secondary-soft) 0%, transparent 70%)' }}
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[600px] sm:h-[400px] rounded-full opacity-45"
+        style={{ background: 'radial-gradient(circle, var(--wash-b) 0%, transparent 70%)' }}
       />
 
-      <div className="relative z-10">
-        <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
-      </div>
-
-      <div data-scroll-bar className="relative z-10 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-3 sm:p-3.5 shadow-xl">
-        <div className="relative flex-1 sm:max-w-md">
-          <Search
-            size={15}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search novels by title, synopsis, or author..."
-            className="anime-search-input text-base sm:text-sm"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[var(--muted)] hover:text-[var(--text)]"
-            >
-              CLEAR
-            </button>
-          )}
+      <div className="walkthrough-stage relative z-10 w-full">
+        <div>
+          <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={() => setGenreFilter('all')}
-            className={`anime-filter-chip text-[11px] sm:text-xs ${
-              genreFilter === 'all' ? 'anime-filter-chip--active' : ''
-            }`}
-          >
-            All ({list.length})
-          </button>
-          {allGenres.map((g) => (
+
+        <div data-scroll-bar className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-3 sm:p-3.5 shadow-xl">
+          <div className="relative flex-1 sm:max-w-md">
+            <Search
+              size={15}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
+            />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search novels by title, synopsis, or author..."
+              className="anime-search-input text-base sm:text-sm"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[var(--muted)] hover:text-[var(--text)]"
+              >
+                CLEAR
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
-              key={g}
               type="button"
-              onClick={() => setGenreFilter(g)}
+              onClick={() => setGenreFilter('all')}
               className={`anime-filter-chip text-[11px] sm:text-xs ${
-                genreFilter === g ? 'anime-filter-chip--active' : ''
+                genreFilter === 'all' ? 'anime-filter-chip--active' : ''
               }`}
             >
-              <span>{g}</span>
+              All ({list.length})
             </button>
-          ))}
+            {allGenres.map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setGenreFilter(g)}
+                className={`anime-filter-chip text-[11px] sm:text-xs ${
+                  genreFilter === g ? 'anime-filter-chip--active' : ''
+                }`}
+              >
+                <span>{g}</span>
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div className="relative z-10">
-        {filtered.length > 0 ? (
-          <div className="grid gap-5 grid-cols-1 md:grid-cols-2">
-            <AnimatePresence>
-              {filtered.map((novel, idx) => (
-                <NovelCard key={novel.id || novel.title} novel={novel} idx={idx} />
-              ))}
-            </AnimatePresence>
-          </div>
-        ) : (
-          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-10 text-center">
-            <BookOpen size={32} className="mx-auto mb-2.5 text-[var(--muted)] opacity-50" />
-            <p className="text-sm font-semibold text-[var(--text)]">
-              No manuscripts match this filter
-            </p>
-            <p className="text-xs text-[var(--muted)] mt-1">
-              Add novels from the admin panel or clear your search.
-            </p>
-          </div>
-        )}
+        <div>
+          {filtered.length > 0 ? (
+            <div className="grid gap-5 grid-cols-1 md:grid-cols-2">
+              <AnimatePresence>
+                {filtered.map((novel, idx) => (
+                  <NovelCard key={novel.id || novel.title} novel={novel} idx={idx} />
+                ))}
+              </AnimatePresence>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-10 text-center">
+              <BookOpen size={32} className="mx-auto mb-2.5 text-[var(--muted)] opacity-50" />
+              <p className="text-sm font-semibold text-[var(--text)]">
+                No manuscripts match this filter
+              </p>
+              <p className="text-xs text-[var(--muted)] mt-1">
+                Add novels from the admin panel or clear your search.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   )

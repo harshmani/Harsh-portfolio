@@ -10,7 +10,7 @@ export async function generateMetadata(context: {
   const { id } = await context.params
   try {
     const notes = await readThrough('notes')
-    const note = notes.find((n) => n.id === id)
+    const note = notes.find((n) => n.id === id && n.visible !== false)
     if (note) {
       return {
         title: `${note.title} — Engineering Notes`,
@@ -47,6 +47,15 @@ export default async function NoteDetailPage(context: {
           next: idx < visible.length - 1 ? visible[idx + 1] : null,
         }
       : undefined
+  const related = note
+    ? visible
+        .filter((candidate) => candidate.id !== note.id)
+        .map((candidate) => ({ note: candidate, score: (candidate.tags || []).filter((tag) => (note.tags || []).some((ownTag) => ownTag.toLowerCase() === tag.toLowerCase())).length }))
+        .filter((candidate) => candidate.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+        .map(({ note: candidate }) => candidate)
+    : []
 
-  return <NoteReaderClient note={note} adjacent={adjacent} />
+  return <NoteReaderClient note={note} adjacent={adjacent} related={related} />
 }

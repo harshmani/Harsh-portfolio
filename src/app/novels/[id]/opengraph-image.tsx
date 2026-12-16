@@ -47,9 +47,10 @@ export default async function NovelOgImage(context: {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '60px 68px',
-          background: 'linear-gradient(135deg, #07090e 0%, #151226 55%, #1c0f18 100%)',
-          color: '#f8fafc',
-          fontFamily: 'system-ui, sans-serif',
+          background: 'linear-gradient(155deg, #090D16 0%, #0E172A 60%, #13203A 100%)',
+          color: '#F7F6F1',
+          fontFamily: 'Georgia, serif',
+          border: '2px solid rgba(247, 246, 241, 0.22)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -58,32 +59,32 @@ export default async function NovelOgImage(context: {
               display: 'flex',
               padding: '8px 18px',
               borderRadius: '999px',
-              background: 'rgba(0,240,255,0.12)',
-              border: '1px solid rgba(0,240,255,0.4)',
-              color: '#00f0ff',
-              fontSize: '20px',
+              background: 'rgba(247, 246, 241, 0.12)',
+              border: '1px solid rgba(247, 246, 241, 0.38)',
+              color: '#F7F6F1',
+              fontSize: '19px',
               fontWeight: 700,
               letterSpacing: '0.08em',
             }}
           >
             {`NOVEL CODEX // ${status.toUpperCase()}`}
           </div>
-          <div style={{ display: 'flex', fontSize: '22px', color: '#cbd5e1', fontWeight: 600 }}>
+          <div style={{ display: 'flex', fontSize: '22px', color: '#BDD3FF', fontWeight: 600 }}>
             {chapterLabel}
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <div style={{ display: 'flex', fontSize: '22px', color: '#ff6b81', fontWeight: 700 }}>
+          <div style={{ display: 'flex', fontSize: '22px', color: '#BDD3FF', fontStyle: 'italic', fontWeight: 700 }}>
             {tagline.length > 80 ? `${tagline.slice(0, 77)}...` : tagline}
           </div>
           <div
             style={{
               display: 'flex',
               fontSize: '64px',
-              fontWeight: 900,
+              fontWeight: 800,
               lineHeight: 1.08,
-              color: '#ffffff',
+              color: '#FFFFFF',
             }}
           >
             {title}
@@ -92,7 +93,7 @@ export default async function NovelOgImage(context: {
             style={{
               display: 'flex',
               fontSize: '23px',
-              color: '#cbd5e1',
+              color: '#D6DFEE',
               lineHeight: 1.45,
               maxWidth: '980px',
             }}
@@ -106,7 +107,7 @@ export default async function NovelOgImage(context: {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderTop: '1px solid rgba(255,255,255,0.14)',
+            borderTop: '1px solid rgba(247, 246, 241, 0.18)',
             paddingTop: '24px',
           }}
         >
@@ -118,8 +119,9 @@ export default async function NovelOgImage(context: {
                   display: 'flex',
                   padding: '8px 16px',
                   borderRadius: '10px',
-                  background: 'rgba(255,255,255,0.08)',
-                  color: '#f1f5f9',
+                  background: 'rgba(247, 246, 241, 0.10)',
+                  border: '1px solid rgba(247, 246, 241, 0.24)',
+                  color: '#F7F6F1',
                   fontSize: '18px',
                   fontWeight: 600,
                 }}
@@ -128,7 +130,7 @@ export default async function NovelOgImage(context: {
               </div>
             ))}
           </div>
-          <div style={{ display: 'flex', fontSize: '22px', fontWeight: 700, color: '#a855f7' }}>
+          <div style={{ display: 'flex', fontSize: '22px', fontWeight: 700, color: '#BDD3FF' }}>
             {`Written by ${author}`}
           </div>
         </div>

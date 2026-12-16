@@ -1,7 +1,7 @@
 'use client'
 
 import { ReactElement } from 'react'
-import { Download, Sparkles } from 'lucide-react'
+import { Download, Feather } from 'lucide-react'
 
 interface TicketButtonProps {
   href?: string
@@ -16,11 +16,11 @@ export default function TicketButton({
 }: TicketButtonProps): ReactElement {
   return (
     <a href={href} className={`framer-btn-primary group ${className}`}>
-      <Download size={16} className="transition-transform group-hover:-translate-y-0.5" />
+      <Download size={15} className="transition-transform group-hover:-translate-y-0.5" />
       <span>{label}</span>
-      <Sparkles
-        size={14}
-        className="opacity-70 group-hover:opacity-100 group-hover:rotate-12 transition-all"
+      <Feather
+        size={13}
+        className="opacity-75 group-hover:opacity-100 group-hover:rotate-12 transition-all"
       />
     </a>
   )

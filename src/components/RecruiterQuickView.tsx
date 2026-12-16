@@ -24,13 +24,13 @@ export default function RecruiterQuickView({ open, onClose, content }: Recruiter
       <section role="dialog" aria-modal="true" aria-labelledby="recruiter-title" className="cosmic-modal mx-auto my-2 max-h-[calc(100dvh-1rem)] w-full max-w-5xl overflow-y-auto rounded-2xl p-4 text-[var(--text)] sm:my-8 sm:max-h-none sm:p-8">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] pb-5">
           <div className="min-w-0 flex-1"><p className="font-mono text-[10px] uppercase tracking-[.22em] text-[var(--accent)]">Recruiter quick view</p><h2 id="recruiter-title" className="mt-1 break-words font-display text-2xl font-bold sm:text-4xl">{profile?.name}</h2><p className="mt-1 text-sm text-[var(--text-secondary)]">{profile?.title}</p><p className="mt-3 max-w-2xl break-words text-sm leading-relaxed text-[var(--muted)]">{profile?.tagline || profile?.about}</p></div>
-          <button type="button" onClick={onClose} aria-label="Close recruiter view" className="rounded-lg p-2 text-[var(--muted)] hover:bg-white/10 hover:text-white"><X size={18}/></button>
+          <button type="button" onClick={onClose} aria-label="Close recruiter view" className="rounded-lg p-2 text-[var(--muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"><X size={18}/></button>
         </header>
         <div className="mt-5 flex flex-wrap gap-2 text-xs [&>a]:min-h-10 [&>a]:max-w-full [&>a]:break-all">
           {profile?.location && <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-2"><MapPin size={13}/>{profile.location}</span>}
           {getProfileEmails(profile).map((email) => <a key={email} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-2 hover:border-[var(--accent)]" href={`mailto:${email}`}><Mail size={13}/>{email}</a>)}
           {getProfilePhoneNumbers(profile).map((phone, index) => <a key={`${phone}-${index}`} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-2 hover:border-[var(--accent)]" href={`tel:${phone}`}><Phone size={13}/>{phone}</a>)}
-          <a className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-2 font-bold text-white" href="/api/resume"><ArrowDownToLine size={14}/>Download CV</a>
+          <a className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 py-2 font-bold text-[var(--on-accent)]" href="/api/resume"><ArrowDownToLine size={14}/>Download CV</a>
           <a className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-2 hover:border-[var(--accent)]" href="/resume">Live resume <ArrowUpRight size={13}/></a>
         </div>
         <div className="mt-6 grid gap-5 md:grid-cols-2">

@@ -7,6 +7,7 @@ import {
   DeleteOutlined,
   MailOutlined,
   ReloadOutlined,
+  StopOutlined,
 } from '@ant-design/icons'
 import { adminClient } from '@/lib/adminClient'
 import { useAppSelector } from '@/store/hooks'
@@ -17,6 +18,7 @@ export default function AdminMessagesPage(): ReactElement {
   const { message } = App.useApp()
   const [messages, setMessages] = useState<ContactMessage[]>([])
   const [loading, setLoading] = useState(true)
+  const [filter, setFilter] = useState<'all' | 'new' | 'handled' | 'spam'>('all')
 
   async function load() {
     setLoading(true)
@@ -36,15 +38,15 @@ export default function AdminMessagesPage(): ReactElement {
     load()
   }, [token])
 
-  async function toggleRead(item: ContactMessage) {
+  async function setStatus(item: ContactMessage, status: 'new' | 'handled' | 'spam') {
     try {
       const { data } = await adminClient(token).patch<{ messages: ContactMessage[] }>(
         `/api/admin/messages/${item.id}`,
-        { read: !item.read },
+        { status },
       )
       setMessages(data.messages || [])
     } catch {
-      message.error('Update failed')
+      message.error('Could not update message status')
     }
   }
 
@@ -60,7 +62,9 @@ export default function AdminMessagesPage(): ReactElement {
     }
   }
 
-  const unread = messages.filter((m) => !m.read).length
+  const getStatus = (m: ContactMessage) => m.status || (m.read ? 'handled' : 'new')
+  const unread = messages.filter((m) => getStatus(m) === 'new').length
+  const filteredMessages = filter === 'all' ? messages : messages.filter((m) => getStatus(m) === filter)
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -82,18 +86,28 @@ export default function AdminMessagesPage(): ReactElement {
         </Space>
       </div>
 
-      {messages.length === 0 && !loading ? (
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter messages">
+        {(['all', 'new', 'handled', 'spam'] as const).map((status) => (
+          <Button key={status} type={filter === status ? 'primary' : 'default'} onClick={() => setFilter(status)}>
+            {status === 'all' ? `All (${messages.length})` : `${status[0].toUpperCase()}${status.slice(1)} (${messages.filter((m) => getStatus(m) === status).length})`}
+          </Button>
+        ))}
+      </div>
+
+      {filteredMessages.length === 0 && !loading ? (
         <Card className="shadow-sm">
-          <Empty description="No visitor messages yet" />
+          <Empty description={messages.length ? `No ${filter} messages` : 'No visitor messages yet'} />
         </Card>
       ) : (
         <div className="space-y-4">
-          {messages.map((item) => (
+          {filteredMessages.map((item) => {
+            const status = getStatus(item)
+            return (
             <Card
               key={item.id}
               loading={loading}
               className={`shadow-sm border ${
-                !item.read ? 'border-[var(--accent)]' : 'border-[var(--line)]'
+                status === 'new' ? 'border-[var(--accent)]' : 'border-[var(--line)]'
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
@@ -102,7 +116,7 @@ export default function AdminMessagesPage(): ReactElement {
                     <Typography.Text strong style={{ fontSize: 15 }}>
                       {item.subject || 'Portfolio Inquiry'}
                     </Typography.Text>
-                    {!item.read ? <Tag color="red">New</Tag> : <Tag>Read</Tag>}
+                    <Tag color={status === 'new' ? 'red' : status === 'spam' ? 'orange' : 'green'}>{status}</Tag>
                   </div>
                   <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                     From <strong>{item.name}</strong> ({item.email}) ·{' '}
@@ -114,9 +128,12 @@ export default function AdminMessagesPage(): ReactElement {
                   <Button
                     size="small"
                     icon={<CheckOutlined />}
-                    onClick={() => toggleRead(item)}
+                    onClick={() => setStatus(item, status === 'new' ? 'handled' : 'new')}
                   >
-                    {item.read ? 'Mark Unread' : 'Mark Read'}
+                    {status === 'new' ? 'Mark Handled' : 'Mark New'}
+                  </Button>
+                  <Button size="small" icon={<StopOutlined />} onClick={() => setStatus(item, status === 'spam' ? 'new' : 'spam')}>
+                    {status === 'spam' ? 'Restore' : 'Spam'}
                   </Button>
                   <Popconfirm
                     title="Delete this message?"
@@ -133,7 +150,7 @@ export default function AdminMessagesPage(): ReactElement {
                 {item.message}
               </div>
             </Card>
-          ))}
+          )})}
         </div>
       )}
     </div>

@@ -5,6 +5,7 @@ import {
   Button,
   Form,
   Input,
+  InputNumber,
   Modal,
   Select,
   Space,
@@ -32,7 +33,7 @@ import {
 import { adminClient } from '@/lib/adminClient'
 import { useAppSelector } from '@/store/hooks'
 import ReorderButtons from '@/components/admin/ReorderButtons'
-import type { ProjectItem, ProjectModule } from '@/types/content'
+import type { Profile, ProjectItem, ProjectModule } from '@/types/content'
 
 type CustomRequestOption = Parameters<NonNullable<UploadProps['customRequest']>>[0]
 
@@ -40,6 +41,7 @@ interface ProjectFormValues {
   id?: string
   title: string
   subtitle?: string
+  role?: string
   projectType: string
   visible?: boolean
   description: string
@@ -55,7 +57,9 @@ interface ProjectFormValues {
   commentary?: string
   caseStudy?: {
     problem?: string
+    outcome?: string
     architecture?: string[]
+    tradeoffs?: string[]
     benchmarks?: Array<{ metric: string; value: string; note?: string }>
     gallery?: Array<{ url: string; caption?: string }>
   }
@@ -67,15 +71,23 @@ export default function AdminProjectsPage(): ReactElement {
   const [loading, setLoading] = useState<boolean>(false)
   const [uploading, setUploading] = useState<boolean>(false)
   const [open, setOpen] = useState<boolean>(false)
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const [preview, setPreview] = useState<ProjectFormValues | null>(null)
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'mobile'>('desktop')
   const [editing, setEditing] = useState<ProjectItem | null>(null)
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [presentationSaving, setPresentationSaving] = useState(false)
+  const [presentation, setPresentation] = useState({ initialVisibleCount: 6, showMoreButton: true })
   const [form] = Form.useForm<ProjectFormValues>()
   const { message } = App.useApp()
 
   async function load() {
     setLoading(true)
     try {
-      const { data } = await adminClient(token).get<{ projects?: ProjectItem[] }>('/api/admin/content')
+      const { data } = await adminClient(token).get<{ projects?: ProjectItem[]; profile?: Profile }>('/api/admin/content')
       setItems(data.projects || [])
+      setProfile(data.profile || null)
+      setPresentation({ initialVisibleCount: data.profile?.projectPresentation?.initialVisibleCount || 6, showMoreButton: data.profile?.projectPresentation?.showMoreButton ?? true })
     } catch {
       message.error('Could not load projects')
     } finally {
@@ -95,7 +107,7 @@ export default function AdminProjectsPage(): ReactElement {
       title: '',
       subtitle: '',
       projectType: 'company',
-      visible: true,
+      visible: false,
       description: '',
       tech: ['React.js', 'Node.js', 'SQL Server'],
       modules: [],
@@ -106,7 +118,9 @@ export default function AdminProjectsPage(): ReactElement {
       commentary: '',
       caseStudy: {
         problem: '',
+        outcome: '',
         architecture: [],
+        tradeoffs: [],
         benchmarks: [],
         gallery: [],
       },
@@ -127,7 +141,7 @@ export default function AdminProjectsPage(): ReactElement {
     setOpen(true)
   }
 
-  async function save() {
+  async function save(publishOverride?: boolean) {
     try {
       const values = await form.validateFields()
       const payload: ProjectItem = {
@@ -135,7 +149,7 @@ export default function AdminProjectsPage(): ReactElement {
         id: editing ? editing.id : values.id || crypto.randomUUID(),
         subtitle: values.subtitle || '',
         projectType: values.projectType || 'company',
-        visible: values.visible !== false,
+        visible: publishOverride ?? values.visible !== false,
         modules: (values.modules || [])
           .filter((m) => m && m.name?.trim())
           .map((m) => ({ name: m.name.trim(), detail: (m.detail || '').trim() })),
@@ -143,9 +157,11 @@ export default function AdminProjectsPage(): ReactElement {
         links: values.links || {},
         caseStudy: {
           problem: (values.caseStudy?.problem || '').trim(),
+          outcome: (values.caseStudy?.outcome || '').trim(),
           architecture: (values.caseStudy?.architecture || [])
             .map((a) => (a || '').trim())
             .filter(Boolean),
+          tradeoffs: (values.caseStudy?.tradeoffs || []).map((item) => (item || '').trim()).filter(Boolean),
           benchmarks: (values.caseStudy?.benchmarks || [])
             .filter((b) => b && (b.metric?.trim() || b.value?.trim()))
             .map((b) => ({
@@ -172,6 +188,21 @@ export default function AdminProjectsPage(): ReactElement {
       await load()
     } catch {
       message.error('Save failed. Check form fields.')
+    }
+  }
+
+  async function savePresentation() {
+    if (!profile) return
+    setPresentationSaving(true)
+    try {
+      const nextProfile: Profile = { ...profile, projectPresentation: { ...presentation, layout: 'grid', initialVisibleCount: Math.max(1, presentation.initialVisibleCount || 1) } }
+      await adminClient(token).put('/api/admin/profile', nextProfile)
+      setProfile(nextProfile)
+      message.success('Project gallery preferences saved')
+    } catch {
+      message.error('Could not save project gallery preferences')
+    } finally {
+      setPresentationSaving(false)
     }
   }
 
@@ -221,6 +252,20 @@ export default function AdminProjectsPage(): ReactElement {
           Add New Project
         </Button>
       </div>
+
+      <Card title="Public Project Gallery" className="mb-5" extra={<Button type="primary" onClick={savePresentation} loading={presentationSaving}>Save display settings</Button>}>
+        <div className="grid gap-4 sm:grid-cols-2 sm:items-end">
+          <div>
+            <Typography.Text strong>Cards shown before “Show all”</Typography.Text>
+            <InputNumber className="mt-2 w-full" min={1} max={30} value={presentation.initialVisibleCount} onChange={(initialVisibleCount) => setPresentation((current) => ({ ...current, initialVisibleCount: Number(initialVisibleCount || 1) }))} />
+          </div>
+          <div className="flex items-center gap-3 pb-1">
+            <Switch checked={presentation.showMoreButton} onChange={(showMoreButton) => setPresentation((current) => ({ ...current, showMoreButton }))} />
+            <Typography.Text>Show “Show all projects” button</Typography.Text>
+          </div>
+        </div>
+        <Typography.Paragraph type="secondary" className="mt-3 mb-0">Project cards use a consistent responsive grid. Set how many appear initially and let visitors expand the full list.</Typography.Paragraph>
+      </Card>
 
       <Card className="shadow-sm">
         <Table<ProjectItem>
@@ -330,11 +375,20 @@ export default function AdminProjectsPage(): ReactElement {
           </div>
         }
         open={open}
-        onOk={save}
+        onOk={() => save()}
         onCancel={() => setOpen(false)}
         width={760}
         okText="Save Project"
         destroyOnHidden
+        footer={
+          <Space>
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={() => { setPreview(form.getFieldsValue(true)); setPreviewOpen(true) }}>Preview draft</Button>
+            <Button onClick={() => save(false)}>Save Draft</Button>
+            <Button onClick={() => save()}>Save Changes</Button>
+            <Button type="primary" onClick={() => save(true)}>Publish</Button>
+          </Space>
+        }
       >
         <Form form={form} layout="vertical" className="pt-2">
           <Form.Item name="id" hidden>
@@ -354,6 +408,10 @@ export default function AdminProjectsPage(): ReactElement {
               <Input placeholder="e.g. Multi-camera surveillance with adaptive bitrate" />
             </Form.Item>
           </div>
+
+          <Form.Item name="role" label="Your role in this project">
+            <Input placeholder="e.g. Frontend and streaming integration" />
+          </Form.Item>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <Form.Item
@@ -537,6 +595,10 @@ export default function AdminProjectsPage(): ReactElement {
               />
             </Form.Item>
 
+            <Form.Item name={['caseStudy', 'outcome']} label="Outcome narrative">
+              <Input.TextArea rows={2} placeholder="What changed for users or the business? Add context to metrics where useful." />
+            </Form.Item>
+
             <div>
               <Typography.Text style={{ fontSize: '12px', display: 'block', marginBottom: '6px' }}>
                 Architecture Decisions
@@ -560,6 +622,23 @@ export default function AdminProjectsPage(): ReactElement {
                     <Button type="dashed" icon={<PlusOutlined />} onClick={() => add('')} block>
                       Add Architecture Decision
                     </Button>
+                  </div>
+                )}
+              </Form.List>
+            </div>
+
+            <div>
+              <Typography.Text style={{ fontSize: '12px', display: 'block', marginBottom: '6px' }}>Trade-offs &amp; Constraints</Typography.Text>
+              <Form.List name={['caseStudy', 'tradeoffs']}>
+                {(fields, { add, remove: rmTradeoff }) => (
+                  <div className="space-y-2">
+                    {fields.map((field) => (
+                      <div key={field.key} className="flex items-center gap-2">
+                        <Form.Item {...field} style={{ flex: 1, marginBottom: 0 }}><Input placeholder="e.g. Accepted a short refresh delay to simplify operations." /></Form.Item>
+                        <Button danger size="small" icon={<DeleteOutlined />} onClick={() => rmTradeoff(field.name)} />
+                      </div>
+                    ))}
+                    <Button type="dashed" icon={<PlusOutlined />} onClick={() => add('')} block>Add Trade-off</Button>
                   </div>
                 )}
               </Form.List>
@@ -624,7 +703,10 @@ export default function AdminProjectsPage(): ReactElement {
 
             <div>
               <Typography.Text style={{ fontSize: '12px', display: 'block', marginBottom: '6px' }}>
-                Screenshot &amp; Diagram Gallery
+                Sanitized Screenshot &amp; Architecture Diagram Gallery
+              </Typography.Text>
+              <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 8, fontSize: 11 }}>
+                Remove client names, credentials, personal data, and proprietary details before publishing company visuals.
               </Typography.Text>
               <Form.List name={['caseStudy', 'gallery']}>
                 {(fields, { add, remove: rmGal }) => (
@@ -672,6 +754,21 @@ export default function AdminProjectsPage(): ReactElement {
             </div>
           </div>
         </Form>
+      </Modal>
+
+      <Modal open={previewOpen} title="Project preview" onCancel={() => setPreviewOpen(false)} footer={<Button onClick={() => setPreviewOpen(false)}>Close preview</Button>} width={760}>
+        <div className="mb-3 flex justify-end gap-2"><Button type={previewDevice === 'desktop' ? 'primary' : 'default'} onClick={() => setPreviewDevice('desktop')}>Desktop</Button><Button type={previewDevice === 'mobile' ? 'primary' : 'default'} onClick={() => setPreviewDevice('mobile')}>Mobile</Button></div>
+        {preview && <div style={{ maxWidth: previewDevice === 'mobile' ? 390 : undefined }} className="mx-auto space-y-4 max-h-[65vh] overflow-y-auto pr-1">
+          <div><Tag color={preview.visible ? 'green' : 'gold'}>{preview.visible ? 'Will publish on save' : 'Draft — hidden from visitors'}</Tag><Typography.Title level={3}>{preview.title || 'Untitled project'}</Typography.Title><Typography.Text type="secondary">{preview.role || 'Role not specified'}{preview.subtitle ? ` · ${preview.subtitle}` : ''}</Typography.Text></div>
+          {preview.image && <img src={preview.image} alt="Project preview" className="max-h-64 w-full rounded-xl border border-[var(--line)] object-cover" />}
+          <section><Typography.Title level={5}>Overview</Typography.Title><Typography.Paragraph>{preview.description || 'No overview yet.'}</Typography.Paragraph></section>
+          {preview.caseStudy?.problem && <section><Typography.Title level={5}>Problem</Typography.Title><Typography.Paragraph>{preview.caseStudy.problem}</Typography.Paragraph></section>}
+          {preview.caseStudy?.outcome && <section><Typography.Title level={5}>Outcome</Typography.Title><Typography.Paragraph>{preview.caseStudy.outcome}</Typography.Paragraph></section>}
+          {!!preview.caseStudy?.architecture?.length && <section><Typography.Title level={5}>Architecture decisions</Typography.Title><ul>{preview.caseStudy.architecture.map((x, i) => <li key={i}>{x}</li>)}</ul></section>}
+          {!!preview.caseStudy?.tradeoffs?.length && <section><Typography.Title level={5}>Trade-offs</Typography.Title><ul>{preview.caseStudy.tradeoffs.map((x, i) => <li key={i}>{x}</li>)}</ul></section>}
+          {!!preview.caseStudy?.benchmarks?.length && <section><Typography.Title level={5}>Measured outcomes</Typography.Title><ul>{preview.caseStudy.benchmarks.map((x, i) => <li key={i}>{x.value} — {x.metric}{x.note ? ` (${x.note})` : ''}</li>)}</ul></section>}
+          <Typography.Text type="secondary">This preview reflects current content. Check the public case study after publishing for its final responsive layout.</Typography.Text>
+        </div>}
       </Modal>
     </div>
   )

@@ -206,7 +206,7 @@ export async function getPublicContent(): Promise<PublicContent> {
 }
 
 export async function recordAnalyticsEvent(
-  type: 'view' | 'resume' | 'novel' | 'project',
+  type: 'view' | 'resume' | 'novel' | 'project' | 'project_detail' | 'contact',
   id?: string,
 ): Promise<AnalyticsData> {
   const current = { ...DEFAULT_ANALYTICS, ...(await readThrough('analytics') || {}) }
@@ -214,6 +214,8 @@ export async function recordAnalyticsEvent(
   if (type === 'resume') current.resumeDownloads += 1
   if (type === 'novel' && id) current.novelReads = { ...current.novelReads, [id]: (current.novelReads?.[id] || 0) + 1 }
   if (type === 'project' && id) current.projectClicks = { ...current.projectClicks, [id]: (current.projectClicks?.[id] || 0) + 1 }
+  if (type === 'project_detail') current.projectDetailViews = (current.projectDetailViews || 0) + 1
+  if (type === 'contact') current.contactSubmissions = (current.contactSubmissions || 0) + 1
   current.updatedAt = new Date().toISOString()
   await writeThrough('analytics', current)
   return current

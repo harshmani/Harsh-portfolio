@@ -28,9 +28,9 @@ export default function ThemeToggle(): ReactElement {
       <button
         type="button"
         onClick={() => dispatch(toggleTheme())}
-        aria-label={isNight ? 'Switch to Daybreak mode' : 'Switch to Moonlit mode'}
-        title={isNight ? 'Daybreak mode' : 'Moonlit mode'}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all hover:scale-110"
+        aria-label={isNight ? 'Switch to White Paper & Blue Ink mode' : 'Switch to Dark Paper & White Ink mode'}
+        title={isNight ? 'White Paper · Blue Ink' : 'Dark Paper · White Ink'}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all hover:scale-105"
         style={{ borderColor: 'var(--line)', background: 'var(--surface)', color: 'var(--text)' }}
       >
         {mounted ? (isNight ? <Sun size={15} /> : <Moon size={15} />) : <Sun size={15} className="opacity-0" />}

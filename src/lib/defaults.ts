@@ -55,6 +55,8 @@ export const DEFAULT_ANALYTICS: AnalyticsData = {
   resumeDownloads: 0,
   novelReads: {},
   projectClicks: {},
+  projectDetailViews: 0,
+  contactSubmissions: 0,
   updatedAt: '',
 }
 

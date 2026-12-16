@@ -8,12 +8,12 @@ import { ThemeConfig } from '@/types/content'
 import './globals.css'
 
 const GOOGLE_FONTS_HREF =
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap'
+  'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap'
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#05070D' },
-    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
+    { media: '(prefers-color-scheme: dark)', color: '#090D16' },
+    { media: '(prefers-color-scheme: light)', color: '#F9F1E6' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -77,6 +77,13 @@ export async function generateMetadata(): Promise<Metadata> {
 function buildHeadInitScript(tc?: ThemeConfig): string {
   const startH = typeof tc?.nightStartHour === 'number' ? tc.nightStartHour : 19
   const endH = typeof tc?.nightEndHour === 'number' ? tc.nightEndHour : 8
+  const defaultPaletteHex = new Set([
+    '#e11d48', '#0284c7', '#7c3aed', '#7542ff', '#3b82f6', '#22d3ee',
+    '#8b5cf6', '#ff2d55', '#00f0ff', '#a855f7', '#ff4d57', '#d61f26',
+    '#1243c4', '#1d5ce0', '#27347a', '#234b90', '#385faa', '#16336b',
+  ])
+  const isCustomHex = (hex?: string) =>
+    Boolean(hex && hex.startsWith('#') && !defaultPaletteHex.has(hex.trim().toLowerCase()))
   const hexRgba = (hex: string | undefined, alpha: number) => {
     if (!hex || !hex.startsWith('#')) return ''
     const c = hex.replace('#', '')
@@ -86,18 +93,18 @@ function buildHeadInitScript(tc?: ThemeConfig): string {
     return `rgba(${r}, ${g}, ${b}, ${alpha})`
   }
   const colorVars: Array<[string, string]> = []
-  if (tc?.accentColor) {
-    colorVars.push(['--accent', tc.accentColor])
-    colorVars.push(['--accent-soft', hexRgba(tc.accentColor, 0.15)])
-    colorVars.push(['--accent-glow', hexRgba(tc.accentColor, 0.35)])
+  if (isCustomHex(tc?.accentColor)) {
+    colorVars.push(['--accent', tc!.accentColor])
+    colorVars.push(['--accent-soft', hexRgba(tc!.accentColor, 0.12)])
+    colorVars.push(['--accent-glow', hexRgba(tc!.accentColor, 0.30)])
   }
-  if (tc?.secondaryColor) {
-    colorVars.push(['--secondary', tc.secondaryColor])
-    colorVars.push(['--secondary-soft', hexRgba(tc.secondaryColor, 0.15)])
+  if (isCustomHex(tc?.secondaryColor)) {
+    colorVars.push(['--secondary', tc!.secondaryColor])
+    colorVars.push(['--secondary-soft', hexRgba(tc!.secondaryColor, 0.12)])
   }
-  if (tc?.tertiaryColor) {
-    colorVars.push(['--tertiary', tc.tertiaryColor])
-    colorVars.push(['--tertiary-soft', hexRgba(tc.tertiaryColor, 0.15)])
+  if (isCustomHex(tc?.tertiaryColor)) {
+    colorVars.push(['--tertiary', tc!.tertiaryColor])
+    colorVars.push(['--tertiary-soft', hexRgba(tc!.tertiaryColor, 0.12)])
   }
 
   return `
@@ -111,9 +118,12 @@ function buildHeadInitScript(tc?: ThemeConfig): string {
     var isNight = start > end ? (h >= start || h < end) : (h >= start && h < end);
     var theme = override === 'night' || override === 'daybreak' ? override : (isNight ? 'night' : 'daybreak');
     root.setAttribute('data-theme', theme);
-    var vars = ${JSON.stringify(colorVars)};
-    for (var i = 0; i < vars.length; i++) {
-      if (vars[i][1]) root.style.setProperty(vars[i][0], vars[i][1]);
+    root.setAttribute('data-type-style', '${tc?.typographyStyle === 'modern' ? 'modern' : 'editorial'}');
+    if (theme === 'daybreak') {
+      var vars = ${JSON.stringify(colorVars)};
+      for (var i = 0; i < vars.length; i++) {
+        if (vars[i][1]) root.style.setProperty(vars[i][0], vars[i][1]);
+      }
     }
     var l = document.createElement('link');
     l.rel = 'stylesheet';

@@ -110,11 +110,12 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
       className="portfolio-section relative overflow-hidden mx-auto max-w-6xl px-4 sm:px-6"
     >
       <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[780px] sm:h-[480px] rounded-full opacity-20"
-        style={{ background: 'radial-gradient(circle, var(--accent-soft) 0%, transparent 70%)' }}
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[320px] w-full max-w-[780px] sm:h-[480px] rounded-full opacity-45"
+        style={{ background: 'radial-gradient(circle, var(--wash-a) 0%, transparent 70%)' }}
       />
 
-      <div className="watchlist-heading mb-6 relative z-10">
+      <div className="walkthrough-stage w-full relative z-10">
+        <div className="watchlist-heading mb-6 relative z-10">
         <TitleCard
           className="mb-0"
           eyebrow={h.eyebrow}
@@ -229,6 +230,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                             alt={show.title}
                             className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.04]"
                             loading="lazy"
+                            decoding="async"
                           />
                         </div>
                       ) : null}
@@ -373,6 +375,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
           </div>
         </div>
       )}
+      </div>
 
       {/* Anime Detail Modal */}
       <AnimatePresence>
@@ -437,6 +440,8 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                     src={selectedAnime.poster}
                     alt={selectedAnime.title}
                     className="w-full max-h-64 object-cover"
+                    loading="lazy"
+                    decoding="async"
                   />
                 </div>
               )}

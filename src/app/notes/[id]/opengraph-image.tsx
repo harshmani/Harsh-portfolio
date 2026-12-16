@@ -39,9 +39,10 @@ export default async function NoteOgImage(context: {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '60px 68px',
-          background: 'linear-gradient(135deg, #07090e 0%, #0f172a 60%, #1b0f1b 100%)',
-          color: '#f8fafc',
-          fontFamily: 'system-ui, sans-serif',
+          background: 'linear-gradient(155deg, #F9F1E6 0%, #F2E8D9 65%, #E7EEF8 100%)',
+          color: '#0F2557',
+          fontFamily: 'Georgia, serif',
+          border: '2px solid rgba(35, 75, 144, 0.25)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -50,16 +51,16 @@ export default async function NoteOgImage(context: {
               display: 'flex',
               padding: '8px 18px',
               borderRadius: '999px',
-              background: 'rgba(255,45,85,0.14)',
-              border: '1px solid rgba(255,45,85,0.45)',
-              color: '#ff6b81',
-              fontSize: '20px',
+              background: 'rgba(35, 75, 144, 0.10)',
+              border: '1px solid rgba(35, 75, 144, 0.35)',
+              color: '#234B90',
+              fontSize: '19px',
               fontWeight: 700,
             }}
           >
             ENGINEERING NOTE // HARSH.DEV
           </div>
-          <div style={{ display: 'flex', fontSize: '20px', color: '#00f0ff', fontWeight: 700 }}>
+          <div style={{ display: 'flex', fontSize: '20px', color: '#385FAA', fontWeight: 700 }}>
             {`${mins} min read`}
           </div>
         </div>
@@ -69,14 +70,14 @@ export default async function NoteOgImage(context: {
             style={{
               display: 'flex',
               fontSize: '56px',
-              fontWeight: 900,
+              fontWeight: 800,
               lineHeight: 1.08,
-              color: '#ffffff',
+              color: '#0F2557',
             }}
           >
             {title}
           </div>
-          <div style={{ display: 'flex', fontSize: '24px', color: '#cbd5e1', lineHeight: 1.45 }}>
+          <div style={{ display: 'flex', fontSize: '24px', color: '#1E3F7D', lineHeight: 1.45 }}>
             {subtitle.length > 150 ? `${subtitle.slice(0, 147)}...` : subtitle}
           </div>
         </div>
@@ -85,7 +86,7 @@ export default async function NoteOgImage(context: {
           style={{
             display: 'flex',
             gap: '12px',
-            borderTop: '1px solid rgba(255,255,255,0.14)',
+            borderTop: '1px solid rgba(35, 75, 144, 0.22)',
             paddingTop: '24px',
           }}
         >
@@ -96,9 +97,9 @@ export default async function NoteOgImage(context: {
                 display: 'flex',
                 padding: '8px 16px',
                 borderRadius: '10px',
-                background: 'rgba(0,240,255,0.1)',
-                border: '1px solid rgba(0,240,255,0.28)',
-                color: '#e2e8f0',
+                background: 'rgba(35, 75, 144, 0.08)',
+                border: '1px solid rgba(35, 75, 144, 0.28)',
+                color: '#0F2557',
                 fontSize: '18px',
                 fontWeight: 600,
               }}

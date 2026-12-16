@@ -23,10 +23,21 @@ function hexToRgba(hex?: string, alpha = 1): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
+const DEFAULT_PALETTE_HEX = new Set([
+  '#e11d48', '#0284c7', '#7c3aed', '#7542ff', '#3b82f6', '#22d3ee',
+  '#8b5cf6', '#ff2d55', '#00f0ff', '#a855f7', '#ff4d57', '#d61f26',
+  '#1243c4', '#1d5ce0', '#27347a', '#234b90', '#385faa', '#16336b',
+])
+
+function isCustomHex(hex?: string): hex is string {
+  return Boolean(hex && typeof hex === 'string' && hex.startsWith('#') && !DEFAULT_PALETTE_HEX.has(hex.trim().toLowerCase()))
+}
+
 function ThemeConfigBridge({ children }: { children: ReactNode }) {
   const dispatch = useAppDispatch()
   const profile = useAppSelector((s) => s.content.profile)
   const contentStatus = useAppSelector((s) => s.content.status)
+  const mode = useAppSelector((s) => s.theme.mode)
   const themeConfig = profile?.themeConfig
 
   useEffect(() => {
@@ -69,26 +80,46 @@ function ThemeConfigBridge({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!themeConfig) return
     const root = document.documentElement
+    root.setAttribute('data-type-style', themeConfig.typographyStyle || 'editorial')
     root.setAttribute('data-aurora', themeConfig.enableAurora === false ? 'off' : 'on')
-    if (themeConfig.auroraColor) {
-      root.style.setProperty('--aurora-glow', hexToRgba(themeConfig.auroraColor, 0.18))
+
+    const clearInlineThemeVars = () => {
+      root.style.removeProperty('--aurora-glow')
+      root.style.removeProperty('--cursor-color')
+      root.style.removeProperty('--cursor-hover-color')
+      root.style.removeProperty('--accent')
+      root.style.removeProperty('--accent-soft')
+      root.style.removeProperty('--accent-glow')
+      root.style.removeProperty('--secondary')
+      root.style.removeProperty('--secondary-soft')
+      root.style.removeProperty('--tertiary')
+      root.style.removeProperty('--tertiary-soft')
     }
-    if (themeConfig.cursorColor) root.style.setProperty('--cursor-color', themeConfig.cursorColor)
-    if (themeConfig.cursorHoverColor) root.style.setProperty('--cursor-hover-color', themeConfig.cursorHoverColor)
-    if (themeConfig.accentColor) {
+
+    clearInlineThemeVars()
+
+    // Dark paper mode preserves luminous white ink; custom ink accents only apply on white paper.
+    if (mode !== 'daybreak') return
+
+    if (isCustomHex(themeConfig.auroraColor)) {
+      root.style.setProperty('--aurora-glow', hexToRgba(themeConfig.auroraColor, 0.12))
+    }
+    if (isCustomHex(themeConfig.cursorColor)) root.style.setProperty('--cursor-color', themeConfig.cursorColor)
+    if (isCustomHex(themeConfig.cursorHoverColor)) root.style.setProperty('--cursor-hover-color', themeConfig.cursorHoverColor)
+    if (isCustomHex(themeConfig.accentColor)) {
       root.style.setProperty('--accent', themeConfig.accentColor)
-      root.style.setProperty('--accent-soft', hexToRgba(themeConfig.accentColor, 0.15))
-      root.style.setProperty('--accent-glow', hexToRgba(themeConfig.accentColor, 0.35))
+      root.style.setProperty('--accent-soft', hexToRgba(themeConfig.accentColor, 0.12))
+      root.style.setProperty('--accent-glow', hexToRgba(themeConfig.accentColor, 0.30))
     }
-    if (themeConfig.secondaryColor) {
+    if (isCustomHex(themeConfig.secondaryColor)) {
       root.style.setProperty('--secondary', themeConfig.secondaryColor)
-      root.style.setProperty('--secondary-soft', hexToRgba(themeConfig.secondaryColor, 0.15))
+      root.style.setProperty('--secondary-soft', hexToRgba(themeConfig.secondaryColor, 0.12))
     }
-    if (themeConfig.tertiaryColor) {
+    if (isCustomHex(themeConfig.tertiaryColor)) {
       root.style.setProperty('--tertiary', themeConfig.tertiaryColor)
-      root.style.setProperty('--tertiary-soft', hexToRgba(themeConfig.tertiaryColor, 0.15))
+      root.style.setProperty('--tertiary-soft', hexToRgba(themeConfig.tertiaryColor, 0.12))
     }
-  }, [themeConfig])
+  }, [themeConfig, mode])
 
   return (
     <SiteToastProvider>

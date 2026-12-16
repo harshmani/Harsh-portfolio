@@ -50,15 +50,15 @@ function highlightLine(line: string): ReactNode[] {
       parts.push(line.slice(lastIdx, m.index))
     }
     const tok = m[0]
-    let cls = 'text-slate-100'
+    let cls = 'text-[var(--code-text)]'
     if (tok.startsWith('//') || tok.startsWith('--') || tok.startsWith('#')) {
-      cls = 'text-slate-400 italic'
+      cls = 'text-[var(--code-muted)] italic'
     } else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith('`')) {
-      cls = 'text-emerald-300'
+      cls = 'text-[var(--secondary)]'
     } else if (/^\d/.test(tok)) {
-      cls = 'text-amber-300'
+      cls = 'text-[var(--tertiary)] font-medium'
     } else {
-      cls = 'text-rose-300 font-semibold'
+      cls = 'text-[var(--accent)] font-semibold'
     }
     parts.push(
       <span key={`${m.index}-${tok}`} className={cls}>
@@ -85,18 +85,31 @@ function CodeBlock({ lang, code }: { lang: string; code: string }): ReactElement
   }
 
   return (
-    <div className="my-5 overflow-hidden rounded-xl border border-slate-700/70 bg-[#0b101b] text-slate-100 shadow-lg">
-      <div className="flex items-center justify-between border-b border-slate-800 bg-[#0f1625] px-3.5 py-2 text-xs font-mono">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-cyan-300 uppercase">
+    <div
+      className="my-5 overflow-hidden rounded-xl border shadow-sm"
+      style={{
+        borderColor: 'var(--code-border)',
+        background: 'var(--code-bg)',
+        color: 'var(--code-text)',
+      }}
+    >
+      <div
+        className="flex items-center justify-between border-b px-3.5 py-2 text-xs font-mono"
+        style={{
+          borderColor: 'var(--code-border)',
+          background: 'var(--code-header)',
+        }}
+      >
+        <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent)] uppercase">
           <Terminal size={12} />
           {lang || 'code'}
         </span>
         <button
           type="button"
           onClick={copy}
-          className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[11px] text-slate-200 hover:border-rose-400 hover:text-white transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1 rounded-md border border-[var(--line)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text)] hover:border-[var(--accent)] transition-colors cursor-pointer"
         >
-          {copied ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
+          {copied ? <Check size={11} className="text-[var(--accent)]" /> : <Copy size={11} />}
           <span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
@@ -105,10 +118,10 @@ function CodeBlock({ lang, code }: { lang: string; code: string }): ReactElement
           <tbody>
             {lines.map((line, idx) => (
               <tr key={idx}>
-                <td className="select-none pr-3 text-right text-slate-500 w-7 align-top">
+                <td className="select-none pr-3 text-right text-[var(--code-muted)] w-7 align-top">
                   {idx + 1}
                 </td>
-                <td className="whitespace-pre text-slate-100">{highlightLine(line)}</td>
+                <td className="whitespace-pre text-[var(--code-text)]">{highlightLine(line)}</td>
               </tr>
             ))}
           </tbody>

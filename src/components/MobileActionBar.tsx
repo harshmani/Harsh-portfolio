@@ -241,7 +241,7 @@ export default function MobileActionBar({
 
           <a
             href="/api/resume"
-            className="mobile-action-bar__button inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-2 py-1.5 text-[11px] font-semibold text-white no-underline"
+            className="mobile-action-bar__button inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-2 py-1.5 text-[11px] font-semibold text-[var(--on-accent)] no-underline"
             aria-label="Download CV"
           >
             <Download size={13} className="shrink-0" />

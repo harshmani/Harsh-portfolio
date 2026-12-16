@@ -8,18 +8,21 @@ import { setContent } from '@/store/features/contentSlice'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import FilmStrip from '@/components/FilmStrip'
+import LineAndWashBackdrop from '@/components/LineAndWashBackdrop'
+import WaterSurfaceInteraction from '@/components/WaterSurfaceInteraction'
 import KineticTypographyBg from '@/components/KineticTypographyBg'
 import SectionProgressRail from '@/components/SectionProgressRail'
 import MobileActionBar from '@/components/MobileActionBar'
 import DeveloperTerminal from '@/components/DeveloperTerminal'
 import RecruiterQuickView from '@/components/RecruiterQuickView'
 import PortfolioScrollEffects from '@/components/PortfolioScrollEffects'
+import WalkthroughController from '@/components/WalkthroughController'
 import { smoothScrollTo } from '@/lib/smoothScroll'
 
 const CommandPalette = dynamic(() => import('@/components/CommandPalette'), {
   ssr: false,
 })
-const CosmicShaderBackdrop = dynamic(() => import('@/components/CosmicShaderBackdrop'), {
+const SiteArchitecture3DBg = dynamic(() => import('@/components/SiteArchitecture3DBg'), {
   ssr: false,
 })
 import Hero from '@/components/Hero'
@@ -33,8 +36,7 @@ import NotesSection from '@/components/NotesSection'
 import LearningSection from '@/components/LearningSection'
 import NovelIdeas from '@/components/NovelIdeas'
 import Contact from '@/components/Contact'
-import AsteroidDodger from '@/components/AsteroidDodger'
-import { DEFAULT_SECTION_HEADINGS, DEFAULT_SECTION_ORDER, DEFAULT_SECTION_VISIBILITY, mergeSectionOrder } from '@/lib/defaults'
+import { DEFAULT_SECTION_HEADINGS, DEFAULT_SECTION_VISIBILITY, mergeSectionOrder } from '@/lib/defaults'
 import { PublicContent, ReorderableSectionKey } from '@/types/content'
 
 interface HomeClientProps {
@@ -47,6 +49,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
   const [selectedTech, setSelectedTech] = useState<string | null>(null)
   const [terminalOpen, setTerminalOpen] = useState(false)
   const [recruiterOpen, setRecruiterOpen] = useState(false)
+  const [walkthroughOpen, setWalkthroughOpen] = useState(false)
 
   useEffect(() => {
     dispatch(setContent(initialContent))
@@ -87,6 +90,10 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
   const learningNotes = (content.notes || []).filter(
     (note) => note.category === 'learning' && note.visible !== false,
   )
+  const visibleStandardNotes = (content.notes || []).filter(
+    (note) => note.visible !== false && note.category !== 'learning',
+  )
+  const visibleNovels = (content.novels || []).filter((n) => n.visible !== false)
   const sv = content.profile?.sectionVisibility
   const sh = content.profile?.sectionHeadings
 
@@ -175,6 +182,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
             <FilmStrip label={strip} />
             <Projects
               items={content.projects}
+              presentation={content.profile?.projectPresentation}
               heading={sh?.projects}
               externalFilter={selectedTech}
               onClearExternalFilter={() => setSelectedTech(null)}
@@ -209,16 +217,43 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
   }
 
   return (
-    <div className="min-h-screen relative selection:bg-[var(--accent-glow)] selection:text-white">
-      <CosmicShaderBackdrop />
+    <div className="min-h-screen relative selection:bg-[var(--accent)] selection:text-[var(--on-accent)]">
+      {/* Cotton rag paper grain & corner registration marks */}
+      <LineAndWashBackdrop />
+      {/* Pointer-following refraction is disabled automatically for Calm/reduced motion. */}
+      <WaterSurfaceInteraction
+        enabled={content.profile?.themeConfig?.enableWaterRipple !== false}
+        strength={content.profile?.themeConfig?.waterRippleStrength ?? 18}
+      />
+      {/* 3D Pen-and-Ink architectural rotunda on Hero load, extending into full-site scroll corridor */}
+      <SiteArchitecture3DBg />
+      {/* Subtle engraved letterpress background typography */}
       <KineticTypographyBg profile={content.profile} />
       <PortfolioScrollEffects />
 
-      <Header profile={navigationProfile} onOpenPalette={() => setPaletteOpen(true)} />
-      <SectionProgressRail profile={navigationProfile} />
+      <Header
+        profile={navigationProfile}
+        onOpenPalette={() => setPaletteOpen(true)}
+        walkthroughOpen={walkthroughOpen}
+        onToggleWalkthrough={() => setWalkthroughOpen((v) => !v)}
+      />
+      <SectionProgressRail
+        profile={navigationProfile}
+        walkthroughOpen={walkthroughOpen}
+        onToggleWalkthrough={() => setWalkthroughOpen((v) => !v)}
+      />
       <MobileActionBar
         profile={navigationProfile}
         onOpenPalette={() => setPaletteOpen(true)}
+      />
+
+      <WalkthroughController
+        open={walkthroughOpen}
+        onClose={() => setWalkthroughOpen(false)}
+        profile={navigationProfile}
+        hasLearning={learningNotes.length > 0}
+        hasNotes={visibleStandardNotes.length > 0}
+        hasNovels={visibleNovels.length > 0}
       />
 
       <CommandPalette
@@ -229,10 +264,16 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
       <DeveloperTerminal open={terminalOpen} onClose={() => setTerminalOpen(false)} content={content} />
       <RecruiterQuickView open={recruiterOpen} onClose={() => setRecruiterOpen(false)} content={content} />
 
-      <main>
-        {show.hero && <Hero profile={content.profile} onOpenTerminal={() => setTerminalOpen(true)} onOpenRecruiterView={() => setRecruiterOpen(true)} />}
+      <main className="cosmic-flight-stage relative z-10">
+        {show.hero && (
+          <Hero
+            profile={content.profile}
+            onOpenTerminal={() => setTerminalOpen(true)}
+            onOpenRecruiterView={() => setRecruiterOpen(true)}
+            onOpenWalkthrough={() => setWalkthroughOpen(true)}
+          />
+        )}
         {orderedSections.map(renderSection)}
-        <AsteroidDodger />
       </main>
 
       <Footer profile={content.profile} />

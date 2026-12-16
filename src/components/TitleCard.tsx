@@ -1,7 +1,7 @@
 'use client'
 
 import { ReactElement, useRef } from 'react'
-import { Sparkles } from 'lucide-react'
+import { Feather } from 'lucide-react'
 import { gsap, registerGsapMotion, SplitText, useGSAP } from '@/lib/gsapMotion'
 import { useAppSelector } from '@/store/hooks'
 
@@ -109,12 +109,12 @@ export default function TitleCard({
       {eyebrow ? (
         <div className="mb-2 sm:mb-2.5 flex items-center gap-2" data-title-detail>
           <div className="anime-badge max-w-full">
-            <Sparkles size={11} className="text-[var(--accent)] shrink-0" />
+            <Feather size={11} className="text-[var(--accent)] shrink-0" />
             <span className="truncate">{eyebrow}</span>
           </div>
         </div>
       ) : null}
-      <h2 className="font-display text-xl min-[400px]:text-2xl sm:text-3xl lg:text-[2.25rem] font-bold tracking-tight leading-[1.15] text-[var(--text)]">
+      <h2 className="font-display text-2xl min-[400px]:text-[1.7rem] sm:text-3xl lg:text-[2.45rem] font-semibold tracking-tight leading-[1.12] text-[var(--text)]">
         {title}
       </h2>
       {kicker ? (
@@ -122,11 +122,34 @@ export default function TitleCard({
           {kicker}
         </p>
       ) : null}
+
+      {/* Hand-drawn pen-and-ink line + watercolor wash underline */}
       <div
         data-title-detail
         data-title-bar
-        className="mt-3 h-[2px] w-14 bg-gradient-to-r from-[var(--accent)] via-[var(--secondary)] to-transparent rounded-full"
-      />
+        className="relative mt-3.5 h-3 w-36 overflow-visible"
+        aria-hidden="true"
+      >
+        <div
+          className="absolute left-0 top-1 h-2 w-28 rounded-full blur-[5px] opacity-65"
+          style={{ background: 'linear-gradient(90deg, var(--wash-a), var(--wash-b), transparent)' }}
+        />
+        <svg viewBox="0 0 144 10" fill="none" className="relative h-2.5 w-full">
+          <path
+            d="M1 5.5 Q38 2.2 76 5.2 T142 4.5"
+            stroke="var(--accent)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          <path
+            d="M4 7.8 Q44 6.2 94 7.4"
+            stroke="var(--secondary)"
+            strokeWidth="0.9"
+            strokeOpacity="0.6"
+            strokeLinecap="round"
+          />
+        </svg>
+      </div>
     </div>
   )
 }

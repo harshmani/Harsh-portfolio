@@ -1,12 +1,15 @@
 'use client'
 
 import { useEffect, useMemo, useState, ReactElement } from 'react'
+import { ZoomIn } from 'lucide-react'
 import { DEFAULT_SECTION_ORDER, mergeSectionOrder } from '@/lib/defaults'
 import { Profile, ReorderableSectionKey } from '@/types/content'
 import { smoothScrollTo } from '@/lib/smoothScroll'
 
 interface SectionProgressRailProps {
   profile?: Profile | null
+  walkthroughOpen?: boolean
+  onToggleWalkthrough?: () => void
 }
 
 const LABELS: Record<ReorderableSectionKey, string> = {
@@ -23,6 +26,8 @@ const LABELS: Record<ReorderableSectionKey, string> = {
 
 export default function SectionProgressRail({
   profile,
+  walkthroughOpen = false,
+  onToggleWalkthrough,
 }: SectionProgressRailProps): ReactElement | null {
   const [active, setActive] = useState<string>('top')
   const sv = profile?.sectionVisibility
@@ -116,13 +121,30 @@ export default function SectionProgressRail({
             <span
               className={`h-2 rounded-full transition-all ${
                 isActive
-                  ? 'w-4 bg-[var(--accent)] shadow-[0_0_8px_var(--accent-glow)]'
+                  ? 'w-4 bg-[var(--accent)]'
                   : 'w-2 bg-[var(--line)] group-hover:bg-[var(--secondary)]'
               }`}
             />
           </button>
         )
       })}
+
+      {onToggleWalkthrough && (
+        <button
+          type="button"
+          onClick={onToggleWalkthrough}
+          aria-pressed={walkthroughOpen}
+          title="Walkthrough Zoom Tour"
+          aria-label="Toggle walkthrough zoom tour"
+          className={`mt-1 flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
+            walkthroughOpen
+              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
+              : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+          }`}
+        >
+          <ZoomIn size={13} />
+        </button>
+      )}
     </aside>
   )
 }

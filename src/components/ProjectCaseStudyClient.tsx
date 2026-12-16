@@ -144,7 +144,11 @@ export default function ProjectCaseStudyClient({
                 <img
                   src={project.image}
                   alt={project.title}
+                  data-manga-art="true"
+                  data-theme-art={/\.svg(?:[?#]|$)/i.test(project.image) ? 'vector' : undefined}
                   className="w-full max-h-[420px] object-cover"
+                  fetchPriority="high"
+                  decoding="async"
                 />
               </div>
             ) : (
@@ -196,6 +200,13 @@ export default function ProjectCaseStudyClient({
 
         <ProjectArchitectureMap project={project} />
 
+        {project.role && (
+          <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[var(--secondary)]">My Role</p>
+            <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)]">{project.role}</p>
+          </section>
+        )}
+
         {/* Problem Statement */}
         {cs.problem && (
           <section className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-7">
@@ -208,6 +219,13 @@ export default function ProjectCaseStudyClient({
             <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
               {cs.problem}
             </p>
+          </section>
+        )}
+
+        {cs.outcome && (
+          <section id="project-outcome" className="rounded-2xl border border-[var(--line-glow)] bg-[var(--accent-soft)] p-4 sm:p-6">
+            <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)]">Outcome</h2>
+            <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">{cs.outcome}</p>
           </section>
         )}
 
@@ -262,6 +280,22 @@ export default function ProjectCaseStudyClient({
             </section>
           )}
 
+          {cs.tradeoffs && cs.tradeoffs.length > 0 && (
+            <section className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Cpu size={16} className="text-[var(--secondary)]" />
+                <h2 className="font-display text-lg font-bold text-[var(--text)]">Trade-offs &amp; Constraints</h2>
+              </div>
+              <ul className="space-y-3">
+                {cs.tradeoffs.map((choice, index) => (
+                  <li key={index} className="flex gap-3 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+                    <span className="text-[var(--secondary)]" aria-hidden="true">↳</span>{choice}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {project.modules && project.modules.length > 0 && (
             <section className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
               <div className="flex items-center gap-2 mb-4">
@@ -304,8 +338,11 @@ export default function ProjectCaseStudyClient({
                     <img
                       src={g.url}
                       alt={g.caption || project.title}
+                      data-manga-art="true"
+                      data-theme-art={/\.svg(?:[?#]|$)/i.test(g.url) ? 'vector' : undefined}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                   {g.caption && (
@@ -344,7 +381,10 @@ export default function ProjectCaseStudyClient({
             <img
               src={lightbox.url}
               alt={lightbox.caption || project.title}
+              data-manga-art="true"
+              data-theme-art={/\.svg(?:[?#]|$)/i.test(lightbox.url) ? 'vector' : undefined}
               className="w-full max-h-[78vh] object-contain rounded-xl"
+              decoding="async"
             />
             {lightbox.caption && (
               <p className="mt-2 px-2 pb-1 font-mono text-xs text-[var(--text-secondary)] text-center">

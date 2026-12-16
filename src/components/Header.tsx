@@ -5,17 +5,18 @@ import { useEffect, useMemo, useRef, useState, MouseEvent, ReactElement } from '
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
+  Feather,
   Menu,
   Moon,
   MousePointer,
   Search,
   SlidersHorizontal,
   Smartphone,
-  Sparkles,
   Sun,
   Terminal,
   X,
   Zap,
+  ZoomIn,
 } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 import MagneticButton from './animations/MagneticButton'
@@ -29,6 +30,8 @@ import { Profile, ReorderableSectionKey } from '@/types/content'
 interface HeaderProps {
   profile?: Profile | null
   onOpenPalette?: () => void
+  walkthroughOpen?: boolean
+  onToggleWalkthrough?: () => void
 }
 
 interface NavItem {
@@ -50,7 +53,12 @@ const NAV_MAP: Record<ReorderableSectionKey, NavItem> = {
   contact: { href: '#contact', label: 'Contact', jp: '連絡', key: 'contact' },
 }
 
-export default function Header({ profile, onOpenPalette }: HeaderProps): ReactElement {
+export default function Header({
+  profile,
+  onOpenPalette,
+  walkthroughOpen = false,
+  onToggleWalkthrough,
+}: HeaderProps): ReactElement {
   const [open, setOpen] = useState(false)
   const [prefsOpen, setPrefsOpen] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -180,7 +188,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
           aria-label="Home"
         >
           <div className="nav-brand__mark shrink-0">
-            <Sparkles size={15} />
+            <Feather size={15} />
           </div>
           <div className="flex flex-col min-w-0">
             <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[var(--text)] truncate">
@@ -195,7 +203,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
 
         {/* Center: Clean Floating Navigation Pill */}
         <nav
-          className="hidden lg:flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)]/90 backdrop-blur-xl p-1 shadow-sm"
+          className="hidden lg:flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-1 shadow-sm"
           aria-label="Main navigation"
         >
           {links.map((l) => {
@@ -205,10 +213,10 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                 key={l.href}
                 href={l.href}
                 onClick={(e) => handleNavClick(e, l.href)}
-                style={isActive ? { color: '#ffffff' } : undefined}
+                style={isActive ? { color: 'var(--on-accent)' } : undefined}
                 className={`relative px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold tracking-wide transition-colors whitespace-nowrap no-underline ${
                   isActive
-                    ? '!text-white'
+                    ? '!text-[var(--on-accent)]'
                     : 'text-[var(--text)]/80 hover:text-[var(--text)] hover:bg-[var(--surface-soft)]'
                 }`}
               >
@@ -231,6 +239,24 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
 
         {/* Right: Focused Action Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {onToggleWalkthrough && (
+            <button
+              type="button"
+              onClick={onToggleWalkthrough}
+              aria-pressed={walkthroughOpen}
+              title="Interactive Walkthrough Zoom Tour"
+              aria-label="Toggle walkthrough zoom"
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-mono transition-all ${
+                walkthroughOpen
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] font-semibold'
+                  : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text)]'
+              }`}
+            >
+              <ZoomIn size={13} />
+              <span className="hidden xl:inline text-[11px]">Walkthrough</span>
+            </button>
+          )}
+
           {onOpenPalette && (
             <button
               type="button"
@@ -296,10 +322,10 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                   >
                     <span className="flex items-center gap-2">
                       {mode === 'night' ? <Sun size={13} /> : <Moon size={13} />}
-                      <span>Theme Mode</span>
+                      <span>Paper Mode</span>
                     </span>
                     <span className="font-mono text-[10px] text-[var(--accent)] uppercase">
-                      {mode === 'night' ? 'Night' : 'Day'}
+                      {mode === 'night' ? 'Dark Paper' : 'White Paper'}
                     </span>
                   </button>
 
@@ -309,8 +335,8 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                     className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
                   >
                     <span className="flex items-center gap-2">
-                      <Zap size={13} className="text-amber-500" />
-                      <span>Space FX</span>
+                      <Zap size={13} className="text-[var(--accent)]" />
+                      <span>Ink &amp; Wash FX</span>
                     </span>
                     <span className="font-mono text-[10px] text-[var(--secondary)] uppercase">
                       {lowFx ? 'Calm' : 'Full'}
@@ -324,7 +350,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                   >
                     <span className="flex items-center gap-2">
                       <MousePointer size={13} className="text-[var(--secondary)]" />
-                      <span>Arc Cursor</span>
+                      <span>Ink Nib Cursor</span>
                     </span>
                     <span className="font-mono text-[10px] text-[var(--accent)] uppercase">
                       {customCursor ? 'On' : 'Off'}
@@ -397,7 +423,7 @@ export default function Header({ profile, onOpenPalette }: HeaderProps): ReactEl
                 onClick={() => dispatch(toggleLowFx())}
                 className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
               >
-                <span>{lowFx ? 'Low-FX: ON' : 'Space FX: ON'}</span>
+                <span>{lowFx ? 'Low-FX: ON' : 'Ink FX: ON'}</span>
                 <Zap size={14} className={lowFx ? 'text-[var(--accent)]' : ''} />
               </button>
 

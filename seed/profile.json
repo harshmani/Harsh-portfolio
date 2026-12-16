@@ -65,16 +65,16 @@
     "ribbonRight": ["// フルスタック開発", "DISTRIBUTED SYSTEMS", "// 高性能エンジニアリング", "EST. 2024"]
   },
   "themeConfig": {
-    "accentColor": "#e11d48",
-    "secondaryColor": "#0284c7",
-    "tertiaryColor": "#7c3aed",
+    "accentColor": "#234b90",
+    "secondaryColor": "#385faa",
+    "tertiaryColor": "#16336b",
     "brandShort": "HARSH",
     "brandTagline": "SOFTWARE DEVELOPER · ASPIRING ARCHITECT",
     "statusIndicator": "ONLINE // AVAILABLE FOR ROLES",
     "enableAurora": true,
-    "auroraColor": "#7542ff",
-    "cursorColor": "#e11d48",
-    "cursorHoverColor": "#0284c7"
+    "auroraColor": "#385faa",
+    "cursorColor": "#234b90",
+    "cursorHoverColor": "#385faa"
   }
 }
 
