@@ -247,6 +247,9 @@ body {
   outline: 1px solid color-mix(in srgb, var(--manga-panel-line) 58%, transparent);
   outline-offset: -6px;
   box-shadow: 6px 6px 0 color-mix(in srgb, var(--manga-panel-shadow) 76%, transparent);
+  opacity: var(--manga-frame-opacity, 1);
+  transform: scale(var(--manga-frame-scale, 1));
+  transform-origin: center;
   pointer-events: none;
 }
 

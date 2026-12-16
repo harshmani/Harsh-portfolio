@@ -27,10 +27,11 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         if (section.id === 'hero') {
           gsap.fromTo(
             stage,
-            { scale: 1, y: 0, autoAlpha: 1 },
+            { scale: 1, y: 0, rotationX: 0, transformPerspective: 1200, autoAlpha: 1 },
             {
               scale: isDesktop ? 1.04 : 1.01,
               y: isDesktop ? -24 : -10,
+              rotationX: isDesktop ? -1.4 : -0.5,
               autoAlpha: 0.78,
               ease: 'none',
               scrollTrigger: {
@@ -61,11 +62,24 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         zoomTimeline
           .fromTo(
             stage,
-            { scale: enterScale, y: shiftY, autoAlpha: fade },
-            { scale: 1, y: 0, autoAlpha: 1, duration: 0.42, ease: 'none' },
+            {
+              scale: enterScale,
+              y: shiftY,
+              rotationX: isDesktop ? 2.8 : isCompact ? 1 : 1.8,
+              transformPerspective: 1200,
+              autoAlpha: fade,
+            },
+            { scale: 1, y: 0, rotationX: 0, autoAlpha: 1, duration: 0.42, ease: 'none' },
           )
-          .to(stage, { scale: 1, y: 0, autoAlpha: 1, duration: 0.18, ease: 'none' })
-          .to(stage, { scale: exitScale, y: -shiftY * 0.7, autoAlpha: fade + 0.1, duration: 0.4, ease: 'none' })
+          .to(stage, { scale: 1, y: 0, rotationX: 0, autoAlpha: 1, duration: 0.18, ease: 'none' })
+          .to(stage, {
+            scale: exitScale,
+            y: -shiftY * 0.7,
+            rotationX: isDesktop ? -2.2 : isCompact ? -0.7 : -1.4,
+            autoAlpha: fade + 0.1,
+            duration: 0.4,
+            ease: 'none',
+          })
       })
 
       // 2. Watercolor & Wash backdrop aura deepens at chapter center
@@ -79,6 +93,20 @@ export default function PortfolioScrollEffects(): ReactElement | null {
             duration: isCompact ? 0.6 : 0.9,
             ease: 'power2.out',
             scrollTrigger: { trigger: section, start: 'top 78%', once: true },
+          },
+        )
+        gsap.fromTo(
+          section,
+          {
+            '--manga-frame-opacity': 0.28,
+            '--manga-frame-scale': isCompact ? 0.99 : 0.975,
+          },
+          {
+            '--manga-frame-opacity': 1,
+            '--manga-frame-scale': 1,
+            duration: isCompact ? 0.6 : 0.82,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: section, start: 'top 82%', once: true },
           },
         )
       })
@@ -255,6 +283,26 @@ export default function PortfolioScrollEffects(): ReactElement | null {
             scrollTrigger: {
               trigger: card,
               start: 'top 92%',
+              once: true,
+            },
+          },
+        )
+      })
+
+      // Ink-print image reveal: artwork panels unmask horizontally as they enter view.
+      // This uses clip-path only, leaving image transforms and pointer parallax untouched.
+      gsap.utils.toArray<HTMLImageElement>('main img[data-manga-art="true"]').forEach((image) => {
+        gsap.fromTo(
+          image,
+          { clipPath: 'inset(0 100% 0 0)' },
+          {
+            clipPath: 'inset(0 0% 0 0)',
+            duration: isCompact ? 0.58 : 0.82,
+            ease: 'power2.out',
+            clearProps: 'clipPath',
+            scrollTrigger: {
+              trigger: image,
+              start: 'top 90%',
               once: true,
             },
           },

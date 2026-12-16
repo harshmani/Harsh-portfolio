@@ -79,6 +79,7 @@ function InkArchitectureScene({ lightMode, isMobile, reduce }: ArchSceneProps): 
   const bayRefs = useRef<Array<THREE.Group | null>>([])
   const ringARef = useRef<THREE.Mesh>(null)
   const ringBRef = useRef<THREE.Mesh>(null)
+  const inkDustRef = useRef<THREE.Points>(null)
 
   const geos = useMemo(() => buildArchitecturalLineGeometries(), [])
 
@@ -125,6 +126,13 @@ function InkArchitectureScene({ lightMode, isMobile, reduce }: ArchSceneProps): 
     p.y += (p.ty - p.y) * 0.05
 
     const t = state.clock.elapsedTime
+
+    // The existing stippled flecks drift gently with the pointer like loose ink dust.
+    // Rotating the small point cloud avoids per-particle CPU updates and buffer uploads.
+    if (inkDustRef.current) {
+      inkDustRef.current.rotation.y = Math.sin(t * 0.16) * 0.035 + p.x * 0.035
+      inkDustRef.current.rotation.x = Math.cos(t * 0.13) * 0.018 + p.y * 0.02
+    }
 
     // Hero rotunda shifts cleanly from right side of Hero -> full-screen centered background while scrolling
     if (heroGroupRef.current) {
@@ -266,7 +274,7 @@ function InkArchitectureScene({ lightMode, isMobile, reduce }: ArchSceneProps): 
         ))}
 
         {/* Stippled floating ink flecks along the walkthrough depth */}
-        <points geometry={geos.dotsGeo}>
+        <points ref={inkDustRef} geometry={geos.dotsGeo}>
           <pointsMaterial
             color={primaryInk}
             size={0.045}
