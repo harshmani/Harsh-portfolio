@@ -38,10 +38,10 @@
   --text: var(--night-ink);
   --text-secondary: var(--mist-light);
   --muted: var(--mist-light);
-  --accent: var(--shu);
-  --on-accent: #FFFFFF;
-  --accent-soft: rgba(179, 58, 47, 0.2);
-  --accent-glow: rgba(179, 58, 47, 0.38);
+  --accent: var(--shu-glow);
+  --on-accent: var(--sumi);
+  --accent-soft: rgba(217, 87, 74, 0.2);
+  --accent-glow: rgba(217, 87, 74, 0.38);
   --secondary: var(--mist-light);
   --secondary-soft: rgba(200, 189, 170, 0.12);
   --secondary-glow: rgba(200, 189, 170, 0.28);
@@ -1995,7 +1995,7 @@ p, li { text-wrap: pretty; }
   --accent: var(--shu-glow);
   --accent-soft: rgba(217, 87, 74, 0.16);
   --accent-glow: rgba(217, 87, 74, 0.34);
-  --on-accent: #fff;
+  --on-accent: var(--sumi);
   --secondary: var(--mist-light);
   --tertiary: var(--washi);
   --line: rgba(241, 235, 221, 0.2);
@@ -2725,7 +2725,8 @@ p, li { text-wrap: pretty; }
   --muted: var(--mist-light);
   --secondary: var(--mist-light);
   --tertiary: var(--washi);
-  --accent: var(--shu);
+  --accent: var(--shu-glow);
+  --on-accent: var(--sumi);
   --manga-ink: var(--night-ink);
   --manga-tone: color-mix(in srgb, var(--night-ink) 20%, transparent);
   --manga-panel-line: color-mix(in srgb, var(--night-ink) 68%, transparent);
@@ -2759,6 +2760,7 @@ p, li { text-wrap: pretty; }
   --text-secondary: var(--mist-light);
   --muted: var(--mist-light);
   --accent: var(--shu-glow);
+  --on-accent: var(--sumi);
   --secondary: var(--mist-light);
   --manga-ink: var(--washi);
   background: var(--bg);
@@ -3025,6 +3027,48 @@ img.manga-project-detail-image[data-manga-art="true"] {
 .admin-console :is(button, a, input, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Shared responsive polish for the paper and night-water chapters. */
+@media (max-width: 767px) {
+  .portfolio-section,
+  .portfolio-section > *,
+  .portfolio-section :is(article, section, figure) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .portfolio-section :is(h1, h2, h3, p, li, a, code, .font-mono) {
+    overflow-wrap: anywhere;
+  }
+
+  .portfolio-section :is(button, a, input, select, textarea) {
+    scroll-margin-block: 6rem;
+  }
+
+  .manga-project-cover {
+    border-width: 1px !important;
+    box-shadow: 2px 2px 0 color-mix(in srgb, var(--manga-panel-shadow) 72%, transparent),
+      0 6px 16px color-mix(in srgb, var(--manga-panel-shadow) 12%, transparent);
+  }
+
+  .manga-project-cover img {
+    transition-duration: 300ms;
+  }
+}
+
+@media (max-width: 380px) {
+  .portfolio-section {
+    padding-inline: 0.875rem;
+  }
+
+  .manga-project-cover {
+    aspect-ratio: 4 / 3;
+  }
+
+  .manga-sticky-indicator {
+    max-width: calc(100vw - 1rem);
+  }
 }
 
 @media (max-width: 767px) {
