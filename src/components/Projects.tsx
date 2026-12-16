@@ -91,14 +91,16 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
             alt={project.title}
             data-manga-art="true"
             data-theme-art={/\.svg(?:[?#]|$)/i.test(project.image) ? 'vector' : undefined}
-            className="h-full w-full object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:scale-[1.025]"
+            className="h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:scale-[1.025]"
             style={{ transform: 'translate3d(var(--image-shift-x), var(--image-shift-y), 0) scale(1.015)' }}
             loading="lazy"
             decoding="async"
           />
         </div>
       ) : (
-        <ProjectBlueprintVisual project={project} compact />
+        <div className="manga-project-cover relative w-full overflow-hidden aspect-[16/9]">
+          <ProjectBlueprintVisual project={project} compact />
+        </div>
       )}
     </div>
   )

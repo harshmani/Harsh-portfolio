@@ -18,7 +18,7 @@ export default function ProjectBlueprintVisual({
     <div
       className={`relative overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg-elevated)] ${
         compact ? 'p-3.5' : 'p-5'
-      } flex flex-col justify-between h-full min-h-[170px]`}
+      } flex flex-col justify-between h-full ${compact ? 'min-h-0' : 'min-h-[170px]'}`}
     >
       {/* Pen-and-Ink Drafting Grid */}
       <div

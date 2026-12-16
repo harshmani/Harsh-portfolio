@@ -113,8 +113,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
         </div>
       </div>
 
-      {/* Full-width manga artwork; the footer text above stays within its narrow content column. */}
-      <div className="aspect-video max-h-[78vh] w-full" aria-hidden="true" />
+      {/* Samurai artwork fills the footer background behind its content. */}
       <FooterLineAndWashPanorama />
     </footer>
   )

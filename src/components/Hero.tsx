@@ -57,6 +57,47 @@ export default function Hero({
       const split = new SplitText(heading, { type: 'chars', mask: 'chars', aria: 'auto' })
       const copyColumn = root.querySelector<HTMLElement>('[data-hero-depth="copy"]')
       const portraitColumn = root.querySelector<HTMLElement>('[data-hero-depth="portrait"]')
+      const landscape = root.querySelector<SVGElement>('[data-hero-landscape]')
+      const landscapeLayers = gsap.utils.toArray<SVGElement>('[data-hero-landscape-layer]')
+
+      if (landscape) {
+        gsap.fromTo(
+          landscape,
+          { scale: 1.035 },
+          {
+            scale: 0.985,
+            transformOrigin: '50% 50%',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: root,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1.2,
+              invalidateOnRefresh: true,
+            },
+          },
+        )
+      }
+
+      const pointerParallax = landscapeLayers.map((layer, index) => ({
+        layer,
+        strength: [5, 8, 11][index] || 5,
+        xTo: gsap.quickTo(layer, 'x', { duration: 1.15, ease: 'power2.out' }),
+        yTo: gsap.quickTo(layer, 'y', { duration: 1.15, ease: 'power2.out' }),
+      }))
+      const onHeroPointerMove = (event: PointerEvent) => {
+        if (event.pointerType === 'touch' || pointerParallax.length === 0) return
+        const bounds = root.getBoundingClientRect()
+        const x = (event.clientX - bounds.left) / Math.max(bounds.width, 1) - 0.5
+        const y = (event.clientY - bounds.top) / Math.max(bounds.height, 1) - 0.5
+        pointerParallax.forEach(({ strength, xTo, yTo }) => {
+          xTo(-x * strength)
+          yTo(-y * strength * 0.55)
+        })
+      }
+      if (window.matchMedia('(pointer: fine) and (hover: hover)').matches) {
+        root.addEventListener('pointermove', onHeroPointerMove, { passive: true })
+      }
 
       if (copyColumn) {
         gsap.fromTo(
@@ -141,6 +182,8 @@ export default function Hero({
       }
 
       return () => {
+        root.removeEventListener('pointermove', onHeroPointerMove)
+        landscapeLayers.forEach((layer) => gsap.killTweensOf(layer))
         split.revert()
       }
     },
@@ -170,6 +213,9 @@ export default function Hero({
         style={{ background: 'radial-gradient(circle, var(--wash-b) 0%, transparent 70%)' }}
         aria-hidden="true"
       />
+      <div className="hero-ink-particles" aria-hidden="true">
+        <span /><span /><span /><span /><span />
+      </div>
 
       <div className="walkthrough-stage relative z-10 mx-auto grid w-full max-w-6xl items-center gap-7 sm:gap-8 px-4 sm:px-6 lg:grid-cols-[1.15fr_.85fr] lg:gap-8">
         {/* Left Column: Editorial Typography & Pen-Ink Stamps */}
