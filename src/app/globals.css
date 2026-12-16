@@ -831,6 +831,41 @@ p, li { text-wrap: pretty; }
   background: var(--bg-elevated);
 }
 
+.dev-terminal-launch {
+  gap: 0.38rem;
+  padding-inline: 0.78rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+}
+
+.dev-terminal-launch__prompt {
+  white-space: nowrap;
+  font-size: 0.68rem;
+}
+
+.dev-terminal-launch__user {
+  color: var(--muted);
+}
+
+.dev-terminal-launch__caret {
+  display: inline-block;
+  margin-left: 0.08rem;
+  color: var(--manga-ink);
+  animation: dev-terminal-caret 1.05s steps(2, start) infinite;
+}
+
+@keyframes dev-terminal-caret {
+  to { visibility: hidden; }
+}
+
+@media (max-width: 480px) {
+  .dev-terminal-launch__user { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dev-terminal-launch__caret { animation: none; }
+}
+
 /* Paper Masthead Header */
 .site-header {
   background: transparent;

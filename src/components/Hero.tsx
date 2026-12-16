@@ -23,6 +23,7 @@ import { gsap, registerGsapMotion, SplitText, useGSAP } from '@/lib/gsapMotion'
 import { useAppSelector } from '@/store/hooks'
 import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
 import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
+import CodeBracketsIcon from '@/components/CodeBracketsIcon'
 
 interface HeroProps {
   profile?: Profile | null
@@ -243,9 +244,19 @@ export default function Hero({
                 <span>Walkthrough Zoom</span>
               </button>
             )}
-            <button type="button" onClick={onOpenTerminal} className="framer-btn-secondary group text-xs sm:text-sm">
-              <Terminal size={14} className="text-[var(--accent)]" aria-hidden="true" />
-              <span>Terminal</span>
+            <button
+              type="button"
+              onClick={onOpenTerminal}
+              aria-label="Open the interactive developer terminal"
+              title="Open developer terminal"
+              className="framer-btn-secondary dev-terminal-launch group text-xs sm:text-sm"
+            >
+              <CodeBracketsIcon size={15} className="text-[var(--accent)]" />
+              <span className="dev-terminal-launch__prompt" aria-hidden="true">
+                <span className="dev-terminal-launch__user">dev@harsh:~$</span>
+                <span> help</span>
+                <span className="dev-terminal-launch__caret">▌</span>
+              </span>
             </button>
             <a href="/resume" className="framer-btn-secondary group text-xs sm:text-sm">
               <Code2 size={14} className="text-[var(--secondary)]" aria-hidden="true" />
