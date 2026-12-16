@@ -48,12 +48,10 @@ export default function TitleCard({
       }
 
       let split: SplitText | undefined
-      const timeline = gsap.timeline({
-        scrollTrigger: { trigger: root, start: 'top 90%', once: true },
-      })
+      const titleTrigger = () => ({ trigger: root, start: 'top 90%', once: true })
 
       if (compact) {
-        timeline.fromTo(
+        gsap.fromTo(
           heading,
           { y: 12, autoAlpha: 0 },
           {
@@ -62,38 +60,50 @@ export default function TitleCard({
             duration: 0.44,
             ease: 'power3.out',
             clearProps: 'transform,opacity,visibility',
+            scrollTrigger: titleTrigger(),
           },
         )
       } else {
         split = new SplitText(heading, { type: 'words,lines', mask: 'lines', aria: 'auto' })
-        timeline.from(split.words, {
+        gsap.from(split.words, {
           yPercent: 105,
           autoAlpha: 0,
           duration: 0.72,
           stagger: 0.038,
           ease: 'power3.out',
           clearProps: 'transform,opacity,visibility',
+          scrollTrigger: titleTrigger(),
         })
       }
-      timeline.from(
-        root.querySelectorAll('[data-title-detail]'),
-        {
-          autoAlpha: 0,
-          y: 10,
-          duration: 0.46,
-          stagger: 0.06,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity,visibility',
-        },
-        '-=0.38',
-      )
+      const details = root.querySelectorAll<HTMLElement>('[data-title-detail]:not([data-title-bar])')
+      if (details.length) {
+        gsap.from(
+          details,
+          {
+            autoAlpha: 0,
+            y: 10,
+            duration: 0.46,
+            delay: 0.1,
+            stagger: 0.06,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity,visibility',
+            scrollTrigger: titleTrigger(),
+          },
+        )
+      }
       const accentBar = root.querySelector('[data-title-bar]')
       if (accentBar) {
-        timeline.fromTo(
+        gsap.fromTo(
           accentBar,
           { scaleX: 0, transformOrigin: 'left center' },
-          { scaleX: 1, duration: 0.55, ease: 'power3.out', clearProps: 'transform' },
-          '-=0.35',
+          {
+            scaleX: 1,
+            duration: 0.55,
+            delay: 0.16,
+            ease: 'power3.out',
+            clearProps: 'transform',
+            scrollTrigger: titleTrigger(),
+          },
         )
       }
 

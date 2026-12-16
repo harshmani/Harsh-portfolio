@@ -53,12 +53,8 @@ export default function ScrollReveal({
       const copy = element.querySelectorAll<HTMLElement>(
         '.reveal-parallax-layer h3, .reveal-parallax-layer p',
       )
-      const reveal = gsap.timeline({
-        delay: Math.min(delay, 0.24),
-        scrollTrigger: { trigger: element, start: 'top 92%', once: true },
-      })
-
-      reveal.fromTo(
+      const scrollTrigger = () => ({ trigger: element, start: 'top 92%', once: true })
+      gsap.fromTo(
         element,
         { autoAlpha: 0, y: compact ? 12 : 26, scale: compact ? 1 : 0.982 },
         {
@@ -66,39 +62,44 @@ export default function ScrollReveal({
           y: 0,
           scale: 1,
           duration: compact ? 0.42 : ANIMATION_CONFIG.duration.reveal,
+          delay: Math.min(delay, 0.24),
           ease: ANIMATION_CONFIG.ease.entrance,
           clearProps: 'transform,opacity,visibility',
+          scrollTrigger: scrollTrigger(),
         },
       )
 
-      // Desktop image curtains and copy share the card's one ScrollTrigger.
+      // Keep each reveal as a self-contained tween. ScrollTrigger timelines defer
+      // their first refresh and can collide with other triggers mounting in React.
       if (!compact && images.length) {
-        reveal.fromTo(
+        gsap.fromTo(
           images,
           { clipPath: 'inset(12% 0% 0% 0%)' },
           {
             clipPath: 'inset(0% 0% 0% 0%)',
             duration: 0.8,
+            delay: 0.08,
             stagger: 0.06,
             ease: 'power3.out',
             clearProps: 'clipPath',
+            scrollTrigger: scrollTrigger(),
           },
-          '-=0.55',
         )
       }
       if (!compact && copy.length) {
-        reveal.fromTo(
+        gsap.fromTo(
           copy,
           { y: 8, autoAlpha: 0 },
           {
             y: 0,
             autoAlpha: 1,
             duration: 0.42,
+            delay: 0.16,
             stagger: ANIMATION_CONFIG.stagger.tight,
             ease: ANIMATION_CONFIG.ease.subtle,
             clearProps: 'transform,opacity,visibility',
+            scrollTrigger: scrollTrigger(),
           },
-          '-=0.48',
         )
       }
     },

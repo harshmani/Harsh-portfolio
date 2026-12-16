@@ -135,7 +135,8 @@
 
 html {
   --header-h: 3.45rem;
-  scroll-behavior: smooth;
+  /* Lenis owns animated scrolling; native smooth scroll can conflict with GSAP refreshes. */
+  scroll-behavior: auto;
   scroll-padding-top: calc(var(--header-h) + 0.5rem);
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;

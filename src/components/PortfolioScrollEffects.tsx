@@ -50,36 +50,37 @@ export default function PortfolioScrollEffects(): ReactElement | null {
         const exitScale = isDesktop ? 1.045 : isCompact ? 1.015 : 1.025
         const shiftY = isDesktop ? 28 : isCompact ? 10 : 18
         const fade = isDesktop ? 0.72 : 0.9
-        const zoomTimeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: section,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.8,
-            invalidateOnRefresh: true,
+        gsap.fromTo(
+          stage,
+          {
+            scale: enterScale,
+            y: shiftY,
+            rotationX: isDesktop ? 2.8 : isCompact ? 1 : 1.8,
+            transformPerspective: 1200,
+            autoAlpha: fade,
           },
-        })
-        zoomTimeline
-          .fromTo(
-            stage,
-            {
-              scale: enterScale,
-              y: shiftY,
-              rotationX: isDesktop ? 2.8 : isCompact ? 1 : 1.8,
-              transformPerspective: 1200,
-              autoAlpha: fade,
-            },
-            { scale: 1, y: 0, rotationX: 0, autoAlpha: 1, duration: 0.42, ease: 'none' },
-          )
-          .to(stage, { scale: 1, y: 0, rotationX: 0, autoAlpha: 1, duration: 0.18, ease: 'none' })
-          .to(stage, {
-            scale: exitScale,
-            y: -shiftY * 0.7,
-            rotationX: isDesktop ? -2.2 : isCompact ? -0.7 : -1.4,
-            autoAlpha: fade + 0.1,
-            duration: 0.4,
+          {
+            keyframes: [
+              { scale: 1, y: 0, rotationX: 0, autoAlpha: 1, duration: 0.42 },
+              { scale: 1, y: 0, rotationX: 0, autoAlpha: 1, duration: 0.18 },
+              {
+                scale: exitScale,
+                y: -shiftY * 0.7,
+                rotationX: isDesktop ? -2.2 : isCompact ? -0.7 : -1.4,
+                autoAlpha: fade + 0.1,
+                duration: 0.4,
+              },
+            ],
             ease: 'none',
-          })
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+              invalidateOnRefresh: true,
+            },
+          },
+        )
       })
 
       // 2. Watercolor & Wash backdrop aura deepens at chapter center
@@ -162,11 +163,8 @@ export default function PortfolioScrollEffects(): ReactElement | null {
       gsap.utils.toArray<HTMLElement>('main .anime-hud-divider').forEach((divider) => {
         const lines = divider.querySelectorAll<HTMLElement>('.anime-hud-divider__line')
         const center = divider.querySelector<HTMLElement>('.anime-hud-divider__center')
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: divider, start: 'top 92%', once: true },
-        })
         if (lines.length) {
-          tl.fromTo(
+          gsap.fromTo(
             lines,
             { scaleX: 0.1, autoAlpha: 0 },
             {
@@ -175,11 +173,12 @@ export default function PortfolioScrollEffects(): ReactElement | null {
               duration: 0.6,
               ease: 'expo.out',
               clearProps: 'transform,opacity,visibility',
+              scrollTrigger: { trigger: divider, start: 'top 92%', once: true },
             },
           )
         }
         if (center) {
-          tl.fromTo(
+          gsap.fromTo(
             center,
             { scale: 0.96, autoAlpha: 0 },
             {
@@ -187,9 +186,10 @@ export default function PortfolioScrollEffects(): ReactElement | null {
               autoAlpha: 1,
               duration: 0.4,
               ease: 'expo.out',
+              delay: 0.12,
               clearProps: 'transform,opacity,visibility',
+              scrollTrigger: { trigger: divider, start: 'top 92%', once: true },
             },
-            '-=0.45',
           )
         }
       })

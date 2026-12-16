@@ -16,11 +16,11 @@ export default function LenisSmoothScroll(): ReactElement | null {
       autoRaf: false,
       smoothWheel: true,
       syncTouch: touchDevice,
-      syncTouchLerp: 0.075,
+      syncTouchLerp: 0.08,
       touchInertiaExponent: 1.35,
-      lerp: 0.1,
-      wheelMultiplier: 0.9,
-      anchors: { offset: -84, duration: 1.05 },
+      lerp: 0.085,
+      wheelMultiplier: 0.86,
+      anchors: { offset: -84, duration: 0.95 },
       respectReducedMotion: true,
     })
     const updateScrollTriggers = () => ScrollTrigger.update()
@@ -29,7 +29,6 @@ export default function LenisSmoothScroll(): ReactElement | null {
     setActiveLenis(lenis)
     lenis.on('scroll', updateScrollTriggers)
     gsap.ticker.add(onTick)
-    gsap.ticker.lagSmoothing(0)
 
     return () => {
       gsap.ticker.remove(onTick)
