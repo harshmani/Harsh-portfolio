@@ -280,11 +280,10 @@ export default function Header({
                 key={l.href}
                 href={l.href}
                 onClick={(e) => handleNavClick(e, l.href)}
-                style={isActive ? { color: 'var(--on-accent)' } : undefined}
                 className={`manga-ink-link relative px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold tracking-wide transition-colors whitespace-nowrap no-underline ${
                   isActive
                     ? '!text-[var(--on-accent)]'
-                    : 'text-[var(--text)]/80 hover:text-[var(--text)] hover:bg-[var(--surface-soft)]'
+                    : '!text-[var(--text)] hover:!text-[var(--accent)] hover:bg-[var(--surface-soft)]'
                 }`}
               >
                 {isActive && (
