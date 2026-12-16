@@ -12,8 +12,8 @@ const GOOGLE_FONTS_HREF =
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#171614' },
-    { media: '(prefers-color-scheme: light)', color: '#EAE4D8' },
+    { media: '(prefers-color-scheme: dark)', color: '#171715' },
+    { media: '(prefers-color-scheme: light)', color: '#F1EBDD' },
   ],
   width: 'device-width',
   initialScale: 1,

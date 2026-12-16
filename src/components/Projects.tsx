@@ -96,9 +96,6 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
             loading="lazy"
             decoding="async"
           />
-          <span className="manga-project-cover__stamp" aria-hidden="true">
-            {project.featured ? 'Featured plate' : `${project.projectType || 'Project'} plate`}
-          </span>
         </div>
       ) : (
         <ProjectBlueprintVisual project={project} compact />

@@ -13,41 +13,41 @@
 :root,
 [data-theme="night"] {
   color-scheme: dark;
-  --bg: #171614;
-  --bg-elevated: #211F1B;
-  --surface: #292620;
+  --bg: #171715;
+  --bg-elevated: #242320;
+  --surface: #292826;
   --surface-soft: rgba(244, 240, 232, 0.045);
   --surface-glass: rgba(30, 28, 24, 0.94);
-  --text: #F4F0E8;
+  --text: #F5F1E8;
   --text-secondary: #D4CCBD;
-  --muted: #A79C8B;
-  --accent: #8E3028;
+  --muted: #8A877F;
+  --accent: #B33A2F;
   --on-accent: #FFFFFF;
-  --accent-soft: rgba(142, 48, 40, 0.2);
-  --accent-glow: rgba(142, 48, 40, 0.38);
+  --accent-soft: rgba(179, 58, 47, 0.2);
+  --accent-glow: rgba(179, 58, 47, 0.38);
   --secondary: #C8BDAA;
   --secondary-soft: rgba(200, 189, 170, 0.12);
   --secondary-glow: rgba(200, 189, 170, 0.28);
-  --tertiary: #EAE4D8;
-  --tertiary-soft: rgba(234, 228, 216, 0.1);
-  --wash-a: rgba(234, 228, 216, 0.07);
+  --tertiary: #F1EBDD;
+  --tertiary-soft: rgba(241, 235, 221, 0.1);
+  --wash-a: rgba(241, 235, 221, 0.07);
   --wash-b: rgba(200, 189, 170, 0.07);
   --wash-c: rgba(200, 189, 170, 0.05);
-  --wash-cursor: rgba(234, 228, 216, 0.12);
+  --wash-cursor: rgba(241, 235, 221, 0.12);
   --aurora-glow: rgba(200, 189, 170, 0.06);
   --ink-watermark: rgba(244, 240, 232, 0.12);
   --ink-grid: rgba(244, 240, 232, 0.065);
-  --line: rgba(234, 228, 216, 0.2);
-  --line-glow: rgba(234, 228, 216, 0.48);
+  --line: rgba(241, 235, 221, 0.2);
+  --line-glow: rgba(241, 235, 221, 0.48);
   --shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.72);
   --spot: rgba(244, 240, 232, 0.08);
   --portrait-vignette: linear-gradient(180deg, transparent 42%, rgba(23, 22, 20, 0.78) 84%, rgba(23, 22, 20, 0.96) 100%);
-  --portrait-plate-text: #F4F0E8;
+  --portrait-plate-text: #F5F1E8;
   --portrait-plate-sub: #D4CCBD;
   --code-bg: #11100E;
   --code-header: #211F1B;
   --code-border: rgba(234, 228, 216, 0.2);
-  --code-text: #F4F0E8;
+  --code-text: #F5F1E8;
   --code-muted: #A79C8B;
   --status-ongoing-bg: rgba(200, 189, 170, 0.1);
   --status-ongoing-text: #EAE4D8;
@@ -61,13 +61,13 @@
   --status-concept-bg: rgba(200, 189, 170, 0.065);
   --status-concept-text: #C8BDAA;
   --status-concept-border: rgba(200, 189, 170, 0.18);
-  --cloud-fill: rgba(244, 240, 232, 0.18);
+  --cloud-fill: rgba(245, 241, 232, 0.18);
   --cloud-tint: rgba(200, 189, 170, 0.1);
-  --cloud-stroke: #EAE4D8;
-  --manga-panel-line: rgba(234, 228, 216, 0.68);
+  --cloud-stroke: #F1EBDD;
+  --manga-panel-line: rgba(241, 235, 221, 0.68);
   --manga-panel-shadow: rgba(0, 0, 0, 0.48);
   --manga-ink: #F4F0E8;
-  --manga-tone: rgba(234, 228, 216, 0.24);
+  --manga-tone: rgba(241, 235, 221, 0.24);
 }
 
 /* ============================================================================
@@ -76,28 +76,28 @@
 [data-theme="daybreak"],
 [data-theme="day"] {
   color-scheme: light;
-  --bg: #EAE4D8;
-  --bg-elevated: #F4F0E8;
-  --surface: #E2DBCE;
+  --bg: #F1EBDD;
+  --bg-elevated: #F5F1E8;
+  --surface: #E7DECD;
   --surface-soft: rgba(23, 23, 23, 0.035);
   --surface-glass: rgba(244, 240, 232, 0.94);
   --text: #171717;
   --text-secondary: #393733;
-  --muted: #68635C;
-  --accent: #8E3028;
+  --muted: #8A8378;
+  --accent: #B33A2F;
   --on-accent: #FFFFFF;
-  --accent-soft: rgba(142, 48, 40, 0.1);
-  --accent-glow: rgba(142, 48, 40, 0.24);
+  --accent-soft: rgba(179, 58, 47, 0.1);
+  --accent-glow: rgba(179, 58, 47, 0.24);
   --secondary: #6E6961;
   --secondary-soft: rgba(110, 105, 97, 0.09);
   --secondary-glow: rgba(110, 105, 97, 0.2);
   --tertiary: #292824;
   --tertiary-soft: rgba(41, 40, 36, 0.06);
   --wash-a: rgba(80, 72, 60, 0.055);
-  --wash-b: rgba(142, 48, 40, 0.035);
+  --wash-b: rgba(179, 58, 47, 0.035);
   --wash-c: rgba(80, 72, 60, 0.04);
   --wash-cursor: rgba(23, 23, 23, 0.08);
-  --aurora-glow: rgba(142, 48, 40, 0.045);
+  --aurora-glow: rgba(179, 58, 47, 0.045);
   --ink-watermark: rgba(23, 23, 23, 0.12);
   --ink-grid: rgba(23, 23, 23, 0.055);
   --line: rgba(23, 23, 23, 0.2);
@@ -107,8 +107,8 @@
   --portrait-vignette: linear-gradient(180deg, transparent 44%, rgba(23, 23, 23, 0.78) 84%, rgba(23, 23, 23, 0.95) 100%);
   --portrait-plate-text: #FFFFFF;
   --portrait-plate-sub: #EAE4D8;
-  --code-bg: #E2DBCE;
-  --code-header: #D8D0C2;
+  --code-bg: #E7DECD;
+  --code-header: #D8CEBB;
   --code-border: rgba(23, 23, 23, 0.2);
   --code-text: #171717;
   --code-muted: #68635C;
@@ -118,14 +118,14 @@
   --status-draft-bg: rgba(110, 105, 97, 0.045);
   --status-draft-text: #68635C;
   --status-draft-border: rgba(110, 105, 97, 0.17);
-  --status-done-bg: rgba(142, 48, 40, 0.08);
+  --status-done-bg: rgba(179, 58, 47, 0.08);
   --status-done-text: #292824;
-  --status-done-border: rgba(142, 48, 40, 0.25);
+  --status-done-border: rgba(179, 58, 47, 0.25);
   --status-concept-bg: rgba(110, 105, 97, 0.04);
   --status-concept-text: #68635C;
   --status-concept-border: rgba(110, 105, 97, 0.15);
   --cloud-fill: #F4F0E8;
-  --cloud-tint: #D8D0C2;
+  --cloud-tint: #D8CEBB;
   --cloud-stroke: #393733;
   --manga-panel-line: rgba(23, 23, 23, 0.78);
   --manga-panel-shadow: rgba(23, 18, 12, 0.24);
@@ -1027,30 +1027,6 @@ p, li { text-wrap: pretty; }
 [data-theme="night"] .manga-project-detail-image {
   filter: grayscale(1) invert(.88) contrast(1.18) brightness(1.06);
 }
-.manga-project-cover__stamp {
-  position: absolute;
-  z-index: 2;
-  top: 0.55rem;
-  left: 0.55rem;
-  max-width: calc(100% - 1.1rem);
-  overflow: hidden;
-  padding: 0.25rem 0.4rem;
-  border: 1px solid var(--manga-panel-line);
-  background: color-mix(in srgb, var(--bg) 84%, transparent);
-  color: var(--text);
-  font: 700 0.52rem/1.3 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: transform 220ms ease, background-color 220ms ease;
-}
-.group:hover .manga-project-cover__stamp,
-.group:focus-within .manga-project-cover__stamp {
-  transform: rotate(-2deg) translateY(-1px);
-  background: var(--bg-elevated);
-}
-
 .manga-open-stamp {
   display: table;
   margin: 0 0 0.85rem auto;
@@ -2099,7 +2075,6 @@ img.manga-project-detail-image[data-manga-art="true"] {
   .framer-card-3d::after { transition: none !important; }
   .manga-stamp-pop,
   .manga-open-stamp { animation: none !important; }
-  .manga-project-cover__stamp { transition: none !important; }
   .framer-btn-primary,
   .framer-btn-secondary,
   .anime-filter-chip { transition-duration: 0.01ms !important; }

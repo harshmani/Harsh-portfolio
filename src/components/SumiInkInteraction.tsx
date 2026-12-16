@@ -44,7 +44,7 @@ export default function SumiInkInteraction(): ReactElement {
       raf = 0
       context.clearRect(0, 0, width, height)
       marks = marks.filter((mark) => mark.alpha > 0.008)
-      const ink = document.documentElement.dataset.theme === 'night' ? '244, 240, 232' : '23, 23, 23'
+      const ink = document.documentElement.dataset.theme === 'night' ? '245, 241, 232' : '23, 23, 23'
       marks.forEach((mark) => {
         mark.x += mark.vx
         mark.y += mark.vy
