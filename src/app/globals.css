@@ -1254,6 +1254,49 @@ p, li { text-wrap: pretty; }
   animation: dev-terminal-caret 1.05s steps(2, start) infinite;
 }
 
+.developer-signature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.28rem;
+  max-width: min(100%, 38rem);
+  margin-top: 0.85rem;
+  padding: 0.48rem 0.62rem;
+  border-left: 2px solid var(--manga-ink);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font: 500 0.64rem/1.55 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.developer-signature__keyword { color: var(--secondary); font-weight: 700; }
+.developer-signature__variable { color: var(--text); }
+.developer-signature__operator { color: var(--muted); }
+.developer-signature__string { color: var(--accent); }
+.developer-signature__comment { color: var(--muted); }
+
+.manga-terminal-shortcut {
+  min-height: 1.65rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--line);
+  color: var(--secondary);
+  font: 600 0.62rem/1.3 var(--font-mono);
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.manga-terminal-shortcut:hover,
+.manga-terminal-shortcut:focus-visible {
+  border-color: var(--manga-ink);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.manga-terminal-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: var(--line-glow);
+  text-underline-offset: 3px;
+}
+.manga-terminal-link:hover,
+.manga-terminal-link:focus-visible { text-decoration-color: var(--manga-ink); }
+
 @keyframes dev-terminal-caret {
   to { visibility: hidden; }
 }
@@ -1264,6 +1307,7 @@ p, li { text-wrap: pretty; }
 
 @media (prefers-reduced-motion: reduce) {
   .dev-terminal-launch__caret { animation: none; }
+  .manga-terminal-shortcut { transition: none; }
 }
 
 /* Paper Masthead Header */

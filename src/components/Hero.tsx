@@ -202,6 +202,15 @@ export default function Hero({
               'Building high-scale business engines, real-time distributed platforms, and full-stack software architectures with relentless precision.'}
           </p>
 
+          <div data-hero-enter className="developer-signature" aria-label={`Developer profile: ${profile.title}`}>
+            <span className="developer-signature__keyword">const</span>
+            <span className="developer-signature__variable">role</span>
+            <span className="developer-signature__operator">=</span>
+            <span className="developer-signature__string">&quot;{profile.title}&quot;</span>
+            <span className="developer-signature__operator">;</span>
+            <span className="developer-signature__comment">// building systems, one commit at a time</span>
+          </div>
+
           {/* Archival Metrics Index */}
           <div data-hero-enter className="mt-4 sm:mt-5 grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-lg">
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-2 sm:p-2.5 text-center transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]">

@@ -1,12 +1,13 @@
 'use client'
 
 import { FormEvent, ReactElement, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { X } from 'lucide-react'
 import { PublicContent } from '@/types/content'
 import { getProfileEmails, getProfilePhoneNumbers } from '@/lib/profileContacts'
 
 interface DeveloperTerminalProps { open: boolean; onClose: () => void; content: PublicContent }
-type Line = { kind: 'command' | 'output'; text: string }
+type Line = { kind: 'command' | 'output'; text: string; href?: string }
 
 export default function DeveloperTerminal({ open, onClose, content }: DeveloperTerminalProps): ReactElement | null {
   const [value, setValue] = useState('')
@@ -28,20 +29,37 @@ export default function DeveloperTerminal({ open, onClose, content }: DeveloperT
 
   const runCommand = (event: FormEvent) => {
     event.preventDefault()
-    const command = value.trim().toLowerCase()
+    const input = value.trim()
+    const [command, ...args] = input.toLowerCase().split(/\s+/)
     if (!command) return
     const skills = content.skills.categories.flatMap((category) => category.items)
     const projects = content.projects.filter((project) => project.visible !== false)
     const output: Record<string, string> = {
-      help: 'Available: help, about, skills, projects, experience, contact, clear',
+      help: 'Available: help, about, skills, stack, architecture, projects, open <project>, experience, contact, clear',
       about: `${profile?.name || 'Portfolio'} — ${profile?.title || 'Software Engineer'}\n${profile?.tagline || ''}`,
       skills: skills.join(' · ') || 'No skills are listed yet.',
+      stack: content.skills.categories.map((category) => `${category.name}: ${category.items.join(' · ')}`).join('\n') || 'No stack entries are listed yet.',
+      architecture: projects.map((project) => {
+        const modules = (project.modules || []).map((module) => typeof module === 'string' ? module : module.name)
+        return `• ${project.title}\n  ${modules.length ? modules.join(' → ') : 'Project modules not listed'}\n  STACK: ${(project.tech || []).join(' · ') || 'not listed'}`
+      }).join('\n') || 'No project architecture is listed yet.',
       projects: projects.map((project) => `• ${project.title} — ${project.subtitle}`).join('\n') || 'No projects are listed yet.',
       experience: content.experience.map((item) => `• ${item.role} · ${item.company} (${item.start} — ${item.end})\n  ${item.bullets[0] || ''}`).join('\n') || 'No experience entries are listed yet.',
       contact: `${[...getProfileEmails(profile), ...getProfilePhoneNumbers(profile), profile?.location || ''].filter(Boolean).join(' · ')}`,
     }
     if (command === 'clear') setLines([])
-    else setLines((current) => [...current, { kind: 'command', text: command }, { kind: 'output', text: output[command] || `Command not found: ${command}. Type help to see commands.` }])
+    else if (command === 'open') {
+      const query = args.join(' ')
+      const match = query
+        ? projects.find((project) => project.title.toLowerCase().includes(query) || project.id.toLowerCase().includes(query))
+        : undefined
+      const openResult = match
+        ? { kind: 'output' as const, text: `Open case study: ${match.title}`, href: `/projects/${encodeURIComponent(match.id)}` }
+        : { kind: 'output' as const, text: query ? `No project matched "${query}". Type projects to see available names.` : 'Usage: open <project name>' }
+      setLines((current) => [...current, { kind: 'command', text: input }, openResult])
+    } else {
+      setLines((current) => [...current, { kind: 'command', text: input }, { kind: 'output', text: output[command] || `Command not found: ${command}. Type help to see commands.` }])
+    }
     setValue('')
   }
 
@@ -53,14 +71,28 @@ export default function DeveloperTerminal({ open, onClose, content }: DeveloperT
           <button type="button" onClick={onClose} aria-label="Close terminal" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"><X size={17}/></button>
         </header>
         <div ref={outputRef} className="h-[min(48dvh,360px)] overflow-y-auto overscroll-contain p-3 sm:h-[min(55vh,420px)] sm:p-6" aria-live="polite">
-          {lines.map((line, index) => <pre key={`${index}-${line.kind}`} className={`mb-2 whitespace-pre-wrap break-words font-mono leading-relaxed ${line.kind === 'command' ? 'text-[var(--secondary)]' : 'text-[var(--text-secondary)]'}`}>{line.kind === 'command' ? `visitor@harsh.dev:~$ ${line.text}` : line.text}</pre>)}
+          {lines.map((line, index) => line.href ? (
+            <Link key={`${index}-${line.kind}`} href={line.href} onClick={onClose} className="manga-terminal-link mb-2 block font-mono leading-relaxed">
+              {`↳ ${line.text}`}
+            </Link>
+          ) : (
+            <pre key={`${index}-${line.kind}`} className={`mb-2 whitespace-pre-wrap break-words font-mono leading-relaxed ${line.kind === 'command' ? 'text-[var(--secondary)]' : 'text-[var(--text-secondary)]'}`}>{line.kind === 'command' ? `visitor@harsh.dev:~$ ${line.text}` : line.text}</pre>
+          ))}
         </div>
         <form onSubmit={runCommand} className="flex items-center gap-2 border-t border-[var(--line)] px-3 py-3 sm:px-6">
           <label htmlFor="terminal-command" className="shrink-0 text-[var(--accent)]"><span className="sm:hidden">$</span><span className="hidden sm:inline">visitor@harsh.dev:~$</span></label>
           <input ref={inputRef} id="terminal-command" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} className="min-h-9 min-w-0 flex-1 border-0 bg-transparent p-1 font-mono text-[var(--text)] outline-none focus:ring-0" aria-label="Terminal command" />
           <button type="submit" className="min-h-9 shrink-0 rounded-md border border-[var(--line)] px-3 py-1 text-xs text-[var(--secondary)] hover:border-[var(--accent)]">Run</button>
         </form>
-        <div className="px-3 pb-3 text-[10px] leading-relaxed text-[var(--muted)] sm:px-6">Try: help · about · skills · projects · experience · contact</div>
+        <div className="flex flex-wrap items-center gap-1.5 px-3 pb-3 sm:px-6">
+          <span className="mr-1 text-[10px] text-[var(--muted)]">QUICK COMMANDS</span>
+          {['stack', 'architecture', 'projects'].map((shortcut) => (
+            <button key={shortcut} type="button" onClick={() => { setValue(shortcut); inputRef.current?.focus() }} className="manga-terminal-shortcut">
+              {shortcut}
+            </button>
+          ))}
+          <span className="ml-auto text-[10px] text-[var(--muted)]">Use <code>open &lt;project&gt;</code> to inspect a case study.</span>
+        </div>
       </section>
     </div>
   )
