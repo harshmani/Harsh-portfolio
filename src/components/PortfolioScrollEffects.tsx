@@ -271,15 +271,27 @@ export default function PortfolioScrollEffects(): ReactElement | null {
 
       // Manga panel reveal: each existing card is uncovered like a printed panel,
       // using a horizontal ink-mask wipe without changing its layout dimensions.
-      gsap.utils.toArray<HTMLElement>('main .framer-card-3d').forEach((card) => {
+      gsap.utils.toArray<HTMLElement>('main .framer-card-3d').forEach((card, index) => {
+        const directions = [
+          'inset(0 100% 0 0)',
+          'inset(100% 0 0 0)',
+          'inset(0 0 0 100%)',
+          'inset(0 0 100% 0)',
+        ]
         gsap.fromTo(
           card,
-          { clipPath: 'inset(0 100% 0 0)' },
+          {
+            clipPath: directions[index % directions.length],
+            rotation: isDesktop ? (index % 2 ? -0.7 : 0.7) : 0,
+            scale: isDesktop ? 0.985 : 1,
+          },
           {
             clipPath: 'inset(0 0% 0 0)',
+            rotation: 0,
+            scale: 1,
             duration: isCompact ? 0.58 : 0.78,
             ease: 'power2.inOut',
-            clearProps: 'clipPath',
+            clearProps: 'clipPath,rotation,scale',
             scrollTrigger: {
               trigger: card,
               start: 'top 92%',
@@ -291,10 +303,18 @@ export default function PortfolioScrollEffects(): ReactElement | null {
 
       // Ink-print image reveal: artwork panels unmask horizontally as they enter view.
       // This uses clip-path only, leaving image transforms and pointer parallax untouched.
-      gsap.utils.toArray<HTMLImageElement>('main img[data-manga-art="true"]').forEach((image) => {
+      gsap.utils.toArray<HTMLImageElement>('main img[data-manga-art="true"]').forEach((image, index) => {
+        const directions = [
+          'inset(0 100% 0 0)',
+          'inset(100% 0 0 0)',
+          'inset(0 0 0 100%)',
+          'inset(0 0 100% 0)',
+        ]
         gsap.fromTo(
           image,
-          { clipPath: 'inset(0 100% 0 0)' },
+          {
+            clipPath: directions[index % directions.length],
+          },
           {
             clipPath: 'inset(0 0% 0 0)',
             duration: isCompact ? 0.58 : 0.82,

@@ -100,7 +100,9 @@ export default function SectionProgressRail({
             type="button"
             onClick={() => jumpTo(s.id)}
             aria-label={`Jump to ${s.label}`}
-            className="group relative flex items-center gap-2 py-0.5 px-1"
+            aria-current={isActive ? 'location' : undefined}
+            title={`${s.code} · ${s.label}`}
+            className={`manga-chapter-nav group relative flex items-center gap-2 py-1 px-1.5 ${isActive ? 'manga-chapter-nav--active' : ''}`}
           >
             <span
               className={`pointer-events-none rounded-md border border-[var(--line)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10px] font-bold shadow-md transition-all ${
@@ -113,7 +115,7 @@ export default function SectionProgressRail({
             </span>
             <span
               className={`font-mono text-[9px] font-bold transition-colors ${
-                isActive ? 'text-[var(--accent)]' : 'text-[var(--muted)] group-hover:text-[var(--text)]'
+                isActive ? 'text-[var(--on-accent)]' : 'text-[var(--muted)] group-hover:text-[var(--text)]'
               }`}
             >
               {s.code}
@@ -121,7 +123,7 @@ export default function SectionProgressRail({
             <span
               className={`h-2 rounded-full transition-all ${
                 isActive
-                  ? 'w-4 bg-[var(--accent)]'
+                  ? 'w-4 bg-[var(--on-accent)]'
                   : 'w-2 bg-[var(--line)] group-hover:bg-[var(--secondary)]'
               }`}
             />

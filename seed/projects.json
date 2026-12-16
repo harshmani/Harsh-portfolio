@@ -309,5 +309,78 @@
         }
       ]
     }
+  },
+  {
+    "id": "proj-optionlens",
+    "title": "OptionLens — Multi-Leg Options Strategy Analyzer",
+    "subtitle": "Snapshot-based payoff, pricing, and risk analysis",
+    "role": "Full-stack developer · Pricing engine and application architecture",
+    "projectType": "individual",
+    "visible": true,
+    "description": "A full-stack application for building and analyzing one-to-four-leg index option strategies from a user-uploaded option-chain snapshot. Compare expiry payoff with a theoretical Black–Scholes value curve, inspect signed Greeks, and explore time and implied-volatility scenarios. It does not connect to a live exchange or broker feed and does not provide investment advice.",
+    "modules": [
+      {
+        "name": "Option Chain Import",
+        "detail": "Validates uploaded CSV rows, one underlying symbol and expiry, bid/ask consistency, duplicate contracts, and required market snapshot metadata."
+      },
+      {
+        "name": "Strategy Builder",
+        "detail": "Creates custom one-to-four-leg call and put positions, with long straddle, bull call spread, and iron condor presets."
+      },
+      {
+        "name": "Pricing & Risk Engine",
+        "detail": "Pure TypeScript Black–Scholes pricing, safeguarded implied-volatility solving, signed Greeks, exact expiry payoff and breakeven analysis."
+      },
+      {
+        "name": "Scenario Analysis",
+        "detail": "Compares expiry payoff and theoretical value today across underlying prices, with controls for time and implied volatility."
+      }
+    ],
+    "tech": [
+      "Next.js App Router",
+      "React",
+      "TypeScript",
+      "NestJS",
+      "PostgreSQL",
+      "TypeORM",
+      "MongoDB",
+      "Mongoose",
+      "Recharts",
+      "Black–Scholes",
+      "Jest"
+    ],
+    "links": {
+      "live": "",
+      "github": ""
+    },
+    "image": "/projects/proj-optionlens.svg",
+    "featured": true,
+    "showCommentary": true,
+    "commentary": "The analysis starts from an uploaded snapshot. Model curves are estimates under stated assumptions, not live quotes or forecasts.",
+    "caseStudy": {
+      "problem": "Multi-leg index option positions combine different strikes, directions, premiums, expiries, and volatility assumptions. The application needed to show how a position changes across spot, time, and implied volatility while clearly separating exact expiry payoff from model-based value today.",
+      "outcome": "Users can import and validate a single-symbol, single-expiry option-chain snapshot, compose and save strategies, review payoff and theoretical-value curves, inspect per-leg and net Greeks, and request a plain-language explanation. The analysis remains tied to the uploaded snapshot and its assumptions.",
+      "architecture": [
+        "Kept pricing and payoff calculations in a pure TypeScript module, separate from NestJS controllers, HTTP concerns, and persistence.",
+        "Used PostgreSQL with TypeORM for relational user, strategy, and leg records; stored nested uploaded-chain and computed-analysis snapshots in MongoDB with Mongoose.",
+        "Built authenticated Next.js App Router flows for CSV import, strategy composition, saved strategies, and Recharts-based analysis; the frontend calls a separately configured NestJS API."
+      ],
+      "tradeoffs": [
+        "Each upload represents one underlying symbol and one expiry; the app does not subscribe to live exchange or broker data.",
+        "Black–Scholes estimates assume European-style options, no dividends, a configured risk-free rate, and the implied volatility solved from each uploaded last traded price.",
+        "Brokerage, taxes, bid/ask slippage, and margin requirements are outside the displayed payoff calculations."
+      ],
+      "takeaways": [
+        "Separating the pure calculation engine from controllers and storage keeps the pricing rules easier to inspect and test.",
+        "Expiry breakevens and risk limits should be calculated from strike breakpoints and payoff slopes, not estimated from chart samples.",
+        "Show the source snapshot and model assumptions next to scenario curves so estimates are not mistaken for live quotes or forecasts."
+      ],
+      "gallery": [
+        {
+          "url": "/projects/proj-optionlens.svg",
+          "caption": "OptionLens · payoff, model scenario, and strategy legs"
+        }
+      ]
+    }
   }
 ]

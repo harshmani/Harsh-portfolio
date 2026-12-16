@@ -60,6 +60,7 @@ interface ProjectFormValues {
     outcome?: string
     architecture?: string[]
     tradeoffs?: string[]
+    takeaways?: string[]
     benchmarks?: Array<{ metric: string; value: string; note?: string }>
     gallery?: Array<{ url: string; caption?: string }>
   }
@@ -121,6 +122,7 @@ export default function AdminProjectsPage(): ReactElement {
         outcome: '',
         architecture: [],
         tradeoffs: [],
+        takeaways: [],
         benchmarks: [],
         gallery: [],
       },
@@ -132,6 +134,7 @@ export default function AdminProjectsPage(): ReactElement {
     setEditing(record)
     form.setFieldsValue({
       ...record,
+      caseStudy: { ...record.caseStudy, takeaways: record.caseStudy?.takeaways || [] },
       projectType: record.projectType || 'company',
       visible: record.visible !== false,
       modules: (record.modules || []).map((m: ProjectModule | string) =>
@@ -162,6 +165,7 @@ export default function AdminProjectsPage(): ReactElement {
             .map((a) => (a || '').trim())
             .filter(Boolean),
           tradeoffs: (values.caseStudy?.tradeoffs || []).map((item) => (item || '').trim()).filter(Boolean),
+          takeaways: (values.caseStudy?.takeaways || []).map((item) => (item || '').trim()).filter(Boolean),
           benchmarks: (values.caseStudy?.benchmarks || [])
             .filter((b) => b && (b.metric?.trim() || b.value?.trim()))
             .map((b) => ({
@@ -646,6 +650,27 @@ export default function AdminProjectsPage(): ReactElement {
 
             <div>
               <Typography.Text style={{ fontSize: '12px', display: 'block', marginBottom: '6px' }}>
+                Chapter-end summary · What I learned
+              </Typography.Text>
+              <Form.List name={['caseStudy', 'takeaways']}>
+                {(fields, { add, remove: rmTakeaway }) => (
+                  <div className="space-y-2">
+                    {fields.map((field) => (
+                      <div key={field.key} className="flex items-center gap-2">
+                        <Form.Item {...field} style={{ flex: 1, marginBottom: 0 }}>
+                          <Input placeholder="A lesson or engineering insight from this project" />
+                        </Form.Item>
+                        <Button danger size="small" icon={<DeleteOutlined />} onClick={() => rmTakeaway(field.name)} />
+                      </div>
+                    ))}
+                    <Button type="dashed" icon={<PlusOutlined />} onClick={() => add('')} block>Add Learning</Button>
+                  </div>
+                )}
+              </Form.List>
+            </div>
+
+            <div>
+              <Typography.Text style={{ fontSize: '12px', display: 'block', marginBottom: '6px' }}>
                 Measured Benchmarks &amp; Telemetry
               </Typography.Text>
               <Form.List name={['caseStudy', 'benchmarks']}>
@@ -766,6 +791,7 @@ export default function AdminProjectsPage(): ReactElement {
           {preview.caseStudy?.outcome && <section><Typography.Title level={5}>Outcome</Typography.Title><Typography.Paragraph>{preview.caseStudy.outcome}</Typography.Paragraph></section>}
           {!!preview.caseStudy?.architecture?.length && <section><Typography.Title level={5}>Architecture decisions</Typography.Title><ul>{preview.caseStudy.architecture.map((x, i) => <li key={i}>{x}</li>)}</ul></section>}
           {!!preview.caseStudy?.tradeoffs?.length && <section><Typography.Title level={5}>Trade-offs</Typography.Title><ul>{preview.caseStudy.tradeoffs.map((x, i) => <li key={i}>{x}</li>)}</ul></section>}
+          {!!preview.caseStudy?.takeaways?.length && <section><Typography.Title level={5}>What I learned</Typography.Title><ul>{preview.caseStudy.takeaways.map((x, i) => <li key={i}>{x}</li>)}</ul></section>}
           {!!preview.caseStudy?.benchmarks?.length && <section><Typography.Title level={5}>Measured outcomes</Typography.Title><ul>{preview.caseStudy.benchmarks.map((x, i) => <li key={i}>{x.value} — {x.metric}{x.note ? ` (${x.note})` : ''}</li>)}</ul></section>}
           <Typography.Text type="secondary">This preview reflects current content. Check the public case study after publishing for its final responsive layout.</Typography.Text>
         </div>}

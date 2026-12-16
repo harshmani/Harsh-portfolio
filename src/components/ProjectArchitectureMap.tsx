@@ -14,26 +14,40 @@ function FlowPanel({ title, icon, children }: { title: string; icon: ReactElemen
 export default function ProjectArchitectureMap({ project }: { project: ProjectItem }): ReactElement {
   const benchmarks = project.caseStudy?.benchmarks || []
   return (
-    <section id="project-architecture-map" aria-labelledby="project-architecture-title" className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
+    <section id="project-architecture-map" data-panel-title="System map" aria-labelledby="project-architecture-title" className="manga-story-panel rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
       <div className="mb-4"><p className="font-mono text-[10px] uppercase tracking-[.2em] text-[var(--accent)]">System map</p><h2 id="project-architecture-title" className="mt-1 font-display text-lg sm:text-xl font-bold text-[var(--text)]">How this project fits together</h2></div>
       <div className="grid gap-2 md:grid-cols-[1fr_auto_1.35fr_auto_1.1fr_auto_1.1fr] md:items-stretch">
         <FlowPanel title="Project" icon={<Cpu size={13}/> }>
-          <Link href="#project-overview" className="text-sm font-semibold text-[var(--text)] hover:text-[var(--accent)]">{project.title}</Link>
+          <Link href="#project-overview" className="manga-ink-link text-sm font-semibold text-[var(--text)] hover:text-[var(--accent)]">{project.title}</Link>
           <p className="mt-1 text-[11px] leading-relaxed text-[var(--muted)]">{project.subtitle}</p>
         </FlowPanel>
         <FlowArrow />
         <FlowPanel title="Core modules" icon={<Layers3 size={13}/> }>
-          <div className="flex flex-wrap gap-1.5">{(project.modules || []).map((module, index) => <Link key={module.name} href={`#project-module-${index}`} className="rounded-md border border-[var(--line)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">{module.name}</Link>)}</div>
+          <div className="flex flex-wrap gap-1.5">{(project.modules || []).map((module, index) => <Link key={module.name} href={`#project-module-${index}`} className="manga-ink-link rounded-md border border-[var(--line)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">{module.name}</Link>)}</div>
         </FlowPanel>
         <FlowArrow />
         <FlowPanel title="Technology" icon={<Boxes size={13}/> }>
-          <div className="flex flex-wrap gap-1.5">{project.tech.map((technology) => <Link key={technology} href={`/?skill=${encodeURIComponent(technology)}#skills`} className="rounded-md border border-[var(--line)] px-2 py-1 text-[11px] text-[var(--secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">{technology}</Link>)}</div>
+          <div className="flex flex-wrap gap-1.5">{project.tech.map((technology) => <Link key={technology} href={`/?skill=${encodeURIComponent(technology)}#skills`} className="manga-ink-link rounded-md border border-[var(--line)] px-2 py-1 text-[11px] text-[var(--secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">{technology}</Link>)}</div>
         </FlowPanel>
         <FlowArrow />
         <FlowPanel title="Measured impact" icon={<Gauge size={13}/> }>
           {benchmarks.length ? <Link href="#project-results" className="block space-y-1.5 hover:text-[var(--accent)]">{benchmarks.slice(0, 2).map((benchmark) => <span key={benchmark.metric} className="flex flex-wrap items-baseline gap-x-1.5 text-[11px]"><strong className="text-[var(--accent)]">{benchmark.value}</strong><span className="text-[var(--text-secondary)]">{benchmark.metric}</span></span>)}</Link> : <p className="text-[11px] text-[var(--muted)]">Project outcomes</p>}
         </FlowPanel>
       </div>
+      {!!project.caseStudy?.architecture?.length && (
+        <div className="manga-map-annotations" aria-label="Architecture design annotations">
+          {project.caseStudy.architecture.slice(0, 2).map((decision, index) => (
+            <Link
+              key={`${index}-${decision}`}
+              href="#project-architecture-decisions"
+              className="manga-ink-link manga-map-annotation"
+            >
+              <span>Decision 0{index + 1}</span>
+              <span>{decision}</span>
+            </Link>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

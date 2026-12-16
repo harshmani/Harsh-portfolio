@@ -147,6 +147,9 @@ export default function Hero({
 
   return (
     <section id="hero" ref={heroRef} className="portfolio-section relative overflow-hidden">
+      <div className="manga-hero-chapter font-mono" aria-label="Chapter 00, opening page">
+        <span>CH. 00</span><span aria-hidden="true">/</span><span>OPENING PAGE</span>
+      </div>
       {/* Subtle watercolor wash ambient pools */}
       <div
         className="pointer-events-none absolute top-1/4 -left-32 h-[320px] w-[320px] sm:h-[480px] sm:w-[480px] rounded-full opacity-55"

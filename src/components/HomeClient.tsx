@@ -127,29 +127,32 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
     if (el) smoothScrollTo(el)
   }
 
-  const renderSection = (key: ReorderableSectionKey) => {
+  const visibleOrderedSections = orderedSections.filter((key) => show[key])
+
+  const renderSection = (key: ReorderableSectionKey, chapter: number) => {
     if (!show[key]) return null
     const strip = sh?.[key]?.filmStripLabel || DEFAULT_SECTION_HEADINGS[key].filmStripLabel
+    const chapterCode = String(chapter).padStart(2, '0')
 
     switch (key) {
       case 'about':
         return (
           <div key={key}>
-            <FilmStrip label={strip} />
-            <About profile={content.profile} />
+            <FilmStrip label={strip} chapter={chapterCode} />
+            <About profile={content.profile} skills={content.skills} learningNotes={learningNotes} />
           </div>
         )
       case 'achievements':
         return (
           <div key={key}>
-            <FilmStrip label={strip} />
+            <FilmStrip label={strip} chapter={chapterCode} />
             <Achievements items={content.achievements} heading={sh?.achievements} />
           </div>
         )
       case 'skills':
         return (
           <div key={key}>
-            <FilmStrip label={strip} />
+            <FilmStrip label={strip} chapter={chapterCode} />
             <Skills
               skills={content.skills}
               projects={content.projects}
@@ -162,7 +165,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
       case 'learning':
         return (
           <div key={key}>
-            <FilmStrip label={strip} />
+            <FilmStrip label={strip} chapter={chapterCode} />
             <LearningSection
               notes={learningNotes}
               heading={sh?.learning}
@@ -172,14 +175,14 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
       case 'experience':
         return (
           <div key={key}>
-            <FilmStrip label={strip} />
+            <FilmStrip label={strip} chapter={chapterCode} />
             <Experience items={content.experience} heading={sh?.experience} />
           </div>
         )
       case 'projects':
         return (
           <div key={key}>
-            <FilmStrip label={strip} />
+            <FilmStrip label={strip} chapter={chapterCode} />
             <Projects
               items={content.projects}
               presentation={content.profile?.projectPresentation}
@@ -193,21 +196,21 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
       case 'anime':
         return (
           <div key={key}>
-            <FilmStrip label={strip} />
+            <FilmStrip label={strip} chapter={chapterCode} />
             <StoryFuel anime={content.anime} heading={sh?.anime} />
           </div>
         )
       case 'novels':
         return (
           <div key={key}>
-            <FilmStrip label={strip} />
+            <FilmStrip label={strip} chapter={chapterCode} />
             <NovelIdeas novels={content.novels} heading={sh?.novels} />
           </div>
         )
       case 'contact':
         return (
           <div key={key}>
-            <FilmStrip label={strip} />
+            <FilmStrip label={strip} chapter={chapterCode} />
             <Contact profile={content.profile} />
           </div>
         )
@@ -273,7 +276,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
             onOpenWalkthrough={() => setWalkthroughOpen(true)}
           />
         )}
-        {orderedSections.map(renderSection)}
+        {visibleOrderedSections.map((key, index) => renderSection(key, index + 1))}
       </main>
 
       <Footer profile={content.profile} />

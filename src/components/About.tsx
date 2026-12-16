@@ -1,19 +1,21 @@
 'use client'
 
 import { ReactElement } from 'react'
-import { GraduationCap, Terminal } from 'lucide-react'
+import { BookOpen, GraduationCap, Terminal, UserRound } from 'lucide-react'
 import TitleCard from './TitleCard'
 import SpotlightCard from './SpotlightCard'
 import Reveal from './Reveal'
 import TextReveal from './animations/TextReveal'
 import { DEFAULT_ABOUT_LABELS, DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
-import { Profile } from '@/types/content'
+import { EngineeringNote, Profile, SkillsData } from '@/types/content'
 
 interface AboutProps {
   profile?: Profile | null
+  skills?: SkillsData | null
+  learningNotes?: EngineeringNote[]
 }
 
-export default function About({ profile }: AboutProps): ReactElement | null {
+export default function About({ profile, skills, learningNotes = [] }: AboutProps): ReactElement | null {
   if (!profile) return null
 
   const heading = {
@@ -21,6 +23,10 @@ export default function About({ profile }: AboutProps): ReactElement | null {
     ...(profile.sectionHeadings?.about || {}),
   }
   const al = { ...DEFAULT_ABOUT_LABELS, ...(profile.aboutLabels || {}) }
+  const strengths = (skills?.categories || []).flatMap((category) => category.items || []).slice(0, 5)
+  const currentStudies = skills?.currentlyLearning?.length
+    ? skills.currentlyLearning.slice(0, 4)
+    : learningNotes.slice(0, 3).map((note) => note.title)
 
   return (
     <section
@@ -58,6 +64,30 @@ export default function About({ profile }: AboutProps): ReactElement | null {
           </Reveal>
 
           <div className="flex flex-col gap-4">
+            <Reveal>
+              <aside className="manga-character-sheet" aria-label="Character profile sheet">
+                <div className="manga-character-sheet__heading">
+                  <UserRound size={14} aria-hidden="true" />
+                  <span>Character file // Author&apos;s notes</span>
+                </div>
+                <div className="manga-character-sheet__row">
+                  <span>Current role</span>
+                  <strong>{profile.title}</strong>
+                </div>
+                {strengths.length > 0 && (
+                  <div className="manga-character-sheet__row">
+                    <span>Core strengths</span>
+                    <strong>{strengths.join(' · ')}</strong>
+                  </div>
+                )}
+                {currentStudies.length > 0 && (
+                  <div className="manga-character-sheet__row">
+                    <span><BookOpen size={11} aria-hidden="true" /> Currently studying</span>
+                    <strong>{currentStudies.join(' · ')}</strong>
+                  </div>
+                )}
+              </aside>
+            </Reveal>
             {profile.education?.map((ed, idx) => (
               <Reveal key={ed.id || idx} delay={idx * 0.08}>
                 <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5 transition-colors hover:border-[var(--secondary)]">

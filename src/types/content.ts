@@ -277,6 +277,7 @@ export interface ProjectCaseStudy {
   outcome?: string
   architecture?: string[]
   tradeoffs?: string[]
+  takeaways?: string[]
   benchmarks?: ProjectBenchmark[]
   gallery?: ProjectGalleryItem[]
 }

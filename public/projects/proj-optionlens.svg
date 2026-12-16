@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <pattern id="tone" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1" fill="#111" opacity=".14"/>
+    </pattern>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" stroke="#111" stroke-opacity=".08"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#f6f4ed"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <path d="M42 48H1158V627H42z" stroke="#111" stroke-width="5"/>
+  <path d="M65 70H1135V605H65z" stroke="#111" stroke-width="1.5"/>
+  <path d="M65 70H500V130H65z" fill="#111"/>
+  <text x="88" y="111" fill="#f6f4ed" font-family="monospace" font-size="26" font-weight="700" letter-spacing="4">OPTIONLENS / STRATEGY FILE</text>
+  <text x="86" y="191" fill="#111" font-family="Georgia,serif" font-size="52" font-weight="700">Payoff across the strike range</text>
+  <text x="88" y="226" fill="#333" font-family="monospace" font-size="17" letter-spacing="2">SNAPSHOT ANALYSIS · MODEL VALUE · RISK PROFILE</text>
+  <rect x="85" y="260" width="660" height="282" fill="#fff" stroke="#111" stroke-width="3"/>
+  <rect x="85" y="260" width="660" height="282" fill="url(#tone)" opacity=".18"/>
+  <path d="M122 495H710M122 298V495" stroke="#111" stroke-opacity=".4" stroke-width="2"/>
+  <path d="M122 440H710M122 386H710M122 332H710" stroke="#111" stroke-opacity=".12" stroke-dasharray="5 8"/>
+  <path d="M130 470C220 454 255 423 318 384S434 338 502 351 619 422 704 465" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+  <path d="M130 464C222 430 267 407 326 377S426 347 504 362 624 422 704 455" stroke="#777" stroke-width="3" stroke-dasharray="10 9" stroke-linecap="round"/>
+  <path d="M130 495L245 495 320 407 420 407 500 495 704 495" stroke="#111" stroke-width="3"/>
+  <circle cx="420" cy="407" r="7" fill="#111"/>
+  <text x="110" y="527" fill="#333" font-family="monospace" font-size="14">UNDERLYING PRICE →</text>
+  <rect x="776" y="260" width="325" height="282" fill="#fff" stroke="#111" stroke-width="3"/>
+  <text x="804" y="301" fill="#111" font-family="monospace" font-size="17" font-weight="700" letter-spacing="2">POSITION / 03 LEGS</text>
+  <path d="M804 319H1074" stroke="#111" stroke-width="2"/>
+  <text x="806" y="357" fill="#111" font-family="monospace" font-size="17">BUY CALL · LONG</text>
+  <text x="806" y="399" fill="#111" font-family="monospace" font-size="17">SELL CALL · SHORT</text>
+  <text x="806" y="441" fill="#111" font-family="monospace" font-size="17">PUT · PROTECT</text>
+  <path d="M804 461H1074" stroke="#111" stroke-opacity=".4"/>
+  <text x="806" y="495" fill="#555" font-family="monospace" font-size="14">SNAPSHOT DATA · NOT LIVE</text>
+  <path d="M915 565H1100L1120 585H935z" fill="#111"/>
+  <text x="954" y="580" fill="#fff" font-family="monospace" font-size="13" letter-spacing="2">RISK NOTES / OPEN</text>
+  <path d="M70 600L190 580 270 600 350 578 430 600" stroke="#111" stroke-width="2" opacity=".45"/>
+  <text x="86" y="583" fill="#111" font-family="monospace" font-size="13" letter-spacing="2">ISSUE 01 // MODELED SCENARIOS</text>
+</svg>

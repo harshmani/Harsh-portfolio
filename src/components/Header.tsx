@@ -6,6 +6,8 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
   Menu,
+  Bookmark,
+  BookmarkCheck,
   Moon,
   MousePointer,
   Search,
@@ -41,6 +43,14 @@ interface NavItem {
   key: ReorderableSectionKey
 }
 
+interface ReadingSpot {
+  id: string
+  label: string
+  chapter: string
+}
+
+const READING_SPOT_KEY = 'harsh-portfolio-reading-spot'
+
 const NAV_MAP: Record<ReorderableSectionKey, NavItem> = {
   about: { href: '#about', label: 'About', jp: '概要', key: 'about' },
   achievements: { href: '#achievements', label: 'Wins', jp: '実績', key: 'achievements' },
@@ -64,6 +74,8 @@ export default function Header({
   const [progress, setProgress] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('')
+  const [readingSpot, setReadingSpot] = useState<ReadingSpot | null>(null)
+  const [offerResume, setOfferResume] = useState(false)
   const prefsRef = useRef<HTMLDivElement>(null)
   const progressBarRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
@@ -73,6 +85,20 @@ export default function Header({
   const lowFx = useAppSelector((s) => s.theme.lowFx)
   const customCursor = useAppSelector((s) => s.theme.customCursor)
   const { canInstall, promptInstall } = usePwaInstall()
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(READING_SPOT_KEY)
+      if (!saved) return
+      const parsed = JSON.parse(saved) as ReadingSpot
+      if (parsed?.id && parsed?.label && parsed?.chapter) {
+        setReadingSpot(parsed)
+        setOfferResume(!window.location.hash && window.scrollY < 200)
+      }
+    } catch {
+      try { localStorage.removeItem(READING_SPOT_KEY) } catch { /* Storage may be disabled. */ }
+    }
+  }, [])
 
   const sv = profile?.sectionVisibility
   const order = profile?.sectionOrder?.length ? profile.sectionOrder : DEFAULT_SECTION_ORDER
@@ -99,6 +125,37 @@ export default function Header({
       smoothScrollTo(el)
       setActive(targetId)
     }
+  }
+
+  const activeNavItem = links.find((link) => link.href.slice(1) === active)
+  const activeChapter = activeNavItem
+    ? String(links.findIndex((link) => link.key === activeNavItem.key) + 1).padStart(2, '0')
+    : '00'
+
+  const toggleReadingBookmark = () => {
+    if (!activeNavItem) return
+    if (readingSpot?.id === activeNavItem.key) {
+      try { localStorage.removeItem(READING_SPOT_KEY) } catch { /* In-memory state still updates. */ }
+      setReadingSpot(null)
+      return
+    }
+    const nextSpot = { id: activeNavItem.key, label: activeNavItem.label, chapter: activeChapter }
+    try { localStorage.setItem(READING_SPOT_KEY, JSON.stringify(nextSpot)) } catch { /* Keep this usable if storage is disabled. */ }
+    setReadingSpot(nextSpot)
+    setOfferResume(false)
+  }
+
+  const resumeReadingBookmark = () => {
+    if (!readingSpot) return
+    const target = document.getElementById(readingSpot.id)
+    if (!target) {
+      try { localStorage.removeItem(READING_SPOT_KEY) } catch { /* Storage may be disabled. */ }
+      setReadingSpot(null)
+      setOfferResume(false)
+      return
+    }
+    smoothScrollTo(target)
+    setOfferResume(false)
   }
 
   const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -214,7 +271,7 @@ export default function Header({
                 href={l.href}
                 onClick={(e) => handleNavClick(e, l.href)}
                 style={isActive ? { color: 'var(--on-accent)' } : undefined}
-                className={`relative px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold tracking-wide transition-colors whitespace-nowrap no-underline ${
+                className={`manga-ink-link relative px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold tracking-wide transition-colors whitespace-nowrap no-underline ${
                   isActive
                     ? '!text-[var(--on-accent)]'
                     : 'text-[var(--text)]/80 hover:text-[var(--text)] hover:bg-[var(--surface-soft)]'
@@ -277,8 +334,8 @@ export default function Header({
             type="button"
             onClick={() => dispatch(toggleLowFx())}
             aria-pressed={lowFx}
-            aria-label={lowFx ? 'Calm viewing mode is on. Switch to full space effects' : 'Switch to calm viewing mode'}
-            title={lowFx ? 'Calm view on — click for full space effects' : 'Calm view off — click to reduce motion'}
+            aria-label={lowFx ? 'Calm reading is on. Switch to full motion' : 'Turn on Calm Reading'}
+            title={lowFx ? 'Calm Reading · On' : 'Calm Reading · Off'}
             className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all ${lowFx ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--text)]'}`}
           >
             <Zap size={14} aria-hidden="true" />
@@ -336,7 +393,7 @@ export default function Header({
                   >
                     <span className="flex items-center gap-2">
                       <Zap size={13} className="text-[var(--accent)]" />
-                      <span>Ink &amp; Wash FX</span>
+                      <span>Calm Reading</span>
                     </span>
                     <span className="font-mono text-[10px] text-[var(--secondary)] uppercase">
                       {lowFx ? 'Calm' : 'Full'}
@@ -391,6 +448,31 @@ export default function Header({
         />
       </div>
 
+      {!open && offerResume && readingSpot ? (
+        <div className="manga-sticky-indicator manga-sticky-indicator--resume" role="status">
+          <span className="manga-sticky-indicator__chapter">BOOKMARK</span>
+          <span className="truncate">{readingSpot.label}</span>
+          <button type="button" onClick={resumeReadingBookmark} className="manga-ink-link" aria-label={`Resume reading at ${readingSpot.label}`}>
+            Resume
+          </button>
+          <button type="button" onClick={() => setOfferResume(false)} aria-label="Dismiss reading bookmark"><X size={13} /></button>
+        </div>
+      ) : !open && scrolled && activeNavItem ? (
+        <div className="manga-sticky-indicator">
+          <span className="manga-sticky-indicator__chapter">CH. {activeChapter}</span>
+          <span className="truncate">{activeNavItem.label}</span>
+          <button
+            type="button"
+            onClick={toggleReadingBookmark}
+            className="manga-sticky-indicator__bookmark"
+            aria-label={readingSpot?.id === activeNavItem.key ? 'Remove bookmark from this chapter' : 'Bookmark this chapter'}
+            title={readingSpot?.id === activeNavItem.key ? 'Remove saved chapter' : 'Save reading position'}
+          >
+            {readingSpot?.id === activeNavItem.key ? <BookmarkCheck size={14} /> : <Bookmark size={14} />}
+          </button>
+        </div>
+      ) : null}
+
       {/* Mobile Drawer */}
       <AnimatePresence>
         {open && (
@@ -423,7 +505,7 @@ export default function Header({
                 onClick={() => dispatch(toggleLowFx())}
                 className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
               >
-                <span>{lowFx ? 'Low-FX: ON' : 'Ink FX: ON'}</span>
+                <span>Calm Reading: {lowFx ? 'ON' : 'OFF'}</span>
                 <Zap size={14} className={lowFx ? 'text-[var(--accent)]' : ''} />
               </button>
 

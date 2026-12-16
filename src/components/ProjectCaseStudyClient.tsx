@@ -1,12 +1,13 @@
 'use client'
 
-import { ReactElement, useEffect, useState } from 'react'
+import { ReactElement, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import axios from 'axios'
 import {
   Activity,
   AlertTriangle,
   ArrowLeft,
+  BookOpen,
   Building2,
   Cpu,
   ExternalLink,
@@ -20,6 +21,9 @@ import ProjectBlueprintVisual from '@/components/ProjectBlueprintVisual'
 import ProjectArchitectureMap from '@/components/ProjectArchitectureMap'
 import { useSiteToast } from '@/components/SiteToast'
 import { ProjectItem } from '@/types/content'
+import { gsap, registerGsapMotion, useGSAP } from '@/lib/gsapMotion'
+import { canRunPortfolioMotion } from '@/lib/motionPreference'
+import { useAppSelector } from '@/store/hooks'
 
 interface ProjectCaseStudyClientProps {
   project: ProjectItem | null
@@ -29,7 +33,40 @@ export default function ProjectCaseStudyClient({
   project,
 }: ProjectCaseStudyClientProps): ReactElement {
   const [lightbox, setLightbox] = useState<{ url: string; caption?: string } | null>(null)
+  const mainRef = useRef<HTMLElement>(null)
+  const lowFx = useAppSelector((state) => state.theme.lowFx)
   const { showToast } = useSiteToast()
+
+  useGSAP(
+    () => {
+      if (!canRunPortfolioMotion(lowFx)) return
+      registerGsapMotion()
+      const panels = gsap.utils.toArray<HTMLElement>('.manga-story-panel')
+      panels.forEach((panel, index) => {
+        const fromRight = index % 2 === 1
+        gsap.fromTo(
+          panel,
+          {
+            autoAlpha: 0,
+            y: 18,
+            rotation: window.matchMedia('(min-width: 768px)').matches ? (fromRight ? 0.65 : -0.65) : 0,
+            clipPath: fromRight ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)',
+          },
+          {
+            autoAlpha: 1,
+            y: 0,
+            rotation: 0,
+            clipPath: 'inset(0 0 0 0)',
+            duration: 0.68,
+            ease: 'power2.out',
+            clearProps: 'opacity,visibility,transform,clipPath',
+            scrollTrigger: { trigger: panel, start: 'top 88%', once: true },
+          },
+        )
+      })
+    },
+    { scope: mainRef, dependencies: [lowFx, project?.id], revertOnUpdate: true },
+  )
 
   useEffect(() => {
     if (!project?.id) return
@@ -63,6 +100,13 @@ export default function ProjectCaseStudyClient({
   }
 
   const cs = project.caseStudy || {}
+  const chapterNotes = cs.takeaways?.filter(Boolean).length
+    ? cs.takeaways.filter(Boolean)
+    : [
+        ...(cs.architecture || []).slice(0, 1).map((item) => `Architecture note: ${item}`),
+        ...(cs.tradeoffs || []).slice(0, 1).map((item) => `Trade-off: ${item}`),
+        ...(!cs.architecture?.length && !cs.tradeoffs?.length && cs.outcome ? [`Outcome: ${cs.outcome}`] : []),
+      ]
   const gallery =
     cs.gallery && cs.gallery.length > 0
       ? cs.gallery
@@ -103,9 +147,9 @@ export default function ProjectCaseStudyClient({
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 space-y-8">
+      <main ref={mainRef} className="case-study-spread mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 space-y-8">
         {/* Hero Card */}
-        <section id="project-overview" className="scroll-mt-24 min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-8 shadow-xl">
+        <section id="project-overview" data-panel-title="Cover" className="manga-story-panel scroll-mt-24 min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-8 shadow-xl">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="anime-badge anime-badge--cyan text-[10px] py-0.5 px-2.5">
               <Building2 size={11} />
@@ -201,37 +245,36 @@ export default function ProjectCaseStudyClient({
         <ProjectArchitectureMap project={project} />
 
         {project.role && (
-          <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
+          <section data-panel-title="My role" className="manga-story-panel rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
             <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[var(--secondary)]">My Role</p>
             <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)]">{project.role}</p>
           </section>
         )}
 
-        {/* Problem Statement */}
-        {cs.problem && (
-          <section className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-7">
-            <div className="flex items-center gap-2 mb-3">
-              <AlertTriangle size={16} className="text-[var(--accent)]" />
-              <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)]">
-                Engineering Problem
-              </h2>
-            </div>
-            <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
-              {cs.problem}
-            </p>
-          </section>
-        )}
-
-        {cs.outcome && (
-          <section id="project-outcome" className="rounded-2xl border border-[var(--line-glow)] bg-[var(--accent-soft)] p-4 sm:p-6">
-            <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)]">Outcome</h2>
-            <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">{cs.outcome}</p>
-          </section>
+        {/* Before / after spread: the challenge and published outcome stay side by side on wide screens. */}
+        {(cs.problem || cs.outcome) && (
+          <div className="manga-before-after-spread">
+            {cs.problem && (
+              <section data-panel-title="The problem" className="manga-story-panel min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-7">
+                <div className="flex items-center gap-2 mb-3">
+                  <AlertTriangle size={16} className="text-[var(--accent)]" />
+                  <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)]">Engineering Problem</h2>
+                </div>
+                <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">{cs.problem}</p>
+              </section>
+            )}
+            {cs.outcome && (
+              <section id="project-outcome" data-panel-title="Outcome" className="manga-story-panel rounded-2xl border border-[var(--line-glow)] bg-[var(--accent-soft)] p-4 sm:p-6">
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)]">Outcome</h2>
+                <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">{cs.outcome}</p>
+              </section>
+            )}
+          </div>
         )}
 
         {/* Benchmarks Telemetry */}
         {cs.benchmarks && cs.benchmarks.length > 0 && (
-          <section id="project-results" className="scroll-mt-24">
+          <section id="project-results" data-panel-title="Measured results" className="manga-story-panel scroll-mt-24">
             <div className="flex items-center gap-2 mb-4">
               <Activity size={16} className="text-[var(--secondary)]" />
               <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)]">
@@ -260,7 +303,7 @@ export default function ProjectCaseStudyClient({
         {/* Architecture Decisions & Sub-Modules */}
         <div className="grid gap-6 lg:grid-cols-2">
           {cs.architecture && cs.architecture.length > 0 && (
-            <section id="project-architecture-decisions" className="scroll-mt-24 min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
+            <section id="project-architecture-decisions" data-panel-title="Architecture" className="manga-story-panel scroll-mt-24 min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Cpu size={16} className="text-[var(--accent)]" />
                 <h2 className="font-display text-lg font-bold text-[var(--text)]">
@@ -273,7 +316,7 @@ export default function ProjectCaseStudyClient({
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] font-mono text-xs font-bold text-[var(--accent)]">
                       0{i + 1}
                     </span>
-                    <span className="text-[var(--text-secondary)]">{step}</span>
+                    <span className="manga-annotation text-[var(--text-secondary)]"><span>Design decision</span>{step}</span>
                   </li>
                 ))}
               </ol>
@@ -281,7 +324,7 @@ export default function ProjectCaseStudyClient({
           )}
 
           {cs.tradeoffs && cs.tradeoffs.length > 0 && (
-            <section className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
+            <section data-panel-title="Trade-offs" className="manga-story-panel min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Cpu size={16} className="text-[var(--secondary)]" />
                 <h2 className="font-display text-lg font-bold text-[var(--text)]">Trade-offs &amp; Constraints</h2>
@@ -289,7 +332,7 @@ export default function ProjectCaseStudyClient({
               <ul className="space-y-3">
                 {cs.tradeoffs.map((choice, index) => (
                   <li key={index} className="flex gap-3 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
-                    <span className="text-[var(--secondary)]" aria-hidden="true">↳</span>{choice}
+                    <span className="manga-annotation text-[var(--text-secondary)]"><span>Trade-off</span>{choice}</span>
                   </li>
                 ))}
               </ul>
@@ -297,7 +340,7 @@ export default function ProjectCaseStudyClient({
           )}
 
           {project.modules && project.modules.length > 0 && (
-            <section className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
+            <section data-panel-title="Modules" className="manga-story-panel min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Layers size={16} className="text-[var(--secondary)]" />
                 <h2 className="font-display text-lg font-bold text-[var(--text)]">
@@ -322,7 +365,7 @@ export default function ProjectCaseStudyClient({
 
         {/* Screenshot / Architecture Gallery */}
         {gallery.length > 0 && (
-          <section className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
+          <section data-panel-title="Gallery" className="manga-story-panel min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
             <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)] mb-4">
               Screenshot &amp; Architecture Gallery
             </h2>
@@ -353,6 +396,23 @@ export default function ProjectCaseStudyClient({
                 </button>
               ))}
             </div>
+          </section>
+        )}
+
+        {!!chapterNotes.length && (
+          <section data-panel-title="Chapter notes" className="manga-story-panel manga-chapter-notes rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-7">
+            <div className="mb-3 flex items-center gap-2">
+              <BookOpen size={16} className="text-[var(--accent)]" />
+              <div>
+                <p className="font-mono text-[9px] uppercase tracking-[.2em] text-[var(--secondary)]">End of chapter</p>
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)]">{cs.takeaways?.length ? 'What I learned' : 'Chapter-end summary'}</h2>
+              </div>
+            </div>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {chapterNotes.map((takeaway, index) => (
+                <li key={`${index}-${takeaway}`} className="manga-takeaway-note">{takeaway}</li>
+              ))}
+            </ul>
           </section>
         )}
       </main>

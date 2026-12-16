@@ -65,6 +65,7 @@ const themeSlice = createSlice({
       } else if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         state.lowFx = true
       }
+      document.documentElement.setAttribute('data-calm-reading', state.lowFx ? 'true' : 'false')
 
       const storedCursor = localStorage.getItem(CURSOR_KEY)
       if (storedCursor === 'true' || storedCursor === 'false') {
@@ -87,6 +88,7 @@ const themeSlice = createSlice({
         state.lowFx = Boolean(action.payload.defaultLowFx) ||
           window.matchMedia('(prefers-reduced-motion: reduce)').matches
       }
+      document.documentElement.setAttribute('data-calm-reading', state.lowFx ? 'true' : 'false')
       if (
         action.payload.enableCustomCursor !== undefined &&
         localStorage.getItem(CURSOR_KEY) === null
@@ -102,6 +104,7 @@ const themeSlice = createSlice({
       state.lowFx = !state.lowFx
       if (typeof window !== 'undefined') {
         localStorage.setItem(LOW_FX_KEY, String(state.lowFx))
+        document.documentElement.setAttribute('data-calm-reading', state.lowFx ? 'true' : 'false')
       }
     },
     toggleCustomCursor(state) {

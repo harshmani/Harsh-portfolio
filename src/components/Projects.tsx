@@ -84,7 +84,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
         <div
           onPointerMove={moveProjectImage}
           onPointerLeave={resetProjectImage}
-          className="w-full overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] aspect-[16/9] shadow-sm [--image-shift-x:0px] [--image-shift-y:0px]"
+          className="manga-project-cover relative w-full overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] aspect-[16/9] shadow-sm [--image-shift-x:0px] [--image-shift-y:0px]"
         >
           <img
             src={project.image}
@@ -96,6 +96,9 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
             loading="lazy"
             decoding="async"
           />
+          <span className="manga-project-cover__stamp" aria-hidden="true">
+            {project.featured ? 'Featured plate' : `${project.projectType || 'Project'} plate`}
+          </span>
         </div>
       ) : (
         <ProjectBlueprintVisual project={project} compact />
@@ -250,7 +253,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
             <Link
               href={`/projects/${encodeURIComponent(project.id)}`}
               onClick={() => trackProjectClick(project.id)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-mono font-bold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+              className="manga-ink-link inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-mono font-bold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
             >
               <span>Case Study</span>
               <ExternalLink size={11} />
@@ -279,6 +282,7 @@ export default function Projects({
 }: ProjectsProps): ReactElement {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
+  const [stampedFilter, setStampedFilter] = useState<string | null>(null)
   const [selected, setSelected] = useState<ProjectItem | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   const [showAll, setShowAll] = useState(false)
@@ -288,8 +292,14 @@ export default function Projects({
   useEffect(() => {
     if (externalFilter) {
       setFilter(externalFilter)
+      setStampedFilter(externalFilter)
     }
   }, [externalFilter])
+
+  const selectProjectFilter = (nextFilter: string) => {
+    setFilter(nextFilter)
+    setStampedFilter(nextFilter)
+  }
 
   useEffect(() => {
     if (!selected) return
@@ -403,10 +413,11 @@ export default function Projects({
                   key={chip.id}
                   type="button"
                   onClick={() => {
-                    setFilter(chip.id)
+                    selectProjectFilter(chip.id)
                     onClearExternalFilter?.()
                   }}
-                  className={`anime-filter-chip text-[11px] sm:text-xs ${
+                  onAnimationEnd={() => { if (stampedFilter === chip.id) setStampedFilter(null) }}
+                  className={`anime-filter-chip text-[11px] sm:text-xs ${stampedFilter === chip.id ? 'manga-stamp-pop' : ''} ${
                     filter === chip.id ? 'anime-filter-chip--active' : ''
                   }`}
                 >
@@ -418,10 +429,11 @@ export default function Projects({
                   key={t}
                   type="button"
                   onClick={() => {
-                    setFilter(t)
+                    selectProjectFilter(t)
                     onClearExternalFilter?.()
                   }}
-                  className={`anime-filter-chip text-[11px] sm:text-xs ${
+                  onAnimationEnd={() => { if (stampedFilter === t) setStampedFilter(null) }}
+                  className={`anime-filter-chip text-[11px] sm:text-xs ${stampedFilter === t ? 'manga-stamp-pop' : ''} ${
                     filter.toLowerCase() === t.toLowerCase() ? 'anime-filter-chip--active' : ''
                   }`}
                 >
@@ -435,10 +447,11 @@ export default function Projects({
                   <button
                     type="button"
                     onClick={() => {
-                      setFilter('all')
+                      selectProjectFilter('all')
                       onClearExternalFilter?.()
                     }}
-                    className="anime-filter-chip anime-filter-chip--active text-[11px] sm:text-xs"
+                    className={`anime-filter-chip anime-filter-chip--active text-[11px] sm:text-xs ${stampedFilter === 'all' ? 'manga-stamp-pop' : ''}`}
+                    onAnimationEnd={() => { if (stampedFilter === 'all') setStampedFilter(null) }}
                   >
                     {filter} ×
                   </button>
@@ -489,6 +502,7 @@ export default function Projects({
               className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--bg-elevated)] p-5 sm:p-7 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
+              <div className="manga-open-stamp" aria-live="polite">Project file opened</div>
               <div className="flex items-start justify-between gap-4 mb-4">
                 <div>
                   <span className="anime-badge text-[10px] py-0.5 px-2.5 mb-2">
