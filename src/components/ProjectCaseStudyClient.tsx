@@ -190,7 +190,7 @@ export default function ProjectCaseStudyClient({
                   alt={project.title}
                   data-manga-art="true"
                   data-theme-art={/\.svg(?:[?#]|$)/i.test(project.image) ? 'vector' : undefined}
-                  className="w-full max-h-[420px] object-cover"
+                  className="aspect-video w-full max-h-[420px] object-contain bg-[var(--surface)]"
                   fetchPriority="high"
                   decoding="async"
                 />
@@ -383,7 +383,7 @@ export default function ProjectCaseStudyClient({
                       alt={g.caption || project.title}
                       data-manga-art="true"
                       data-theme-art={/\.svg(?:[?#]|$)/i.test(g.url) ? 'vector' : undefined}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="h-full w-full object-contain bg-[var(--surface)] transition-transform duration-300 group-hover:scale-[1.02]"
                       loading="lazy"
                       decoding="async"
                     />

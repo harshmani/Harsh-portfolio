@@ -40,8 +40,8 @@ export default function Footer({ profile }: FooterProps): ReactElement {
       />
 
       {/* Editorial Columns & Colophon */}
-      <div className="relative z-10 mx-auto max-w-4xl px-4 pt-8 pb-3 sm:pt-10 sm:pb-4 sm:px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-[var(--line)]">
+      <div className="relative z-10 w-full px-4 pt-8 pb-3 sm:px-8 sm:pt-10 sm:pb-4 lg:px-12 2xl:px-16">
+        <div className="flex flex-col xl:flex-row items-center justify-between gap-6 pb-8 border-b border-[var(--line)]">
           <div className="flex items-center gap-3 w-full md:w-auto justify-center md:justify-start">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--on-accent)] shadow-sm shrink-0">
               <CodeBracketsIcon size={17} />
@@ -78,12 +78,12 @@ export default function Footer({ profile }: FooterProps): ReactElement {
             })}
           </div>
 
-          <MagneticButton className="w-full md:w-auto relative z-10" strength={0.2}>
+          <MagneticButton className="w-full xl:w-auto relative z-10" strength={0.2}>
             <button
               type="button"
               onClick={scrollToTop}
               aria-label="Back to top"
-              className="flex w-full md:w-auto items-center justify-center gap-2 rounded-xl border border-[var(--line-glow)] bg-[var(--surface-glass)] px-4 py-2.5 sm:py-2 text-xs font-bold text-[var(--text)] hover:text-[var(--on-accent)] hover:bg-[var(--accent)] hover:border-[var(--accent)] transition-all shrink-0 cursor-pointer touch-manipulation"
+              className="flex w-full xl:w-auto items-center justify-center gap-2 rounded-xl border border-[var(--line-glow)] bg-[var(--surface-glass)] px-4 py-2.5 sm:py-2 text-xs font-bold text-[var(--text)] hover:text-[var(--on-accent)] hover:bg-[var(--accent)] hover:border-[var(--accent)] transition-all shrink-0 cursor-pointer touch-manipulation"
             >
               <span>Back to top</span>
               <ArrowUp size={13} />

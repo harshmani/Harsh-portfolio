@@ -91,7 +91,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
             alt={project.title}
             data-manga-art="true"
             data-theme-art={/\.svg(?:[?#]|$)/i.test(project.image) ? 'vector' : undefined}
-            className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:scale-[1.04]"
+            className="h-full w-full object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:scale-[1.025]"
             style={{ transform: 'translate3d(var(--image-shift-x), var(--image-shift-y), 0) scale(1.015)' }}
             loading="lazy"
             decoding="async"
@@ -547,7 +547,7 @@ export default function Projects({
                     alt={selected.title}
                     data-manga-art="true"
                     data-theme-art={/\.svg(?:[?#]|$)/i.test(selected.image) ? 'vector' : undefined}
-                    className="w-full max-h-72 object-cover"
+                    className="aspect-video w-full max-h-72 object-contain bg-[var(--surface)]"
                     decoding="async"
                   />
                 </div>
