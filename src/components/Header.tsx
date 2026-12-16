@@ -15,9 +15,9 @@ import {
   Terminal,
   X,
   Zap,
-  Sword,
   ZoomIn,
 } from 'lucide-react'
+import CodeBracketsIcon from '@/components/CodeBracketsIcon'
 import ThemeToggle from './ThemeToggle'
 import MagneticButton from './animations/MagneticButton'
 import { usePwaInstall } from '@/hooks/usePwaInstall'
@@ -188,7 +188,7 @@ export default function Header({
           aria-label="Home"
         >
           <div className="nav-brand__mark shrink-0">
-            <Sword size={15} />
+            <CodeBracketsIcon size={16} />
           </div>
           <div className="flex flex-col min-w-0">
             <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[var(--text)] truncate">
