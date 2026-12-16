@@ -9,7 +9,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   let shortName = DEFAULT_SITE_META.appShortName
   let description = DEFAULT_SITE_META.siteDescription
   let customFavicon = ''
-  let themeColor = '#234B90'
+  const themeColor = '#F7F7F5'
 
   try {
     const profile = await readThrough('profile')
@@ -17,10 +17,6 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     shortName = profile?.siteMeta?.appShortName || profile?.themeConfig?.brandShort || shortName
     description = profile?.siteMeta?.siteDescription || description
     customFavicon = (profile?.siteMeta?.faviconUrl || '').trim()
-    const rawAccent = profile?.themeConfig?.accentColor?.trim().toLowerCase()
-    if (rawAccent && rawAccent !== '#e11d48' && rawAccent !== '#3b82f6') {
-      themeColor = profile?.themeConfig?.accentColor || themeColor
-    }
   } catch {
     // Use defaults
   }

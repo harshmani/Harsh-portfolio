@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState, MouseEvent, ReactElement } from '
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
-  Feather,
   Menu,
   Moon,
   MousePointer,
@@ -16,6 +15,7 @@ import {
   Terminal,
   X,
   Zap,
+  Sword,
   ZoomIn,
 } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
@@ -188,7 +188,7 @@ export default function Header({
           aria-label="Home"
         >
           <div className="nav-brand__mark shrink-0">
-            <Feather size={15} />
+            <Sword size={15} />
           </div>
           <div className="flex flex-col min-w-0">
             <span className="font-display text-sm sm:text-base font-bold tracking-tight text-[var(--text)] truncate">

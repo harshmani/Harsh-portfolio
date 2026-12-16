@@ -104,15 +104,15 @@ export function FooterLineAndWashPanorama(): ReactElement {
         }}
       />
 
-      <div className="footer-panorama-zoom absolute inset-x-0 bottom-0 z-10 mx-auto h-[clamp(8rem,18vw,13rem)] w-full max-w-3xl origin-bottom">
+      <div className="footer-panorama-zoom absolute inset-x-0 bottom-0 z-10 aspect-video w-full max-h-[78vh] origin-bottom">
         <img
-          src="/images/manga-footer-original.svg"
+          src="/images/samurai-water-slash.png"
           alt=""
-          width={1100}
-          height={340}
+          width={1680}
+          height={945}
           loading="lazy"
           decoding="async"
-          className={`manga-footer-art block w-full h-full object-contain ${isNight ? 'manga-footer-art--night' : ''}`}
+          className={`manga-footer-art block h-full w-full object-cover object-center ${isNight ? 'manga-footer-art--night' : ''}`}
         />
       </div>
     </div>

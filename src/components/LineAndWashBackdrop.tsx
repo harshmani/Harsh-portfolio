@@ -10,8 +10,9 @@ import { ReactElement } from 'react'
 export default function LineAndWashBackdrop(): ReactElement {
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <div className="manga-background-texture absolute inset-0" />
       <svg
-        className="h-full w-full opacity-[0.045]"
+        className="relative z-10 h-full w-full opacity-[0.045]"
         xmlns="http://www.w3.org/2000/svg"
       >
         <filter id="cotton-paper-grain">

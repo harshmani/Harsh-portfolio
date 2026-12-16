@@ -28,8 +28,8 @@ export default function ThemeToggle(): ReactElement {
       <button
         type="button"
         onClick={() => dispatch(toggleTheme())}
-        aria-label={isNight ? 'Switch to White Paper & Blue Ink mode' : 'Switch to Dark Paper & White Ink mode'}
-        title={isNight ? 'White Paper · Blue Ink' : 'Dark Paper · White Ink'}
+        aria-label={isNight ? 'Switch to White Paper & Black Ink mode' : 'Switch to Black Paper & White Ink mode'}
+        title={isNight ? 'White Paper · Black Ink' : 'Black Paper · White Ink'}
         className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all hover:scale-105"
         style={{ borderColor: 'var(--line)', background: 'var(--surface)', color: 'var(--text)' }}
       >

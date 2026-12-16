@@ -1,7 +1,7 @@
 'use client'
 
 import { ReactElement } from 'react'
-import { ArrowUp, Feather } from 'lucide-react'
+import { ArrowUp, Sword } from 'lucide-react'
 import Link from 'next/link'
 import MagneticButton from './animations/MagneticButton'
 import { FooterLineAndWashPanorama } from './LineAndWashArt'
@@ -43,7 +43,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-[var(--line)]">
           <div className="flex items-center gap-3 w-full md:w-auto justify-center md:justify-start">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--on-accent)] shadow-sm shrink-0">
-              <Feather size={16} />
+              <Sword size={16} />
             </div>
             <div>
               <span className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[var(--text)]">
@@ -112,8 +112,8 @@ export default function Footer({ profile }: FooterProps): ReactElement {
         </div>
       </div>
 
-      {/* Compact centered manga illustration, kept within the site content width. */}
-      <div className="h-[clamp(8rem,18vw,13rem)]" aria-hidden="true" />
+      {/* Full-width manga artwork; the footer text above stays within its narrow content column. */}
+      <div className="aspect-video max-h-[78vh] w-full" aria-hidden="true" />
       <FooterLineAndWashPanorama />
     </footer>
   )
