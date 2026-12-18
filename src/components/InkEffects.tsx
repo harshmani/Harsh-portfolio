@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import { useAppSelector } from '@/store/hooks'
 
-/** First-visit ink opening over server-rendered content, with load and timeout exits. */
+/** Full-page ink opening on each fresh document load, with load and timeout exits. */
 export default function InkEffects({ children }: { children: ReactNode }): ReactElement {
   const pathname = usePathname()
   const reducedMotion = useSafeReducedMotion()
@@ -19,6 +19,7 @@ export default function InkEffects({ children }: { children: ReactNode }): React
   const openingStartedAt = useRef<number | null>(null)
   const openingDeadline = useRef<number | null>(null)
   const closeTimer = useRef<number | null>(null)
+  const playedThisDocument = useRef(false)
   const duration = Math.max(2500, Math.min(3500, themeConfig?.openingDurationMs ?? 3250))
 
   useEffect(() => {
@@ -31,19 +32,16 @@ export default function InkEffects({ children }: { children: ReactNode }): React
   }, [showOpening, closing, duration])
 
   useEffect(() => {
-    if (pathname !== '/') return
+    if (pathname !== '/' || playedThisDocument.current) return
+    playedThisDocument.current = true
     if (themeConfig?.openingEnabled === false || reducedMotion) {
       setShowOpening(false)
       return
     }
-    let seen = false
-    try { seen = sessionStorage.getItem('the-way-opening-seen') === '1' } catch { /* storage optional */ }
-    if (seen) return
 
     setShowOpening(true)
     openingStartedAt.current = performance.now()
     openingDeadline.current = openingStartedAt.current + 3480
-    try { sessionStorage.setItem('the-way-opening-seen', '1') } catch { /* storage optional */ }
   }, [pathname, reducedMotion, themeConfig?.openingEnabled])
 
   useEffect(() => {
