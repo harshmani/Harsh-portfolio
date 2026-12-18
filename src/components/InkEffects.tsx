@@ -115,6 +115,7 @@ export default function InkEffects({ children }: { children: ReactNode }): React
       <span className="way-opening__particle way-opening__particle--two" aria-hidden="true" />
       <span className="way-opening__particle way-opening__particle--three" aria-hidden="true" />
       <span className="way-opening__drop" aria-hidden="true" />
+      <span className="way-opening__ink-bloom" aria-hidden="true" />
       <span className="way-opening__splash" aria-hidden="true" />
       <span className="way-opening__drop-splash way-opening__drop-splash--left" aria-hidden="true" />
       <span className="way-opening__drop-splash way-opening__drop-splash--right" aria-hidden="true" />
