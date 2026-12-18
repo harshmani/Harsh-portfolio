@@ -171,7 +171,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body className={`${headingFont.variable} ${bodyFont.variable} ${codeFont.variable}`} suppressHydrationWarning>
         <Providers>
-          <InkEffects>{children}</InkEffects>
+          <InkEffects initialOpeningEnabled={themeConfig?.openingEnabled !== false}>{children}</InkEffects>
         </Providers>
       </body>
     </html>

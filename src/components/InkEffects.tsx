@@ -7,13 +7,16 @@ import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import { useAppSelector } from '@/store/hooks'
 
 /** First-visit ink opening over server-rendered content, with load and timeout exits. */
-export default function InkEffects({ children }: { children: ReactNode }): ReactElement {
+export default function InkEffects({
+  children,
+  initialOpeningEnabled = true,
+}: { children: ReactNode; initialOpeningEnabled?: boolean }): ReactElement {
   const pathname = usePathname()
   const reducedMotion = useSafeReducedMotion()
   const profile = useAppSelector((state) => state.content.profile)
   const contentStatus = useAppSelector((state) => state.content.status)
   const themeConfig = profile?.themeConfig
-  const [showOpening, setShowOpening] = useState(false)
+  const [showOpening, setShowOpening] = useState(() => pathname === '/' && initialOpeningEnabled)
   const [closing, setClosing] = useState(false)
   const [progress, setProgress] = useState(0)
   const openingStartedAt = useRef<number | null>(null)
