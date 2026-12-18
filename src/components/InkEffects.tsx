@@ -2,7 +2,6 @@
 
 import { ReactNode, ReactElement, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { ArrowRight } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import { useAppSelector } from '@/store/hooks'
@@ -120,6 +119,10 @@ export default function InkEffects({ children }: { children: ReactNode }): React
       <span className="way-opening__particle way-opening__particle--three" aria-hidden="true" />
       <span className="way-opening__drop" aria-hidden="true" />
       <span className="way-opening__splash" aria-hidden="true" />
+      <span className="way-opening__drop-splash way-opening__drop-splash--left" aria-hidden="true" />
+      <span className="way-opening__drop-splash way-opening__drop-splash--right" aria-hidden="true" />
+      <span className="way-opening__drop-ring way-opening__drop-ring--one" aria-hidden="true" />
+      <span className="way-opening__drop-ring way-opening__drop-ring--two" aria-hidden="true" />
       <svg className="way-opening__blade" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
         <path d="M120 136 C248 131 367 139 518 133" />
       </svg>
@@ -131,9 +134,7 @@ export default function InkEffects({ children }: { children: ReactNode }): React
       <div className="way-opening__subtitle">A Developer&apos;s Journey</div>
       <div className="way-opening__progress" aria-live="polite">INKING THE PAGE // {closing ? 100 : progress}%</div>
       <span className="way-opening__seal" aria-hidden="true">道</span>
-      <button className="way-opening__skip" type="button" onClick={skipOpening} aria-label="Skip the opening animation">
-        Skip intro <ArrowRight size={14} aria-hidden="true" />
-      </button>
+      <button className="way-opening__skip" type="button" onClick={skipOpening}>Skip opening</button>
     </div>}
   </>
 }

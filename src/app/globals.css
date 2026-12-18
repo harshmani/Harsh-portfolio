@@ -1042,18 +1042,12 @@ p, li { text-wrap: pretty; }
 /* Sumi-e opening scenes run over already-rendered content and exit on load/timeout. */
 .way-opening {
   position: fixed;
-  z-index: 2147483000;
+  z-index: 100;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 100svh;
   display: grid;
   place-content: center;
   justify-items: center;
   overflow: hidden;
-  isolation: isolate;
-  overscroll-behavior: contain;
   background: var(--bg);
   color: var(--text);
   animation: way-opening-in 220ms ease-out both;
@@ -1155,6 +1149,36 @@ p, li { text-wrap: pretty; }
   filter: blur(1.3px);
   animation: way-ink-spread 1250ms cubic-bezier(.15,.7,.22,1) 760ms both;
 }
+.way-opening__drop-splash {
+  position: absolute;
+  z-index: 2;
+  top: 54%;
+  left: 50%;
+  width: 0.65rem;
+  height: 1.15rem;
+  border-radius: 70% 30% 65% 35%;
+  background: var(--manga-ink);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(.2);
+  animation: way-drop-fleck 720ms cubic-bezier(.2,.75,.25,1) 900ms both;
+}
+.way-opening__drop-splash--left { --fleck-x: -4.5rem; --fleck-y: -1.8rem; rotate: -25deg; }
+.way-opening__drop-splash--right { --fleck-x: 4rem; --fleck-y: -1.25rem; rotate: 24deg; animation-delay: 940ms; }
+.way-opening__drop-ring {
+  position: absolute;
+  z-index: 2;
+  top: 54%;
+  left: 50%;
+  width: clamp(4rem, 9vw, 7rem);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--manga-ink) 48%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(.06);
+  animation: way-drop-ripple 1.15s cubic-bezier(.12,.68,.24,1) 820ms both;
+}
+.way-opening__drop-ring--two { animation-delay: 1s; }
 .way-opening__landscape {
   position: absolute;
   z-index: 1;
@@ -1238,24 +1262,13 @@ p, li { text-wrap: pretty; }
   z-index: 6;
   right: max(1rem, env(safe-area-inset-right));
   bottom: max(1rem, env(safe-area-inset-bottom));
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 2.75rem;
-  padding: 0.7rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 64%, var(--manga-ink));
-  background: var(--washi);
-  color: var(--ink);
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--manga-ink) 24%, transparent);
-  font: 700 0.72rem/1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font: 500 0.7rem/1 var(--font-mono);
   cursor: pointer;
-  pointer-events: auto;
-  touch-action: manipulation;
-  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
-.way-opening__skip:hover { transform: translateY(-2px); box-shadow: 4px 5px 0 color-mix(in srgb, var(--manga-ink) 24%, transparent); }
 .way-opening__skip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .way-opening--closing { animation: way-opening-out 520ms ease-in forwards; pointer-events: none; }
 @keyframes way-brush-draw { to { stroke-dashoffset: 0; } }
@@ -1271,6 +1284,16 @@ p, li { text-wrap: pretty; }
   16% { opacity: .5; }
   65% { opacity: .24; transform: translate(-50%,-50%) scale(8,6) rotate(8deg); }
   100% { opacity: 0; transform: translate(-50%,-50%) scale(11,8) rotate(14deg); }
+}
+@keyframes way-drop-fleck {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0); }
+  18% { opacity: .78; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--fleck-x)), calc(-50% + var(--fleck-y))) scale(.55) rotate(12deg); }
+}
+@keyframes way-drop-ripple {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.06); }
+  18% { opacity: .52; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.2); }
 }
 @keyframes way-landscape-rise { to { clip-path: inset(0 0 0 0); } }
 @keyframes way-opening-mist { to { transform: translateX(4.5%); } }
