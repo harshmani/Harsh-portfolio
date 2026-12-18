@@ -1,12 +1,13 @@
 'use client'
 
-import { CSSProperties, ReactNode, ReactElement, useEffect, useRef, useState } from 'react'
+import { ReactNode, ReactElement, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { ArrowRight } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import { useAppSelector } from '@/store/hooks'
 
-/** Full-page ink opening on each fresh document load, with load and timeout exits. */
+/** First-visit ink opening over server-rendered content, with load and timeout exits. */
 export default function InkEffects({ children }: { children: ReactNode }): ReactElement {
   const pathname = usePathname()
   const reducedMotion = useSafeReducedMotion()
@@ -19,7 +20,6 @@ export default function InkEffects({ children }: { children: ReactNode }): React
   const openingStartedAt = useRef<number | null>(null)
   const openingDeadline = useRef<number | null>(null)
   const closeTimer = useRef<number | null>(null)
-  const playedThisDocument = useRef(false)
   const duration = Math.max(2500, Math.min(3500, themeConfig?.openingDurationMs ?? 3250))
 
   useEffect(() => {
@@ -32,16 +32,19 @@ export default function InkEffects({ children }: { children: ReactNode }): React
   }, [showOpening, closing, duration])
 
   useEffect(() => {
-    if (pathname !== '/' || playedThisDocument.current) return
-    playedThisDocument.current = true
+    if (pathname !== '/') return
     if (themeConfig?.openingEnabled === false || reducedMotion) {
       setShowOpening(false)
       return
     }
+    let seen = false
+    try { seen = sessionStorage.getItem('the-way-opening-seen') === '1' } catch { /* storage optional */ }
+    if (seen) return
 
     setShowOpening(true)
     openingStartedAt.current = performance.now()
     openingDeadline.current = openingStartedAt.current + 3480
+    try { sessionStorage.setItem('the-way-opening-seen', '1') } catch { /* storage optional */ }
   }, [pathname, reducedMotion, themeConfig?.openingEnabled])
 
   useEffect(() => {
@@ -117,11 +120,6 @@ export default function InkEffects({ children }: { children: ReactNode }): React
       <span className="way-opening__particle way-opening__particle--three" aria-hidden="true" />
       <span className="way-opening__drop" aria-hidden="true" />
       <span className="way-opening__splash" aria-hidden="true" />
-      <span className="way-opening__ripple way-opening__ripple--one" aria-hidden="true" />
-      <span className="way-opening__ripple way-opening__ripple--two" aria-hidden="true" />
-      <svg className="way-opening__enso" viewBox="0 0 420 420" aria-hidden="true">
-        <path pathLength="1000" d="M210 25 C315 24 393 104 391 207 C390 308 309 390 208 392 C103 394 24 310 27 208 C29 113 97 42 174 29 C220 21 264 37 299 64" />
-      </svg>
       <svg className="way-opening__blade" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
         <path d="M120 136 C248 131 367 139 518 133" />
       </svg>
@@ -131,20 +129,11 @@ export default function InkEffects({ children }: { children: ReactNode }): React
       </svg>
       <div className="way-opening__title">THE WAY</div>
       <div className="way-opening__subtitle">A Developer&apos;s Journey</div>
-      <div className="way-opening__progress" aria-live="off">INKING THE PAGE // {closing ? 100 : progress}%</div>
-      <div
-        className="way-opening__progress-track"
-        role="progressbar"
-        aria-label="Preparing the portfolio"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={closing ? 100 : progress}
-        style={{ '--opening-progress': `${closing ? 100 : progress}%` } as CSSProperties}
-      >
-        <span />
-      </div>
+      <div className="way-opening__progress" aria-live="polite">INKING THE PAGE // {closing ? 100 : progress}%</div>
       <span className="way-opening__seal" aria-hidden="true">道</span>
-      <button className="way-opening__skip" type="button" onClick={skipOpening}>Skip opening</button>
+      <button className="way-opening__skip" type="button" onClick={skipOpening} aria-label="Skip the opening animation">
+        Skip intro <ArrowRight size={14} aria-hidden="true" />
+      </button>
     </div>}
   </>
 }
