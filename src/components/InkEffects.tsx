@@ -36,14 +36,11 @@ export default function InkEffects({ children }: { children: ReactNode }): React
       setShowOpening(false)
       return
     }
-    let seen = false
-    try { seen = sessionStorage.getItem('the-way-opening-seen') === '1' } catch { /* storage optional */ }
-    if (seen) return
-
+    // The user asked to see the completed opening before the portfolio on each
+    // fresh home-page load, so do not persist a "seen" flag across reloads.
     setShowOpening(true)
     openingStartedAt.current = performance.now()
     openingDeadline.current = openingStartedAt.current + 3480
-    try { sessionStorage.setItem('the-way-opening-seen', '1') } catch { /* storage optional */ }
   }, [pathname, reducedMotion, themeConfig?.openingEnabled])
 
   useEffect(() => {
@@ -134,7 +131,7 @@ export default function InkEffects({ children }: { children: ReactNode }): React
       <div className="way-opening__subtitle">A Developer&apos;s Journey</div>
       <div className="way-opening__progress" aria-live="polite">INKING THE PAGE // {closing ? 100 : progress}%</div>
       <span className="way-opening__seal" aria-hidden="true">道</span>
-      <button className="way-opening__skip" type="button" onClick={skipOpening}>Skip opening</button>
+      <button className="way-opening__skip" type="button" onClick={skipOpening} aria-label="Skip intro and enter the portfolio">Skip intro</button>
     </div>}
   </>
 }
