@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { ReactNode } from 'react'
 import Providers from '@/components/Providers'
-import InkEffects from '@/components/InkEffects'
 import { DEFAULT_SITE_META } from '@/lib/defaults'
 import { readThrough } from '@/lib/server/store'
 import { ThemeConfig } from '@/types/content'
@@ -171,7 +170,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body className={`${headingFont.variable} ${bodyFont.variable} ${codeFont.variable}`} suppressHydrationWarning>
         <Providers>
-          <InkEffects initialOpeningEnabled={themeConfig?.openingEnabled !== false}>{children}</InkEffects>
+          {children}
         </Providers>
       </body>
     </html>
