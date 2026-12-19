@@ -352,6 +352,25 @@ export default function AdminProfilePage(): ReactElement {
         </Form.Item>
       </Card>
 
+      <Card title="Personal Bio & Birthday" className="mb-6 shadow-sm">
+        <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(220px,1fr)]">
+          <Form.Item
+            name="bioLine"
+            label="Short Bio Line"
+            extra="Shown beneath your hero introduction. Keep it to one concise sentence."
+          >
+            <Input.TextArea rows={2} maxLength={180} showCount placeholder="e.g. Curious about reliable systems, thoughtful engineering, and the details that make software feel human." />
+          </Form.Item>
+          <Form.Item
+            name="dateOfBirth"
+            label="Date of Birth"
+            extra="Used only to show a small birthday greeting on your birthday. The date is never displayed publicly."
+          >
+            <Input type="date" />
+          </Form.Item>
+        </div>
+      </Card>
+
       {/* Hero Metrics & Customizable Labels */}
       <Card title="Hero Live Status, Metrics & UI Labels" className="mb-6 shadow-sm">
         <div className="grid gap-4 sm:grid-cols-2">

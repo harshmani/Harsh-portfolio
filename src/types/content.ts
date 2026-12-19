@@ -216,6 +216,12 @@ export interface Profile {
   name: string
   title: string
   tagline: string
+  /** Short personal bio line displayed in the hero when configured. */
+  bioLine?: string
+  /** ISO date (YYYY-MM-DD); the site uses only month/day for birthday greetings. */
+  dateOfBirth?: string
+  /** Server-derived public flag; the full date of birth is kept admin-only. */
+  birthdayToday?: boolean
   statusText: string
   experienceYears: string
   systemUptime: string

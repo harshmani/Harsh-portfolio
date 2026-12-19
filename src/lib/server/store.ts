@@ -197,12 +197,29 @@ export async function writeThrough<T = unknown>(
   )
 }
 
-export async function getPublicContent(): Promise<PublicContent> {
+export async function getPublicContent(options?: { includePrivateProfileFields?: boolean }): Promise<PublicContent> {
   const [profile, skills, experience, projects, achievements, anime, novels, notes] = await Promise.all([
     readThrough('profile'), readThrough('skills'), readThrough('experience'), readThrough('projects'),
     readThrough('achievements'), readThrough('anime'), readThrough('novels'), readThrough('notes'),
   ])
-  return { profile, skills, experience, projects, achievements, anime, novels, notes }
+  if (options?.includePrivateProfileFields) {
+    return { profile, skills, experience, projects, achievements, anime, novels, notes }
+  }
+
+  const { dateOfBirth, ...publicProfile } = profile
+  const [year, month, day] = (dateOfBirth || '').split('-').map(Number)
+  const now = new Date()
+  const birthdayToday = Boolean(month && day && now.getMonth() + 1 === month && now.getDate() === day)
+  return {
+    profile: { ...publicProfile, birthdayToday },
+    skills,
+    experience,
+    projects,
+    achievements,
+    anime,
+    novels,
+    notes,
+  }
 }
 
 export async function recordAnalyticsEvent(

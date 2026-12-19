@@ -12,6 +12,7 @@ import { store } from '@/store/store'
 import { ensureAccentContrast, ensureTextContrast, themeBackgrounds } from '@/lib/themeContrast'
 import LenisSmoothScroll from '@/components/LenisSmoothScroll'
 import SiteMusicPlayer from '@/components/SiteMusicPlayer'
+import SiteOpeningLoader from '@/components/SiteOpeningLoader'
 
 const ArcCursor = dynamic(() => import('@/components/ArcCursor'), { ssr: false })
 
@@ -35,7 +36,7 @@ function isCustomHex(hex?: string): hex is string {
   return Boolean(hex && typeof hex === 'string' && hex.startsWith('#') && !DEFAULT_PALETTE_HEX.has(hex.trim().toLowerCase()))
 }
 
-function ThemeConfigBridge({ children }: { children: ReactNode }) {
+function ThemeConfigBridge({ children, openingEnabled }: { children: ReactNode; openingEnabled: boolean }) {
   const dispatch = useAppDispatch()
   const profile = useAppSelector((s) => s.content.profile)
   const contentStatus = useAppSelector((s) => s.content.status)
@@ -173,15 +174,16 @@ function ThemeConfigBridge({ children }: { children: ReactNode }) {
       <ArcCursor />
       <LenisSmoothScroll />
       <SiteMusicPlayer config={profile?.musicConfig} defaultAutoplay={themeConfig?.soundDefaultEnabled === true} />
+      <SiteOpeningLoader enabled={openingEnabled} />
       {children}
     </SiteToastProvider>
   )
 }
 
-export default function Providers({ children }: { children: ReactNode }) {
+export default function Providers({ children, openingEnabled = true }: { children: ReactNode; openingEnabled?: boolean }) {
   return (
     <Provider store={store}>
-      <ThemeConfigBridge>{children}</ThemeConfigBridge>
+      <ThemeConfigBridge openingEnabled={openingEnabled}>{children}</ThemeConfigBridge>
     </Provider>
   )
 }

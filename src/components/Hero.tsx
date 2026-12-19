@@ -279,6 +279,12 @@ export default function Hero({
                 {hl.jpBadge}
               </span>
             )}
+            {profile.birthdayToday && (
+              <span className="hero-birthday-seal" aria-label="Today is Harsh's birthday">
+                <span lang="ja" aria-hidden="true">祝</span>
+                <span>HAPPY BIRTHDAY</span>
+              </span>
+            )}
           </div>
 
           <div className="w-full">
@@ -300,6 +306,12 @@ export default function Hero({
             {profile.tagline ||
               'Building high-scale business engines, real-time distributed platforms, and full-stack software architectures with relentless precision.'}
           </p>
+
+          {profile.bioLine?.trim() && (
+            <p data-hero-enter className="hero-bio-line" aria-label="Personal bio">
+              {profile.bioLine.trim()}
+            </p>
+          )}
 
           <div data-hero-enter className="developer-signature" aria-label={`Developer profile: ${profile.title}`}>
             <span className="developer-signature__keyword">const</span>

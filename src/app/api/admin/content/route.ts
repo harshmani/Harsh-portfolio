@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const content = await getPublicContent()
+    const content = await getPublicContent({ includePrivateProfileFields: true })
     const messages = await readThrough('messages')
     return NextResponse.json({
       ...content,
