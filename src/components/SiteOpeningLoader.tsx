@@ -19,7 +19,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
   contentStatusRef.current = contentStatus
   const restoreScroll = () => { document.body.style.overflow = bodyOverflowRef.current }
   const [visible, setVisible] = useState(() => pathname === '/' && enabled)
-  const [closing, setClosing] = useState(false)
+  const [phase, setPhase] = useState<'loading' | 'transition' | 'drop' | 'reveal'>('loading')
   const [progress, setProgress] = useState(8)
 
   useEffect(() => {
@@ -34,13 +34,16 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
       return
     }
     try {
-      if (sessionStorage.getItem(OPENING_SESSION_KEY)) return
+      if (sessionStorage.getItem(OPENING_SESSION_KEY)) {
+        setVisible(false)
+        return
+      }
     } catch {
       // Continue without session storage when browser privacy settings block it.
     }
 
     setVisible(true)
-    setClosing(false)
+    setPhase('loading')
     bodyOverflowRef.current = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const startedAt = performance.now()
@@ -48,17 +51,23 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
     const fallbackAt = startedAt + 12000
     let disposed = false
     let finished = false
-    let finishTimer = 0
+    const finishTimers: number[] = []
     const finish = () => {
       if (disposed || finished) return
       finished = true
       try { sessionStorage.setItem(OPENING_SESSION_KEY, '1') } catch { /* Storage may be unavailable. */ }
       setProgress(100)
-      setClosing(true)
-      finishTimer = window.setTimeout(() => {
-        setVisible(false)
-        restoreScroll()
-      }, 540)
+      setPhase('transition')
+      finishTimers.push(window.setTimeout(() => {
+        setPhase('drop')
+        finishTimers.push(window.setTimeout(() => {
+          setPhase('reveal')
+          finishTimers.push(window.setTimeout(() => {
+            setVisible(false)
+            restoreScroll()
+          }, 650))
+        }, 1650))
+      }, 520))
     }
 
     const criticalAssetsReady = async () => {
@@ -97,15 +106,30 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
     return () => {
       disposed = true
       window.clearInterval(checkReady)
-      window.clearTimeout(finishTimer)
+      finishTimers.forEach(window.clearTimeout)
       restoreScroll()
     }
   }, [pathname, enabled])
 
   if (!visible) return null
 
+  if (phase === 'drop' || phase === 'reveal') {
+    return (
+      <div className={`way-opening way-opening--drop${phase === 'reveal' ? ' way-opening--reveal' : ''}`} aria-hidden="true">
+        <div className="way-opening__grain" />
+        <span className="way-opening__final-drop" />
+        <span className="way-opening__final-bloom" />
+        <span className="way-opening__final-ripple way-opening__final-ripple--one" />
+        <span className="way-opening__final-ripple way-opening__final-ripple--two" />
+        <span className="way-opening__final-splash way-opening__final-splash--one" />
+        <span className="way-opening__final-splash way-opening__final-splash--two" />
+        <span className="way-opening__final-splash way-opening__final-splash--three" />
+      </div>
+    )
+  }
+
   return (
-    <div className={`way-opening${closing ? ' way-opening--closing' : ''}`} role="status" aria-live="polite" aria-label="Loading portfolio">
+    <div className={`way-opening${phase === 'transition' ? ' way-opening--closing' : ''}`} role="status" aria-live="polite" aria-label={`Loading portfolio, ${progress}%`}>
       <div className="way-opening__grain" aria-hidden="true" />
       <div className="way-opening__art" aria-hidden="true">
         <Image
@@ -117,12 +141,6 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
           className="way-opening__art-image"
         />
       </div>
-      <span className="way-opening__drop" aria-hidden="true" />
-      <span className="way-opening__ink-bloom" aria-hidden="true" />
-      <span className="way-opening__drop-ring" aria-hidden="true" />
-      <span className="way-opening__drop-ring way-opening__drop-ring--two" aria-hidden="true" />
-      <span className="way-opening__drop-splash way-opening__drop-splash--left" aria-hidden="true" />
-      <span className="way-opening__drop-splash way-opening__drop-splash--right" aria-hidden="true" />
       <svg className="way-opening__brush" viewBox="0 0 900 160" aria-hidden="true">
         <path d="M28 82 C220 64 408 98 875 76" />
         <path d="M45 88 C300 74 560 93 835 81" />
@@ -138,7 +156,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
       <div className="way-opening__title">THE WAY</div>
       <div className="way-opening__subtitle">A Developer&apos;s Journey</div>
       <div className="way-opening__progress">Preparing the portfolio · {progress}%</div>
-      <button type="button" className="way-opening__skip" onClick={() => { try { sessionStorage.setItem(OPENING_SESSION_KEY, '1') } catch { /* Storage may be unavailable. */ } setProgress(100); setClosing(true); window.setTimeout(() => { setVisible(false); restoreScroll() }, 540) }}>
+      <button type="button" className="way-opening__skip" onClick={() => { try { sessionStorage.setItem(OPENING_SESSION_KEY, '1') } catch { /* Storage may be unavailable. */ } setProgress(100); setVisible(false); restoreScroll() }}>
         Skip intro
       </button>
     </div>
