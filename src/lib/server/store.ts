@@ -207,9 +207,24 @@ export async function getPublicContent(options?: { includePrivateProfileFields?:
   }
 
   const { dateOfBirth, ...publicProfile } = profile
-  const [year, month, day] = (dateOfBirth || '').split('-').map(Number)
-  const now = new Date()
-  const birthdayToday = Boolean(month && day && now.getMonth() + 1 === month && now.getDate() === day)
+  const birthdayMatch = typeof dateOfBirth === 'string'
+    ? dateOfBirth.trim().match(/^\d{4}-(\d{2})-(\d{2})(?:$|T)/)
+    : null
+  const month = birthdayMatch ? Number(birthdayMatch[1]) : 0
+  const day = birthdayMatch ? Number(birthdayMatch[2]) : 0
+  // Render based on Harsh's local calendar day. Serverless hosts commonly run UTC,
+  // which otherwise makes this flag switch several hours away from India's midnight.
+  const indiaDate = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date())
+  const today = Object.fromEntries(indiaDate.map(({ type, value }) => [type, value]))
+  const birthdayToday = Boolean(
+    month >= 1 && month <= 12 && day >= 1 && day <= 31 &&
+    Number(today.month) === month && Number(today.day) === day,
+  )
   return {
     profile: { ...publicProfile, birthdayToday },
     skills,

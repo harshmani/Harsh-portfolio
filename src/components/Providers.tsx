@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { ReactNode, useEffect } from 'react'
+import { usePathname } from 'next/navigation'
 import { Provider } from 'react-redux'
 import { SiteToastProvider } from '@/components/SiteToast'
 import { hydrateAuth } from '@/store/features/authSlice'
@@ -13,6 +14,7 @@ import { ensureAccentContrast, ensureTextContrast, themeBackgrounds } from '@/li
 import LenisSmoothScroll from '@/components/LenisSmoothScroll'
 import SiteMusicPlayer from '@/components/SiteMusicPlayer'
 import SiteOpeningLoader from '@/components/SiteOpeningLoader'
+import BirthdayAtmosphere from '@/components/BirthdayAtmosphere'
 
 const ArcCursor = dynamic(() => import('@/components/ArcCursor'), { ssr: false })
 
@@ -43,6 +45,7 @@ function ThemeConfigBridge({ children, openingEnabled }: { children: ReactNode; 
   const mode = useAppSelector((s) => s.theme.mode)
   const lowFx = useAppSelector((s) => s.theme.lowFx)
   const themeConfig = profile?.themeConfig
+  const pathname = usePathname()
 
   useEffect(() => {
     dispatch(hydrateTheme())
@@ -181,6 +184,7 @@ function ThemeConfigBridge({ children, openingEnabled }: { children: ReactNode; 
       <LenisSmoothScroll />
       <SiteMusicPlayer config={profile?.musicConfig} defaultAutoplay={themeConfig?.soundDefaultEnabled === true} />
       <SiteOpeningLoader enabled={openingEnabled} />
+      <BirthdayAtmosphere active={profile?.birthdayToday === true && !pathname.startsWith('/admin')} />
       {children}
     </SiteToastProvider>
   )
