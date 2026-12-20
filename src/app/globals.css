@@ -1365,10 +1365,10 @@ p, li { text-wrap: pretty; }
 
 [data-theme="day"],
 [data-theme="daybreak"] {
-  --paper-grain-opacity: 0.055;
+  --paper-grain-opacity: 0.035;
 }
 [data-theme="night"] {
-  --paper-grain-opacity: 0.035;
+  --paper-grain-opacity: 0.025;
 }
 
 .manga-hero-chapter {
@@ -1642,6 +1642,18 @@ p, li { text-wrap: pretty; }
   filter: grayscale(1) contrast(1.18) brightness(1.08);
   transition: filter 360ms ease, transform 650ms cubic-bezier(.22,1,.36,1);
 }
+
+/* Keep project spreads aligned even when titles, subtitles, or tech stacks vary. */
+.project-card-title {
+  min-height: 2.7em;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.project-card-subtitle { min-height: 1.35em; }
+.project-card-tech { min-height: 2.35rem; }
+.manga-project-cover { aspect-ratio: 16 / 9; }
 [data-theme="night"] .manga-project-cover img {
   filter: grayscale(1) invert(.88) contrast(1.2) brightness(1.08);
 }
@@ -1713,6 +1725,8 @@ p, li { text-wrap: pretty; }
 .portfolio-section p,
 .case-study-spread p,
 .case-study-spread li {
+  max-width: 68ch;
+  line-height: 1.7;
   text-wrap: pretty;
 }
 
@@ -3259,10 +3273,6 @@ img.manga-project-detail-image[data-manga-art="true"] {
     padding-inline: 0.875rem;
   }
 
-  .manga-project-cover {
-    aspect-ratio: 4 / 3;
-  }
-
   .manga-sticky-indicator {
     max-width: calc(100vw - 1rem);
   }
@@ -3270,6 +3280,7 @@ img.manga-project-detail-image[data-manga-art="true"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .way-opening { display: none !important; }
   .birthday-petal { display: none; }
   .birthday-stamp { transform: none; }
 }

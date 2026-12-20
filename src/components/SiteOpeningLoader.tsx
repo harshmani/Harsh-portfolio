@@ -12,6 +12,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
   const pathname = usePathname()
   const profile = useAppSelector((state) => state.content.profile)
   const contentStatus = useAppSelector((state) => state.content.status)
+  const lowFx = useAppSelector((state) => state.theme.lowFx)
   const profileRef = useRef(profile)
   const contentStatusRef = useRef(contentStatus)
   const bodyOverflowRef = useRef('')
@@ -29,7 +30,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
     }
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!enabled || profileRef.current?.themeConfig?.openingEnabled === false || reducedMotion) {
+    if (!enabled || profileRef.current?.themeConfig?.openingEnabled === false || reducedMotion || lowFx) {
       setVisible(false)
       return
     }
@@ -108,7 +109,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
       finishTimers.forEach(window.clearTimeout)
       restoreScroll()
     }
-  }, [pathname, enabled])
+  }, [pathname, enabled, lowFx])
 
   if (!visible) return null
 

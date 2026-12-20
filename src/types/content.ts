@@ -15,6 +15,8 @@ export interface KineticTypography {
 }
 
 export interface ThemeConfig {
+  /** Saved visual palette preset; individual color controls remain editable afterward. */
+  themePreset?: 'sumi-e' | 'blueprint' | 'moss-paper' | 'sepia-scroll'
   accentColor: string
   secondaryColor: string
   tertiaryColor: string

@@ -113,6 +113,13 @@ export default function ProjectCaseStudyClient({
       : project.image
         ? [{ url: project.image, caption: `${project.title} — Architecture Preview` }]
         : []
+  const caseStudySections = [
+    ...(project.role ? [{ id: 'project-role', label: 'Contribution' }] : []),
+    ...(cs.problem ? [{ id: 'project-problem', label: 'Problem' }] : []),
+    ...(cs.architecture?.length ? [{ id: 'project-architecture-decisions', label: 'Architecture' }] : []),
+    ...(cs.tradeoffs?.length ? [{ id: 'project-tradeoffs', label: 'Trade-offs' }] : []),
+    ...((cs.outcome || cs.benchmarks?.length) ? [{ id: cs.outcome ? 'project-outcome' : 'project-results', label: 'Results' }] : []),
+  ]
 
   const shareCaseStudy = () => {
     const url = window.location.href
@@ -148,6 +155,16 @@ export default function ProjectCaseStudyClient({
       </header>
 
       <main ref={mainRef} className="case-study-spread mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 space-y-8">
+        {caseStudySections.length > 1 && (
+          <nav aria-label="Case study sections" className="case-study-index sticky top-[3.65rem] z-30 -mx-1 flex gap-1 overflow-x-auto border border-[var(--line)] bg-[var(--bg-elevated)]/95 p-1.5 shadow-sm backdrop-blur-xl sm:top-[4.15rem] sm:mx-0 sm:gap-2">
+            {caseStudySections.map((section, index) => (
+              <a key={section.id} href={`#${section.id}`} className="case-study-index__link inline-flex min-h-9 shrink-0 items-center gap-1.5 border border-transparent px-2.5 text-[10px] font-mono font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--text)] sm:px-3 sm:text-xs">
+                <span aria-hidden="true" className="text-[var(--accent)]">{String(index + 1).padStart(2, '0')}</span>
+                {section.label}
+              </a>
+            ))}
+          </nav>
+        )}
         {/* Hero Card */}
         <section id="project-overview" data-panel-title="Cover" className="manga-story-panel scroll-mt-24 min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-8 shadow-xl">
           <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -245,7 +262,7 @@ export default function ProjectCaseStudyClient({
         <ProjectArchitectureMap project={project} />
 
         {project.role && (
-          <section data-panel-title="My role" className="manga-story-panel rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
+          <section id="project-role" data-panel-title="My role" className="manga-story-panel scroll-mt-24 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
             <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[var(--secondary)]">My Role</p>
             <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)]">{project.role}</p>
           </section>
@@ -255,7 +272,7 @@ export default function ProjectCaseStudyClient({
         {(cs.problem || cs.outcome) && (
           <div className="manga-before-after-spread">
             {cs.problem && (
-              <section data-panel-title="The problem" className="manga-story-panel min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-7">
+              <section id="project-problem" data-panel-title="The problem" className="manga-story-panel min-w-0 scroll-mt-24 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-7">
                 <div className="flex items-center gap-2 mb-3">
                   <AlertTriangle size={16} className="text-[var(--accent)]" />
                   <h2 className="font-display text-lg sm:text-xl font-bold text-[var(--text)]">Engineering Problem</h2>
@@ -324,7 +341,7 @@ export default function ProjectCaseStudyClient({
           )}
 
           {cs.tradeoffs && cs.tradeoffs.length > 0 && (
-            <section data-panel-title="Trade-offs" className="manga-story-panel min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
+            <section id="project-tradeoffs" data-panel-title="Trade-offs" className="manga-story-panel min-w-0 scroll-mt-24 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Cpu size={16} className="text-[var(--secondary)]" />
                 <h2 className="font-display text-lg font-bold text-[var(--text)]">Trade-offs &amp; Constraints</h2>

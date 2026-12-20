@@ -41,6 +41,7 @@ function ThemeConfigBridge({ children, openingEnabled }: { children: ReactNode; 
   const profile = useAppSelector((s) => s.content.profile)
   const contentStatus = useAppSelector((s) => s.content.status)
   const mode = useAppSelector((s) => s.theme.mode)
+  const lowFx = useAppSelector((s) => s.theme.lowFx)
   const themeConfig = profile?.themeConfig
 
   useEffect(() => {
@@ -84,6 +85,7 @@ function ThemeConfigBridge({ children, openingEnabled }: { children: ReactNode; 
     if (!themeConfig) return
     const root = document.documentElement
     root.setAttribute('data-type-style', themeConfig.typographyStyle || 'editorial')
+    root.setAttribute('data-visual-theme', themeConfig.themePreset || 'sumi-e')
     root.setAttribute('data-aurora', themeConfig.enableAurora === false ? 'off' : 'on')
     root.setAttribute('data-ambient-motion', themeConfig.enableAmbientMotion === false ? 'off' : 'on')
 
@@ -168,6 +170,10 @@ function ThemeConfigBridge({ children, openingEnabled }: { children: ReactNode; 
       root.style.setProperty('--aurora-glow', hexToRgba(themeConfig.auroraColor, 0.12))
     }
   }, [themeConfig, mode])
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-calm-reading', lowFx ? 'true' : 'false')
+  }, [lowFx])
 
   return (
     <SiteToastProvider>

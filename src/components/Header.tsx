@@ -501,9 +501,10 @@ export default function Header({
                   key={l.href}
                   href={l.href}
                   onClick={(e) => handleNavClick(e, l.href)}
+                  aria-current={active === l.href.slice(1) ? 'location' : undefined}
                   className={`flex min-h-11 items-center gap-3 border-b px-2 py-2.5 text-sm font-semibold transition-colors no-underline ${
                     active === l.href.slice(1)
-                      ? 'border-[var(--accent)] !text-[var(--accent)]'
+                      ? 'manga-chapter-nav--active border-l-2 border-[var(--accent)] !text-[var(--accent)]'
                       : 'border-[var(--line)] !text-[var(--text)] hover:border-[var(--accent)] hover:!text-[var(--accent)]'
                   }`}
                 >

@@ -301,6 +301,13 @@ export default function Hero({
               'Building high-scale business engines, real-time distributed platforms, and full-stack software architectures with relentless precision.'}
           </p>
 
+          {/* Keep one clear next step close to the role and intro on small screens. */}
+          <div data-hero-enter className="hero-primary-action mt-3 sm:hidden">
+            <MagneticButton strength={0.2}>
+              <TicketButton label={hl.resumeButtonLabel} />
+            </MagneticButton>
+          </div>
+
           {profile.bioLine?.trim() && (
             <p data-hero-enter className="hero-bio-line" aria-label="Personal bio">
               {profile.bioLine.trim()}
@@ -346,9 +353,11 @@ export default function Hero({
 
           {/* CTAs */}
           <div data-hero-enter className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2 sm:gap-2.5">
-            <MagneticButton strength={0.2}>
-              <TicketButton label={hl.resumeButtonLabel} />
-            </MagneticButton>
+            <div className="hidden sm:block">
+              <MagneticButton strength={0.2}>
+                <TicketButton label={hl.resumeButtonLabel} />
+              </MagneticButton>
+            </div>
             <MagneticButton strength={0.2}>
               <button type="button" onClick={onOpenRecruiterView} className="framer-btn-primary group text-xs sm:text-sm">
                 <span>Recruiter View</span>

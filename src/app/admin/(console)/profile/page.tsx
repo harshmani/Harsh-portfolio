@@ -106,6 +106,7 @@ export default function AdminProfilePage(): ReactElement {
             enableWaterRipple: profile.themeConfig?.enableWaterRipple !== false,
             waterRippleStrength: profile.themeConfig?.waterRippleStrength ?? 18,
             typographyStyle: profile.themeConfig?.typographyStyle || 'sumi-e',
+            themePreset: profile.themeConfig?.themePreset || 'sumi-e',
             paperColor: profile.themeConfig?.paperColor || '#F1EBDD',
             agedPaperColor: profile.themeConfig?.agedPaperColor || '#E7DECD',
             paperWhiteColor: profile.themeConfig?.paperWhiteColor || '#F8F5EC',
@@ -587,12 +588,14 @@ export default function AdminProfilePage(): ReactElement {
       >
         <div className="mb-5 p-3 rounded-xl border border-[var(--line)] bg-[var(--surface)]">
           <Typography.Text strong style={{ fontSize: '12px', display: 'block', marginBottom: '8px' }}>
-            Quick Color Palettes:
+            Theme Presets · paper and night palettes:
           </Typography.Text>
           <div className="flex flex-wrap gap-2">
             {[
-              { name: 'Washi · Sumi · Shu', a: '#B33A2F', s: '#4A4741', t: '#171715' },
-              { name: 'Night Water · Ivory Ink', a: '#B33A2F', s: '#B9B2A4', t: '#F1EBDD' },
+              { name: 'Classic Sumi-e', id: 'sumi-e', a: '#B33A2F', s: '#4A4741', t: '#171715', paper: '#F1EBDD', aged: '#E7DECD', white: '#F8F5EC', night: '#0B0B0A', ink: '#171715', nightInk: '#F1EBDD', glow: '#E87568', deep: '#9E2F26' },
+              { name: 'Indigo Blueprint', id: 'blueprint', a: '#205C8B', s: '#3A5262', t: '#132C3B', paper: '#EDF2F3', aged: '#DAE3E6', white: '#F8FBFC', night: '#101A22', ink: '#14202A', nightInk: '#E9F1F5', glow: '#8EC8E8', deep: '#19496F' },
+              { name: 'Moss & Paper', id: 'moss-paper', a: '#536A45', s: '#53574D', t: '#292C25', paper: '#F1F0E6', aged: '#E1E0D2', white: '#F7F6ED', night: '#171A15', ink: '#20231C', nightInk: '#EEEFE5', glow: '#B5C994', deep: '#405336' },
+              { name: 'Sepia Scroll', id: 'sepia-scroll', a: '#8B3D2E', s: '#655548', t: '#382D24', paper: '#EFE4CF', aged: '#E2D2B6', white: '#F6EFDF', night: '#191713', ink: '#2B2119', nightInk: '#F5E9D3', glow: '#D88B6D', deep: '#713022' },
             ].map((preset) => (
               <Button
                 key={preset.name}
@@ -601,22 +604,32 @@ export default function AdminProfilePage(): ReactElement {
                   form.setFieldsValue({
                     themeConfig: {
                       ...form.getFieldValue('themeConfig'),
+                      themePreset: preset.id as NonNullable<Profile['themeConfig']['themePreset']>,
                       accentColor: preset.a,
                       secondaryColor: preset.s,
                       tertiaryColor: preset.t,
-                      sealColor: '#B33A2F',
-                      paperColor: '#F1EBDD',
-                      agedPaperColor: '#E7DECD',
-                      nightWaterColor: '#0B0B0A',
-                      inkColor: '#171715',
-                      nightInkColor: '#F1EBDD',
+                      sealColor: preset.a,
+                      shuDeepColor: preset.deep,
+                      shuGlowColor: preset.glow,
+                      paperColor: preset.paper,
+                      agedPaperColor: preset.aged,
+                      paperWhiteColor: preset.white,
+                      nightWaterColor: preset.night,
+                      inkColor: preset.ink,
+                      inkWetColor: preset.s,
+                      inkSmokeColor: preset.s,
+                      nightInkColor: preset.nightInk,
                     },
                   })
                   setDirty(true)
                 }}
                 style={{ borderColor: preset.a, color: preset.a }}
               >
-                ● {preset.name}
+                <span aria-hidden="true" className="mr-1 inline-flex items-center gap-0.5 align-middle">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: preset.a }} />
+                  <span className="h-2.5 w-2.5 rounded-full border border-black/10" style={{ background: preset.paper }} />
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: preset.night }} />
+                </span>{preset.name}
               </Button>
             ))}
           </div>

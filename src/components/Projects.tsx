@@ -157,11 +157,11 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
                 )}
               </div>
 
-              <h3 className="font-display text-base sm:text-lg font-semibold tracking-tight text-[var(--text)]">
+              <h3 className="project-card-title font-display text-base sm:text-lg font-semibold tracking-tight text-[var(--text)]">
                 {project.title}
               </h3>
               {project.subtitle ? (
-                <p className="font-mono text-xs text-[var(--secondary)] mt-0.5 font-medium">
+                <p className="project-card-subtitle font-mono text-xs text-[var(--secondary)] mt-0.5 font-medium">
                   {project.subtitle}
                 </p>
               ) : null}
@@ -197,10 +197,11 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
 
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-glow)] bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-mono font-bold text-[var(--accent)]"><span className="opacity-70">ROLE</span>{projectRole}</span>
-            {primaryImpact && <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[10px] font-mono font-semibold text-[var(--secondary)]"><span className="font-display text-sm font-bold">{primaryImpact.value}</span><span>{primaryImpact.metric}</span></span>}
+            {primaryImpact && <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[10px] font-mono font-semibold text-[var(--secondary)]"><span className="text-[8px] uppercase tracking-wider text-[var(--muted)]">Impact</span><span className="font-display text-sm font-bold">{primaryImpact.value}</span><span>{primaryImpact.metric}</span></span>}
+            {!primaryImpact && project.caseStudy?.outcome && <span className="project-card-impact inline-flex min-w-0 items-start gap-1.5 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] leading-snug text-[var(--text-secondary)]"><span className="shrink-0 font-mono text-[8px] font-bold uppercase tracking-wider text-[var(--accent)]">Impact</span><span className="line-clamp-2">{project.caseStudy.outcome}</span></span>}
           </div>
           {(project.tech || []).length > 0 && (
-            <div className="mb-4 flex flex-wrap gap-1.5">
+            <div className="project-card-tech mb-4 flex flex-wrap content-start gap-1.5">
               {project.tech.map((technology) => <span key={technology} className="rounded-full border border-[var(--line)] bg-[var(--surface)]/60 px-2.5 py-1 text-[10px] font-mono text-[var(--text-secondary)] transition-colors hover:border-[var(--secondary)] hover:text-[var(--text)]">{technology}</span>)}
             </div>
           )}
