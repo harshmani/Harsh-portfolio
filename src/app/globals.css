@@ -3151,7 +3151,7 @@ img.manga-project-detail-image[data-manga-art="true"] {
 /* A quiet birthday plate and drifting washi petals stay with the reader. */
 .birthday-atmosphere {
   position: fixed;
-  z-index: 7;
+  z-index: 39;
   inset: 0;
   overflow: hidden;
   pointer-events: none;

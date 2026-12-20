@@ -207,11 +207,14 @@ export async function getPublicContent(options?: { includePrivateProfileFields?:
   }
 
   const { dateOfBirth, ...publicProfile } = profile
+  // Accept the admin date input format and legacy ISO timestamps, then reject
+  // invalid calendar dates before comparing the month and day each year.
   const birthdayMatch = typeof dateOfBirth === 'string'
-    ? dateOfBirth.trim().match(/^\d{4}-(\d{2})-(\d{2})(?:$|T)/)
+    ? dateOfBirth.trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/)
     : null
-  const month = birthdayMatch ? Number(birthdayMatch[1]) : 0
-  const day = birthdayMatch ? Number(birthdayMatch[2]) : 0
+  const birthYear = birthdayMatch ? Number(birthdayMatch[1]) : 0
+  const month = birthdayMatch ? Number(birthdayMatch[2]) : 0
+  const day = birthdayMatch ? Number(birthdayMatch[3]) : 0
   // Render based on Harsh's local calendar day. Serverless hosts commonly run UTC,
   // which otherwise makes this flag switch several hours away from India's midnight.
   const indiaDate = new Intl.DateTimeFormat('en-CA', {
@@ -222,7 +225,10 @@ export async function getPublicContent(options?: { includePrivateProfileFields?:
   }).formatToParts(new Date())
   const today = Object.fromEntries(indiaDate.map(({ type, value }) => [type, value]))
   const birthdayToday = Boolean(
+    birthYear >= 1900 && birthYear <= Number(today.year) &&
     month >= 1 && month <= 12 && day >= 1 && day <= 31 &&
+    new Date(Date.UTC(birthYear, month - 1, day)).getUTCMonth() === month - 1 &&
+    new Date(Date.UTC(birthYear, month - 1, day)).getUTCDate() === day &&
     Number(today.month) === month && Number(today.day) === day,
   )
   return {
