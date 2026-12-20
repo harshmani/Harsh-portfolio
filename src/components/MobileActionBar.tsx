@@ -32,6 +32,7 @@ export default function MobileActionBar({
 }: MobileActionBarProps): ReactElement {
   const [sheetOpen, setSheetOpen] = useState(false)
   const [dismissedBanner, setDismissedBanner] = useState(true)
+  const [heroPassed, setHeroPassed] = useState(false)
   const { canInstall, showIosGuide, setShowIosGuide, promptInstall } = usePwaInstall()
   const sv = profile?.sectionVisibility
 
@@ -42,6 +43,17 @@ export default function MobileActionBar({
       setDismissedBanner(false)
     }
   }, [])
+
+  useEffect(() => {
+    if (!canInstall) return
+    const hero = document.getElementById('hero')
+    if (!hero || !('IntersectionObserver' in window)) return
+    const observer = new IntersectionObserver(([entry]) => {
+      setHeroPassed(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+    }, { threshold: 0, rootMargin: '-72px 0px 0px' })
+    observer.observe(hero)
+    return () => observer.disconnect()
+  }, [canInstall])
 
   const dismissInstallBanner = () => {
     setDismissedBanner(true)
@@ -132,7 +144,7 @@ export default function MobileActionBar({
       </AnimatePresence>
 
       <AnimatePresence>
-        {canInstall && !dismissedBanner && !sheetOpen && (
+        {canInstall && heroPassed && !dismissedBanner && !sheetOpen && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}

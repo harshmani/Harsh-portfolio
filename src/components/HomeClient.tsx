@@ -230,7 +230,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
   }
 
   return (
-    <div className="min-h-screen relative selection:bg-[var(--accent)] selection:text-[var(--on-accent)]">
+    <div className="portfolio-shell min-h-screen relative selection:bg-[var(--accent)] selection:text-[var(--on-accent)]">
       {/* Cotton rag paper grain & corner registration marks */}
       <LineAndWashBackdrop />
       <ScrollInkDrawing />

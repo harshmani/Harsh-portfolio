@@ -55,7 +55,7 @@ export default function Hero({
       if (!root || !heading || lowFx || reducedMotion) return
 
       registerGsapMotion()
-      const split = new SplitText(heading, { type: 'chars', mask: 'chars', aria: 'auto' })
+      const split = new SplitText(heading, { type: 'words', mask: 'words', aria: 'auto' })
       const copyColumn = root.querySelector<HTMLElement>('[data-hero-depth="copy"]')
       const portraitColumn = root.querySelector<HTMLElement>('[data-hero-depth="portrait"]')
       const artwork = root.querySelector<HTMLElement>('[data-hero-artwork]')
@@ -172,12 +172,12 @@ export default function Hero({
           0.2,
         )
       }
-      intro.from(split.chars, {
-        yPercent: 105,
+      intro.from(split.words, {
+        yPercent: 58,
         autoAlpha: 0,
-        duration: 0.9,
-        stagger: 0.028,
-        ease: 'power3.out',
+        duration: 0.82,
+        stagger: 0.085,
+        ease: 'power3.inOut',
         clearProps: 'transform,opacity,visibility',
       })
       intro.from(

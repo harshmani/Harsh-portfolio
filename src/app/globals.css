@@ -750,9 +750,15 @@ p, li { text-wrap: pretty; }
 }
 
 @media (max-width: 1023px) {
-  .manga-ronin-hero .hero-name { max-width: 12ch; font-size: clamp(2.5rem, 6vw, 4rem); }
+  .manga-ronin-hero .hero-name {
+    max-width: 100%;
+    font-size: clamp(2.25rem, 5.5vw, 3.65rem);
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+  .manga-ronin-hero .hero-copy-column { order: 1; }
   .hero-stage[data-hero-depth="portrait"] {
-    order: -1;
+    order: 0;
     min-height: 0;
     padding-block: 0.5rem 0;
   }
@@ -768,8 +774,12 @@ p, li { text-wrap: pretty; }
 }
 @media (max-width: 767px) {
   .manga-ronin-hero { min-height: calc(100svh - var(--header-h)); justify-content: flex-start; }
-  .hero-content-stage { min-height: 0; align-content: start; padding-block: clamp(1.25rem, 4svh, 2.5rem); }
-  .manga-ronin-hero .hero-name { max-width: 12ch; font-size: clamp(2.3rem, 9.5vw, 3.5rem); }
+  .hero-content-stage { min-height: 0; align-content: start; padding-block: clamp(1rem, 3.5svh, 2rem); gap: 0.75rem; }
+  .manga-ronin-hero .hero-name { max-width: 100%; font-size: clamp(2.2rem, 8.5vw, 3.1rem); }
+  .hero-stage[data-hero-depth="portrait"] { padding-top: 0; }
+  .hero-portrait-container { max-width: min(100%, 15.5rem) !important; }
+  .manga-ronin-hero .anime-portrait-img { object-position: center 12%; }
+  .manga-ronin-hero .hero-socials { row-gap: 0.25rem; }
   .hero-kanji { display: none; }
   .hero-ronin-art { inset: auto 0 0; height: 48svh; opacity: 0.58; animation: none; }
   .hero-ronin-art__image { object-fit: cover; object-position: center top; }
@@ -1335,11 +1345,11 @@ p, li { text-wrap: pretty; }
   z-index: 2;
   top: 52%;
   left: 50%;
-  width: min(120vmax, 120rem);
+  width: min(70vmin, 45rem);
   aspect-ratio: 1;
   border-radius: 48% 52% 44% 56% / 52% 43% 57% 48%;
   background:
-    radial-gradient(ellipse at 50% 50%, var(--manga-ink) 0 3%, color-mix(in srgb, var(--manga-ink) 90%, transparent) 8%, color-mix(in srgb, var(--manga-ink) 62%, transparent) 19%, color-mix(in srgb, var(--manga-ink) 25%, transparent) 37%, color-mix(in srgb, var(--manga-ink) 8%, transparent) 53%, transparent 70%);
+    radial-gradient(ellipse at 50% 50%, var(--manga-ink) 0 3%, color-mix(in srgb, var(--manga-ink) 90%, transparent) 8%, color-mix(in srgb, var(--manga-ink) 58%, transparent) 19%, color-mix(in srgb, var(--manga-ink) 24%, transparent) 38%, color-mix(in srgb, var(--manga-ink) 8%, transparent) 54%, transparent 70%);
   opacity: 0;
   filter: blur(1.5px);
   transform: translate(-50%, -50%) scale(.015) rotate(-10deg);
@@ -1407,8 +1417,8 @@ p, li { text-wrap: pretty; }
 @keyframes way-final-bloom {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(.015) rotate(-10deg); }
   14% { opacity: .96; transform: translate(-50%, -50%) scale(.08) rotate(-6deg); }
-  55% { opacity: .8; transform: translate(-50%, -50%) scale(.68) rotate(3deg); }
-  100% { opacity: .52; transform: translate(-50%, -50%) scale(1.3) rotate(8deg); }
+  55% { opacity: .72; transform: translate(-50%, -50%) scale(1.5) rotate(3deg); }
+  100% { opacity: .3; transform: translate(-50%, -50%) scale(3.35) rotate(8deg); }
 }
 @keyframes way-final-ripple {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(.04,.3); }
@@ -3411,6 +3421,7 @@ img.manga-project-detail-image[data-manga-art="true"] {
   .birthday-stamp__copy strong { font-size: 0.58rem; }
   .birthday-stamp__copy small { font-size: 0.5rem; }
   .birthday-petal:nth-child(n + 9) { display: none; }
+  .portfolio-shell { padding-bottom: calc(4.8rem + env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 380px) {

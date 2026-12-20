@@ -442,6 +442,8 @@ export default function Header({
             className="inline-flex min-[1280px]:hidden h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--accent)]"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            aria-controls="site-mobile-navigation"
           >
             {open ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -486,6 +488,7 @@ export default function Header({
       <AnimatePresence>
         {open && (
           <motion.nav
+            id="site-mobile-navigation"
             className="site-mobile-nav min-[1280px]:hidden border-b border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-2xl px-4 py-3 max-h-[calc(100svh-64px)] overflow-y-auto"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
