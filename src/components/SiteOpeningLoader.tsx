@@ -121,6 +121,10 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
         <span className="way-opening__final-bloom" />
         <span className="way-opening__final-ripple way-opening__final-ripple--one" />
         <span className="way-opening__final-ripple way-opening__final-ripple--two" />
+        <svg className="way-opening__final-brush" viewBox="0 0 1000 180" preserveAspectRatio="none">
+          <path d="M24 91 C172 74 275 105 401 87 S653 73 972 93" />
+          <path d="M70 98 C234 87 338 102 491 91 S731 84 930 100" />
+        </svg>
         <span className="way-opening__final-splash way-opening__final-splash--one" />
         <span className="way-opening__final-splash way-opening__final-splash--two" />
         <span className="way-opening__final-splash way-opening__final-splash--three" />

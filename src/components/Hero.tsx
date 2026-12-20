@@ -279,12 +279,6 @@ export default function Hero({
                 {hl.jpBadge}
               </span>
             )}
-            {profile.birthdayToday && (
-              <span className="hero-birthday-seal" aria-label="Today is Harsh's birthday">
-                <span lang="ja" aria-hidden="true">祝</span>
-                <span>HAPPY BIRTHDAY</span>
-              </span>
-            )}
           </div>
 
           <div className="w-full">

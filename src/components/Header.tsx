@@ -270,7 +270,7 @@ export default function Header({
 
         {/* Center: Clean Floating Navigation Pill */}
         <nav
-          className="hidden lg:flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-1 shadow-sm"
+          className="hidden min-[1280px]:flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-1 shadow-sm"
           aria-label="Main navigation"
         >
           {links.map((l) => {
@@ -351,7 +351,7 @@ export default function Header({
           </button>
 
           {/* Desktop Display Preferences Popover */}
-          <div className="relative hidden lg:block" ref={prefsRef}>
+          <div className="relative hidden min-[1280px]:block" ref={prefsRef}>
             <button
               type="button"
               onClick={() => setPrefsOpen((v) => !v)}
@@ -430,7 +430,7 @@ export default function Header({
           <MagneticButton strength={0.18}>
             <Link
               href="/admin"
-              className="hidden lg:inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold font-mono !text-[var(--text)] uppercase tracking-wider transition-all hover:border-[var(--accent)] hover:!text-[var(--accent)]"
+              className="hidden min-[1280px]:inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold font-mono !text-[var(--text)] uppercase tracking-wider transition-all hover:border-[var(--accent)] hover:!text-[var(--accent)]"
             >
               <Terminal size={12} className="text-[var(--accent)]" />
               <span>Admin</span>
@@ -439,7 +439,7 @@ export default function Header({
 
           <button
             type="button"
-            className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+            className="inline-flex min-[1280px]:hidden h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--accent)]"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? 'Close menu' : 'Open menu'}
           >
@@ -486,7 +486,7 @@ export default function Header({
       <AnimatePresence>
         {open && (
           <motion.nav
-            className="site-mobile-nav lg:hidden border-b border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-2xl px-4 py-3 max-h-[calc(100svh-64px)] overflow-y-auto"
+            className="site-mobile-nav min-[1280px]:hidden border-b border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-2xl px-4 py-3 max-h-[calc(100svh-64px)] overflow-y-auto"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}

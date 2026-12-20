@@ -17,6 +17,7 @@ import MobileActionBar from '@/components/MobileActionBar'
 import DeveloperTerminal from '@/components/DeveloperTerminal'
 import RecruiterQuickView from '@/components/RecruiterQuickView'
 import PortfolioScrollEffects from '@/components/PortfolioScrollEffects'
+import BirthdayAtmosphere from '@/components/BirthdayAtmosphere'
 import WalkthroughController from '@/components/WalkthroughController'
 import { smoothScrollTo } from '@/lib/smoothScroll'
 
@@ -239,6 +240,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
         strength={content.profile?.themeConfig?.waterRippleStrength ?? 18}
       />
       <PortfolioScrollEffects />
+      <BirthdayAtmosphere active={content.profile?.birthdayToday === true} />
 
       <Header
         profile={navigationProfile}
