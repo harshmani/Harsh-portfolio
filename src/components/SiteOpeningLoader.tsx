@@ -19,7 +19,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
   contentStatusRef.current = contentStatus
   const restoreScroll = () => { document.body.style.overflow = bodyOverflowRef.current }
   const [visible, setVisible] = useState(() => pathname === '/' && enabled)
-  const [phase, setPhase] = useState<'loading' | 'transition' | 'drop' | 'reveal'>('loading')
+  const [phase, setPhase] = useState<'loading' | 'drop' | 'reveal'>('loading')
   const [progress, setProgress] = useState(8)
 
   useEffect(() => {
@@ -57,7 +57,6 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
       finished = true
       try { sessionStorage.setItem(OPENING_SESSION_KEY, '1') } catch { /* Storage may be unavailable. */ }
       setProgress(100)
-      setPhase('transition')
       finishTimers.push(window.setTimeout(() => {
         setPhase('drop')
         finishTimers.push(window.setTimeout(() => {
@@ -66,8 +65,8 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
             setVisible(false)
             restoreScroll()
           }, 650))
-        }, 1650))
-      }, 520))
+        }, 1380))
+      }, 420))
     }
 
     const criticalAssetsReady = async () => {
@@ -125,15 +124,12 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
           <path d="M24 91 C172 74 275 105 401 87 S653 73 972 93" />
           <path d="M70 98 C234 87 338 102 491 91 S731 84 930 100" />
         </svg>
-        <span className="way-opening__final-splash way-opening__final-splash--one" />
-        <span className="way-opening__final-splash way-opening__final-splash--two" />
-        <span className="way-opening__final-splash way-opening__final-splash--three" />
       </div>
     )
   }
 
   return (
-    <div className={`way-opening${phase === 'transition' ? ' way-opening--closing' : ''}`} role="status" aria-live="polite" aria-label={`Loading portfolio, ${progress}%`}>
+    <div className="way-opening" role="status" aria-live="polite" aria-label={`Loading portfolio, ${progress}%`}>
       <div className="way-opening__grain" aria-hidden="true" />
       <div className="way-opening__art" aria-hidden="true">
         <Image
@@ -149,17 +145,10 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
         <path d="M28 82 C220 64 408 98 875 76" />
         <path d="M45 88 C300 74 560 93 835 81" />
       </svg>
-      <svg className="way-opening__landscape" viewBox="0 0 1440 620" preserveAspectRatio="none" aria-hidden="true">
-        <path className="way-opening__ridge way-opening__ridge--far" d="M0 430 170 310 300 385 490 250 630 365 810 205 990 380 1160 270 1440 430V620H0Z" />
-        <path className="way-opening__ridge way-opening__ridge--near" d="M0 510 210 410 390 480 590 350 790 470 1000 335 1190 470 1440 360V620H0Z" />
-      </svg>
-      <span className="way-opening__particle way-opening__particle--one" aria-hidden="true" />
-      <span className="way-opening__particle way-opening__particle--two" aria-hidden="true" />
-      <span className="way-opening__particle way-opening__particle--three" aria-hidden="true" />
       <span className="way-opening__seal" lang="ja" aria-hidden="true">道</span>
       <div className="way-opening__title">THE WAY</div>
       <div className="way-opening__subtitle">A Developer&apos;s Journey</div>
-      <div className="way-opening__progress">Preparing the portfolio · {progress}%</div>
+      <div className="way-opening__progress">{progress === 100 ? 'Page ready' : 'Preparing the portfolio'} · {progress}%</div>
       <button type="button" className="way-opening__skip" onClick={() => { try { sessionStorage.setItem(OPENING_SESSION_KEY, '1') } catch { /* Storage may be unavailable. */ } setProgress(100); setVisible(false); restoreScroll() }}>
         Skip intro
       </button>
