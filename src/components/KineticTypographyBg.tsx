@@ -110,7 +110,8 @@ export default function KineticTypographyBg({
 
   return (
     <div
-      className={`pointer-events-none fixed inset-0 z-0 overflow-hidden select-none${calm ? ' kinetic-bg--calm' : ''}`}
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 z-[1] overflow-hidden select-none${calm ? ' kinetic-bg--calm' : ''}`}
       style={{
         maskImage:
           'radial-gradient(ellipse 92% 88% at 50% 50%, rgba(0,0,0,0.45) 35%, rgba(0,0,0,1) 100%)',
@@ -178,7 +179,7 @@ export default function KineticTypographyBg({
           </motion.div>
         )}
 
-        <div className="absolute top-28 -left-[20%] w-[140%] -rotate-2 overflow-hidden opacity-[0.06] kinetic-track">
+        <div className="absolute top-28 -left-[20%] w-[140%] -rotate-2 overflow-hidden opacity-[0.13] kinetic-track">
           <div className="flex w-max animate-marquee whitespace-nowrap py-2 font-display italic text-2xl sm:text-4xl font-semibold uppercase tracking-widest">
             {track1.concat(track1).map((phrase, i) => (
               <span
@@ -191,7 +192,7 @@ export default function KineticTypographyBg({
           </div>
         </div>
 
-        <div className="absolute top-[52%] -left-[20%] w-[140%] rotate-1 overflow-hidden opacity-[0.055] kinetic-track">
+        <div className="absolute top-[52%] -left-[20%] w-[140%] rotate-1 overflow-hidden opacity-[0.12] kinetic-track">
           <div className="flex w-max animate-marquee-reverse whitespace-nowrap py-2 font-mono text-lg sm:text-3xl font-medium uppercase tracking-widest">
             {track2.concat(track2).map((phrase, i) => (
               <span
@@ -204,7 +205,7 @@ export default function KineticTypographyBg({
           </div>
         </div>
 
-        <div className="absolute top-[82%] -left-[20%] w-[140%] -rotate-1 overflow-hidden opacity-[0.05] kinetic-track">
+        <div className="absolute top-[82%] -left-[20%] w-[140%] -rotate-1 overflow-hidden opacity-[0.11] kinetic-track">
           <div className="flex w-max animate-marquee whitespace-nowrap py-2 font-display italic text-xl sm:text-4xl font-semibold uppercase tracking-wider">
             {track3.concat(track3).map((phrase, i) => (
               <span
@@ -218,7 +219,7 @@ export default function KineticTypographyBg({
         </div>
 
         {ribbonRight.length > 0 && (
-          <div className="hidden xl:flex fixed right-6 top-1/4 flex-col items-center gap-6 font-mono text-[10px] font-semibold tracking-[0.28em] text-[var(--muted)] opacity-35 select-none [writing-mode:vertical-rl]">
+          <div className="hidden xl:flex absolute right-6 top-1/4 flex-col items-center gap-6 font-mono text-[10px] font-semibold tracking-[0.28em] text-[var(--muted)] opacity-35 select-none [writing-mode:vertical-rl]">
             {ribbonRight.map((r, i) => (
               <span key={i} className={`kinetic-ribbon-float ${i % 2 === 0 ? 'text-[var(--accent)]' : ''}`} style={{ animationDelay: `${i * -0.7}s` }}>
                 {r}
@@ -228,7 +229,7 @@ export default function KineticTypographyBg({
         )}
 
         {ribbonLeft.length > 0 && (
-          <div className="hidden xl:flex fixed left-6 top-1/3 flex-col items-center gap-6 font-mono text-[10px] font-semibold tracking-[0.28em] text-[var(--muted)] opacity-35 select-none [writing-mode:vertical-rl]">
+          <div className="hidden xl:flex absolute left-6 top-1/3 flex-col items-center gap-6 font-mono text-[10px] font-semibold tracking-[0.28em] text-[var(--muted)] opacity-35 select-none [writing-mode:vertical-rl]">
             {ribbonLeft.map((r, i) => (
               <span key={i} className={`kinetic-ribbon-float ${i % 2 === 0 ? 'text-[var(--secondary)]' : ''}`} style={{ animationDelay: `${i * -0.7}s` }}>
                 {r}

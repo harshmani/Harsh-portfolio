@@ -24,6 +24,7 @@ import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocialLinks'
 import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 import CodeBracketsIcon from '@/components/CodeBracketsIcon'
+import KineticTypographyBg from '@/components/KineticTypographyBg'
 
 interface HeroProps {
   profile?: Profile | null
@@ -242,6 +243,7 @@ export default function Hero({
         </picture>
         <span className="hero-ronin-art__waterline" />
       </div>
+      <KineticTypographyBg profile={profile} />
       <div className="manga-hero-chapter font-mono" data-hero-seal aria-label="Chapter 00, opening page">
         <span>CH. 00</span><span aria-hidden="true">/</span><span>OPENING PAGE</span>
       </div>
