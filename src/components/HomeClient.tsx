@@ -9,6 +9,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import FilmStrip from '@/components/FilmStrip'
 import LineAndWashBackdrop from '@/components/LineAndWashBackdrop'
+import KineticTypographyBg from '@/components/KineticTypographyBg'
 import SumiInkInteraction from '@/components/SumiInkInteraction'
 import WaterSurfaceInteraction from '@/components/WaterSurfaceInteraction'
 import ScrollInkDrawing from '@/components/ScrollInkDrawing'
@@ -232,6 +233,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
     <div className="portfolio-shell min-h-screen relative selection:bg-[var(--accent)] selection:text-[var(--on-accent)]">
       {/* Cotton rag paper grain & corner registration marks */}
       <LineAndWashBackdrop />
+      <KineticTypographyBg profile={content.profile} />
       <ScrollInkDrawing />
       <SumiInkInteraction />
       <WaterSurfaceInteraction
