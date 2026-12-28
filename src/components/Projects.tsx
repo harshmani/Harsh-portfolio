@@ -21,6 +21,7 @@ import SpotlightCard from './SpotlightCard'
 import TitleCard from './TitleCard'
 import Reveal from './Reveal'
 import ProjectBlueprintVisual from './ProjectBlueprintVisual'
+import ProjectCoverArt from './ProjectCoverArt'
 import ProjectCompare from './ProjectCompare'
 import { useSiteToast } from './SiteToast'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
@@ -101,10 +102,11 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
             loading="lazy"
             decoding="async"
           />
+          <span className="project-cover-caption" aria-hidden="true">THE CRAFT / {project.title}</span>
         </div>
       ) : (
         <div className="manga-project-cover relative w-full overflow-hidden aspect-[16/9]">
-          <ProjectBlueprintVisual project={project} compact />
+          <ProjectCoverArt project={project} />
         </div>
       )}
     </div>
