@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, ReactElement } from 'react'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { AnimatePresence, motion } from 'framer-motion'
 import { BookOpen, Code2, Cpu, Database, Layers, Palette, Server, Wrench } from 'lucide-react'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
@@ -10,6 +11,8 @@ import SpotlightCard from './SpotlightCard'
 import Reveal from './Reveal'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { EngineeringNote, ProjectItem, SectionHeadingConfig, SkillsData } from '@/types/content'
+
+const InkSeal3D = dynamic(() => import('./InkSeal3D'), { ssr: false })
 
 function getCategoryIcon(name: string) {
   const n = name.toLowerCase()
@@ -141,6 +144,7 @@ export default function Skills({
               </div>
             </div>
           </div>
+          {orbitMode && <div className="skill-seal-row"><InkSeal3D /><span>Arsenal · technology connections</span></div>}
           {!orbitMode ? (
             <div className="flex snap-x snap-mandatory touch-pan-x gap-2 overflow-x-auto overscroll-x-contain pb-2 md:flex-wrap md:overflow-visible md:pb-0">
               {mapSteps.map((step, index) => (

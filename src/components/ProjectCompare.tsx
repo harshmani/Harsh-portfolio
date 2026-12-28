@@ -1,61 +1,70 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Columns2, X } from 'lucide-react'
 import type { ProjectItem } from '@/types/content'
 
 export default function ProjectCompare({ projects }: { projects: ProjectItem[] }) {
+  const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
-  const [left, setLeft] = useState('')
-  const [right, setRight] = useState('')
+  const [ids, setIds] = useState(['', ''])
+  const [tab, setTab] = useState(0)
   useEffect(() => {
-    if (!open) return
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
+    const element = dialog.current
+    if (!element) return
+    if (open && !element.open) element.showModal()
+    if (!open && element.open) element.close()
   }, [open])
   if (projects.length < 2) return null
-  const selected = [projects.find((p) => p.id === left), projects.find((p) => p.id === right)]
-  return (
-    <>
-      <button type="button" className="framer-btn-secondary mb-4 inline-flex items-center gap-2 text-xs" onClick={() => {
-        setLeft(projects[0].id)
-        setRight(projects[1].id)
-        setOpen(true)
-      }}><Columns2 size={15} /> Compare projects</button>
-      {open && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/65 p-3" onClick={() => setOpen(false)}>
-        <section role="dialog" aria-modal="true" aria-label="Compare projects" onClick={(e) => e.stopPropagation()}
-          className="max-h-[90dvh] w-full max-w-4xl overflow-y-auto border border-[var(--line)] bg-[var(--bg-elevated)] p-4 text-[var(--text)] shadow-xl sm:p-6">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="font-display text-2xl font-bold">Compare projects</h2>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close comparison"><X size={20} /></button>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {selected.map((project, index) => <div key={index} className="min-w-0 space-y-3 border border-[var(--line)] p-3">
-              <label className="block text-xs font-mono text-[var(--text-secondary)]">
-                Project {index + 1}
-                <select className="mt-1 w-full border border-[var(--line)] bg-[var(--surface)] p-2 text-sm text-[var(--text)]"
-                  value={index === 0 ? left : right} onChange={(e) => index === 0 ? setLeft(e.target.value) : setRight(e.target.value)}>
-                  {projects.map((p) => <option key={p.id} value={p.id} disabled={p.id === (index === 0 ? right : left)}>{p.title}</option>)}
-                </select>
-              </label>
-              {project && <>
-                {project.image && <img src={project.image} alt="" className="aspect-video w-full object-contain bg-[var(--surface)]" loading="lazy" />}
-                <h3 className="font-display text-xl font-bold">{project.title}</h3>
-                {[
-                  ['Contribution', project.role],
-                  ['Technology', project.tech.join(' · ')],
-                  ['Architecture', project.caseStudy?.architecture?.join(' ')],
-                  ['Outcome', project.caseStudy?.outcome],
-                ].map(([label, value]) => <div key={label}><p className="font-mono text-[10px] uppercase text-[var(--accent)]">{label}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">{value || 'Not documented'}</p></div>)}
-                <Link href={`/projects/${encodeURIComponent(project.id)}`} className="text-sm font-semibold text-[var(--accent)]">Open case study ↗</Link>
-              </>}
-            </div>)}
-          </div>
-        </section>
-      </div>}
-    </>
-  )
+  const selected = ids.map((id) => projects.find((p) => p.id === id))
+  const fields = [
+    ['Contribution', (p: ProjectItem) => p.role],
+    ['Technology', (p: ProjectItem) => p.tech?.join(' · ')],
+    ['Architecture', (p: ProjectItem) => p.caseStudy?.architecture?.join(' ')],
+    ['Outcome', (p: ProjectItem) => p.caseStudy?.outcome],
+  ] as const
+  return <>
+    <button type="button" className="framer-btn-secondary mb-4 inline-flex items-center gap-2 text-xs" onClick={() => {
+      setIds([projects[0].id, projects[1].id])
+      setTab(0)
+      setOpen(true)
+    }}><Columns2 size={15} /> Compare projects</button>
+    <dialog ref={dialog} className="project-compare" aria-labelledby="compare-title" onClose={() => setOpen(false)}
+      onClick={(e) => { if (e.target === e.currentTarget) setOpen(false) }}>
+      <div className="compare-shell">
+        <header className="compare-header">
+          <div><p className="compare-kicker">Project workspace</p><h2 id="compare-title">Compare projects</h2></div>
+          <button type="button" className="compare-close" onClick={() => setOpen(false)} aria-label="Close comparison"><X size={20} /></button>
+        </header>
+        <p className="compare-description">Explore contributions, architecture and outcomes side by side.</p>
+        <div className="compare-tabs" aria-label="Choose project to view">
+          {[0, 1].map((i) => <button key={i} type="button" aria-pressed={tab === i} onClick={() => setTab(i)}>Project {i + 1}</button>)}
+        </div>
+        <div className="compare-grid">
+          {selected.map((project, i) => <article key={i} className="compare-card" data-active={tab === i}>
+            <label className="compare-label">Project 0{i + 1}
+              <select value={ids[i]} onChange={(e) => {
+                const value = e.target.value
+                setIds((old) => old.map((id, index) => index === i ? value : id))
+              }}>
+                {projects.map((p) => <option key={p.id} value={p.id} disabled={p.id === ids[1 - i]}>{p.title}</option>)}
+              </select>
+            </label>
+            {project && <>
+              <div className="compare-title-block">
+                <span className="compare-index" aria-hidden="true">0{i + 1}</span>
+                <h3>{project.title}</h3>
+              </div>
+              <div className="compare-fields">
+                {fields.map(([label, read]) => <div key={label}><p className="compare-kicker">{label}</p>
+                  <p>{read(project) || 'Not documented'}</p></div>)}
+              </div>
+              <Link className="compare-link" href={`/projects/${encodeURIComponent(project.id)}`} onClick={() => setOpen(false)}>Open case study ↗</Link>
+            </>}
+          </article>)}
+        </div>
+      </div>
+    </dialog>
+  </>
 }

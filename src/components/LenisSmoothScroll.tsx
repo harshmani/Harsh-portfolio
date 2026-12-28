@@ -9,16 +9,15 @@ import { useAppSelector } from '@/store/hooks'
 /** Smooths wheel and touch scrolling while keeping Calm and reduced-motion modes native. */
 export default function LenisSmoothScroll(): ReactElement | null {
   const enabled = useAppSelector((state) => state.content.profile?.themeConfig?.enableSmoothScroll !== false)
+  const lowFx = useAppSelector((state) => state.theme.lowFx)
 
   useEffect(() => {
-    if (!enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const touchDevice = window.matchMedia('(pointer: coarse)').matches
-
+    if (!enabled || lowFx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     registerGsapMotion()
     const lenis = new Lenis({
       autoRaf: false,
       smoothWheel: true,
-      syncTouch: touchDevice,
+      syncTouch: false,
       syncTouchLerp: 0.08,
       touchInertiaExponent: 1.35,
       lerp: 0.085,
@@ -39,7 +38,7 @@ export default function LenisSmoothScroll(): ReactElement | null {
       lenis.destroy()
       setActiveLenis(null)
     }
-  }, [enabled])
+  }, [enabled, lowFx])
 
   return null
 }

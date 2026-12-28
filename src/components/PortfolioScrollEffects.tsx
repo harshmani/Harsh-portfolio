@@ -352,6 +352,18 @@ export default function PortfolioScrollEffects(): ReactElement | null {
       })
 
       // Ink-print image reveal: artwork panels unmask horizontally as they enter view.
+      gsap.utils.toArray<HTMLElement>('main .manga-project-cover').forEach((cover, index) => {
+        gsap.fromTo(cover, {
+          clipPath: index % 2 ? 'inset(0 0 0 12%)' : 'inset(0 12% 0 0)',
+        }, {
+          clipPath: 'inset(0 0 0 0)',
+          duration: isCompact ? 0.5 : 0.75,
+          ease: 'power2.out',
+          clearProps: 'clipPath',
+          scrollTrigger: { trigger: cover, start: 'top 94%', once: true },
+        })
+      })
+
       // This uses clip-path only, leaving image transforms and pointer parallax untouched.
       gsap.utils.toArray<HTMLImageElement>('main img[data-manga-art="true"]')
         .filter((image) => !image.closest('.manga-project-cover'))
