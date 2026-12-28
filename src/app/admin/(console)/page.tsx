@@ -87,6 +87,13 @@ export default function AdminDashboardPage(): ReactElement {
     { label: 'Novel opens', value: totalNovelReads, color: '#34d399' },
   ]
   const maxInteraction = Math.max(...interactionStats.map((item) => item.value), 1)
+  const recentDays = Array.from({ length: 14 }, (_, index) => {
+    const date = new Date()
+    date.setUTCDate(date.getUTCDate() - (13 - index))
+    const key = date.toISOString().slice(0, 10)
+    return { key, count: analytics?.dailyViews?.[key] || 0 }
+  })
+  const maxDailyViews = Math.max(...recentDays.map((day) => day.count), 1)
 
   async function handleExportBackup() {
     try {
@@ -272,6 +279,26 @@ export default function AdminDashboardPage(): ReactElement {
           </Col>
         </Row>
 
+        <div className="mt-6 border-t border-[var(--line)] pt-5">
+          <Typography.Text strong>Visitor traffic · last 14 days</Typography.Text>
+          <Typography.Paragraph type="secondary" style={{ margin: '2px 0 12px', fontSize: 12 }}>
+            Daily views use UTC dates. One homepage view is counted per browser session.
+          </Typography.Paragraph>
+          <div className="flex h-28 items-end gap-1 sm:gap-2" aria-label="Daily visitor views">
+            {recentDays.map((day) => (
+              <div key={day.key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1" title={`${day.key}: ${day.count} views`}>
+                <span className="text-[10px] text-[var(--text-secondary)]">{day.count}</span>
+                <div className="w-full rounded-t-sm bg-[var(--accent)]" style={{ height: `${Math.max(2, day.count / maxDailyViews * 75)}%` }} />
+                <span className="text-[8px] text-[var(--muted)]">{day.key.slice(-2)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {(['search', 'referral', 'direct'] as const).map((source) => (
+              <Tag key={source}>{source}: {analytics?.viewSources?.[source] || 0}</Tag>
+            ))}
+          </div>
+        </div>
         <div className="mt-6 border-t border-[var(--line)] pt-5">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
             <div>

@@ -66,7 +66,15 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
     try {
       if (!sessionStorage.getItem('portfolio-view-logged')) {
         sessionStorage.setItem('portfolio-view-logged', '1')
-        axios.post('/api/analytics', { type: 'view' }).catch(() => {})
+        let source: 'search' | 'referral' | 'direct' = 'direct'
+        try {
+          const referrer = document.referrer ? new URL(document.referrer) : null
+          if (referrer && referrer.hostname !== window.location.hostname) {
+            source = /(^|\.)(google|bing|duckduckgo|yahoo|baidu|yandex)\./i.test(referrer.hostname)
+              ? 'search' : 'referral'
+          }
+        } catch { /* An unavailable referrer is treated as direct. */ }
+        axios.post('/api/analytics', { type: 'view', source }).catch(() => {})
       }
     } catch {
       // ignore

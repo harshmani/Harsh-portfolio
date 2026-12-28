@@ -409,6 +409,8 @@ export interface ContactMessage {
 }
 
 export interface AnalyticsData {
+  dailyViews?: Record<string, number>
+  viewSources?: Record<string, number>
   pageViews: number
   resumeDownloads: number
   novelReads: Record<string, number>

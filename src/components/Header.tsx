@@ -504,7 +504,7 @@ export default function Header({
                   aria-current={active === l.href.slice(1) ? 'location' : undefined}
                   className={`flex min-h-11 items-center gap-3 border-b px-2 py-2.5 text-sm font-semibold transition-colors no-underline ${
                     active === l.href.slice(1)
-                      ? 'manga-chapter-nav--active border-l-2 border-[var(--accent)] !text-[var(--accent)]'
+                      ? 'manga-chapter-nav--active border-l-2 border-[var(--accent)]'
                       : 'border-[var(--line)] !text-[var(--text)] hover:border-[var(--accent)] hover:!text-[var(--accent)]'
                   }`}
                 >

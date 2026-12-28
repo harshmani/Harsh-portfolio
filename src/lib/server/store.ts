@@ -246,15 +246,29 @@ export async function getPublicContent(options?: { includePrivateProfileFields?:
 export async function recordAnalyticsEvent(
   type: 'view' | 'resume' | 'novel' | 'project' | 'project_detail' | 'contact',
   id?: string,
+  source: 'search' | 'referral' | 'direct' = 'direct',
 ): Promise<AnalyticsData> {
-  const current = { ...DEFAULT_ANALYTICS, ...(await readThrough('analytics') || {}) }
-  if (type === 'view') current.pageViews += 1
-  if (type === 'resume') current.resumeDownloads += 1
-  if (type === 'novel' && id) current.novelReads = { ...current.novelReads, [id]: (current.novelReads?.[id] || 0) + 1 }
-  if (type === 'project' && id) current.projectClicks = { ...current.projectClicks, [id]: (current.projectClicks?.[id] || 0) + 1 }
-  if (type === 'project_detail') current.projectDetailViews = (current.projectDetailViews || 0) + 1
-  if (type === 'contact') current.contactSubmissions = (current.contactSubmissions || 0) + 1
-  current.updatedAt = new Date().toISOString()
-  await writeThrough('analytics', current)
-  return current
+  // Initialize legacy installations before applying atomic increments. Concurrent
+  // requests must not overwrite each other's counters.
+  await readThrough('analytics')
+  const db = await getMongoDb()
+  const now = new Date()
+  const day = now.toISOString().slice(0, 10)
+  const increments: Record<string, number> = {}
+  if (type === 'view') {
+    increments['value.pageViews'] = 1
+    increments[`value.dailyViews.${day}`] = 1
+    increments[`value.viewSources.${source}`] = 1
+  }
+  if (type === 'resume') increments['value.resumeDownloads'] = 1
+  if ((type === 'novel' || type === 'project') && id && /^[a-zA-Z0-9_-]{1,120}$/.test(id)) {
+    increments[`value.${type === 'novel' ? 'novelReads' : 'projectClicks'}.${id}`] = 1
+  }
+  if (type === 'project_detail') increments['value.projectDetailViews'] = 1
+  if (type === 'contact') increments['value.contactSubmissions'] = 1
+  await db.collection<StateDocument>(STATE_COLLECTION).updateOne(
+    { _id: 'analytics' },
+    { ...(Object.keys(increments).length ? { $inc: increments } : {}), $set: { 'value.updatedAt': now.toISOString(), updatedAt: now.toISOString() } },
+  )
+  return readThrough('analytics')
 }
