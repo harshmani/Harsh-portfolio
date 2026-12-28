@@ -398,6 +398,8 @@ export interface NovelItem {
 }
 
 export interface ContactMessage {
+  followUpAt?: string
+  followUpNote?: string
   id: string
   name: string
   email: string
@@ -431,7 +433,7 @@ export interface EngineeringNote {
   featured?: boolean
   readingMinutes?: number
   content: string
-  category?: 'engineering' | 'learning'
+  category?: 'engineering' | 'learning' | 'changelog'
 }
 
 export interface PublicContent {

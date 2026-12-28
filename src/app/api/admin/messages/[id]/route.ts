@@ -13,7 +13,7 @@ export async function PATCH(
 
   try {
     const { id } = await context.params
-    const body = (await req.json()) as { read?: boolean; status?: 'new' | 'handled' | 'spam' }
+    const body = (await req.json()) as { read?: boolean; status?: 'new' | 'handled' | 'spam'; followUpAt?: string; followUpNote?: string }
     const list = await readThrough('messages')
     const idx = list.findIndex((m) => m.id === id)
     if (idx === -1) {
@@ -21,7 +21,11 @@ export async function PATCH(
     }
     const validStatus = body.status === 'new' || body.status === 'handled' || body.status === 'spam'
     const status = validStatus ? body.status : body.read === false ? 'new' : body.read === true ? 'handled' : list[idx].status || (list[idx].read ? 'handled' : 'new')
-    list[idx] = { ...list[idx], status, read: status !== 'new' }
+    list[idx] = {
+      ...list[idx], status, read: status !== 'new',
+      ...(typeof body.followUpAt === 'string' ? { followUpAt: /^\d{4}-\d{2}-\d{2}$/.test(body.followUpAt) ? body.followUpAt : '' } : {}),
+      ...(typeof body.followUpNote === 'string' ? { followUpNote: body.followUpNote.slice(0, 500) } : {}),
+    }
     await writeThrough('messages', list)
     return NextResponse.json({ ok: true, message: list[idx], messages: list })
   } catch (err) {

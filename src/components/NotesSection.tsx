@@ -14,7 +14,7 @@ interface NotesSectionProps {
 }
 
 export default function NotesSection({ notes = [] }: NotesSectionProps): ReactElement | null {
-  const visible = notes.filter((n) => n.visible !== false && n.category !== 'learning')
+  const visible = notes.filter((n) => n.visible !== false && n.category !== 'learning' && n.category !== 'changelog')
   if (!visible.length) return null
 
   return (

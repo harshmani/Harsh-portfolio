@@ -21,6 +21,7 @@ import SpotlightCard from './SpotlightCard'
 import TitleCard from './TitleCard'
 import Reveal from './Reveal'
 import ProjectBlueprintVisual from './ProjectBlueprintVisual'
+import ProjectCompare from './ProjectCompare'
 import { useSiteToast } from './SiteToast'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { ProjectItem, SectionHeadingConfig } from '@/types/content'
@@ -381,6 +382,7 @@ export default function Projects({
     >
       <div className="walkthrough-stage w-full">
         <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
+        <ProjectCompare projects={visibleProjects} />
 
         {visibleProjects.length > 2 && (
           <div data-scroll-bar className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-3 sm:p-3.5 shadow-xl">

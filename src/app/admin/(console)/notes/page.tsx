@@ -213,7 +213,7 @@ export default function AdminNotesPage(): ReactElement {
               width: 140,
               render: (category: EngineeringNote['category']) => (
                 <Tag color={category === 'learning' ? 'purple' : 'blue'}>
-                  {category === 'learning' ? 'Currently Learning' : 'Engineering Note'}
+                  {category === 'learning' ? 'Currently Learning' : category === 'changelog' ? 'Changelog' : 'Engineering Note'}
                 </Tag>
               ),
             },
@@ -282,6 +282,7 @@ export default function AdminNotesPage(): ReactElement {
               options={[
                 { value: 'engineering', label: 'Engineering Notes / Blog' },
                 { value: 'learning', label: 'Currently Learning section' },
+                { value: 'changelog', label: 'Portfolio changelog' },
               ]}
             />
           </Form.Item>

@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { useState } from 'react'
 import { ArrowDown, ArrowRight, Boxes, Cpu, Gauge, Layers3 } from 'lucide-react'
 import { ReactElement, ReactNode } from 'react'
 import { ProjectItem } from '@/types/content'
@@ -13,6 +16,8 @@ function FlowPanel({ title, icon, children }: { title: string; icon: ReactElemen
 
 export default function ProjectArchitectureMap({ project }: { project: ProjectItem }): ReactElement {
   const benchmarks = project.caseStudy?.benchmarks || []
+  const [activeModule, setActiveModule] = useState(0)
+  const modules = project.modules || []
   return (
     <section id="project-architecture-map" data-panel-title="System map" aria-labelledby="project-architecture-title" className="manga-story-panel rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-6">
       <div className="mb-4"><p className="font-mono text-[10px] uppercase tracking-[.2em] text-[var(--accent)]">System map</p><h2 id="project-architecture-title" className="mt-1 font-display text-lg sm:text-xl font-bold text-[var(--text)]">How this project fits together</h2></div>
@@ -34,6 +39,26 @@ export default function ProjectArchitectureMap({ project }: { project: ProjectIt
           {benchmarks.length ? <Link href="#project-results" className="block space-y-1.5 hover:text-[var(--accent)]">{benchmarks.slice(0, 2).map((benchmark) => <span key={benchmark.metric} className="flex flex-wrap items-baseline gap-x-1.5 text-[11px]"><strong className="text-[var(--accent)]">{benchmark.value}</strong><span className="text-[var(--text-secondary)]">{benchmark.metric}</span></span>)}</Link> : <p className="text-[11px] text-[var(--muted)]">Project outcomes</p>}
         </FlowPanel>
       </div>
+      {modules.length > 0 && (
+        <div className="mt-5 border-t border-[var(--line)] pt-4">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">Guided system walkthrough</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {modules.map((module, index) => <button key={index} type="button" aria-pressed={activeModule === index}
+              onClick={() => setActiveModule(index)}
+              className={`border px-3 py-2 text-xs ${activeModule === index ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]' : 'border-[var(--line)] text-[var(--text-secondary)]'}`}>
+              {index + 1}. {module.name}
+            </button>)}
+          </div>
+          <div className="mt-3 border-l-2 border-[var(--accent)] pl-3" aria-live="polite">
+            <h3 className="font-semibold">{modules[activeModule]?.name}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">{modules[activeModule]?.detail}</p>
+            <div className="mt-2 flex gap-3 text-xs">
+              <button disabled={activeModule === 0} onClick={() => setActiveModule((n) => n - 1)} className="disabled:opacity-40">Previous</button>
+              <button disabled={activeModule >= modules.length - 1} onClick={() => setActiveModule((n) => n + 1)} className="disabled:opacity-40">Next</button>
+            </div>
+          </div>
+        </div>
+      )}
       {!!project.caseStudy?.architecture?.length && (
         <div className="manga-map-annotations" aria-label="Architecture design annotations">
           {project.caseStudy.architecture.slice(0, 2).map((decision, index) => (

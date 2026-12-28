@@ -635,6 +635,27 @@ export default function AdminProfilePage(): ReactElement {
           </div>
         </div>
 
+        <Form.Item noStyle shouldUpdate={(previous, current) => previous.themeConfig !== current.themeConfig}>
+          {({ getFieldValue }) => {
+            const theme = getFieldValue('themeConfig') as Profile['themeConfig'] | undefined
+            return (
+              <div className="mb-5">
+                <Typography.Text strong>Theme studio preview</Typography.Text>
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  {[
+                    { label: 'Paper mode', bg: theme?.paperColor || '#F1EBDD', ink: theme?.inkColor || '#171715', accent: theme?.sealColor || '#B33A2F' },
+                    { label: 'Night mode', bg: theme?.nightWaterColor || '#0B0B0A', ink: theme?.nightInkColor || '#F1EBDD', accent: theme?.shuGlowColor || '#E87568' },
+                  ].map((sample) => <div key={sample.label} className="border p-4" style={{ background: sample.bg, color: sample.ink, borderColor: sample.accent }}>
+                    <p className="font-mono text-xs uppercase" style={{ color: sample.accent }}>{sample.label}</p>
+                    <p className="mt-2 font-display text-2xl font-bold">{getFieldValue('name') || 'Portfolio'}</p>
+                    <p className="mt-1 text-sm">Heading, body and accent preview</p>
+                    <span className="mt-3 inline-block px-3 py-1 text-xs" style={{ background: sample.accent, color: sample.label === 'Paper mode' ? '#fff' : '#0B0B0A' }}>Primary action</span>
+                  </div>)}
+                </div>
+              </div>
+            )
+          }}
+        </Form.Item>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Form.Item
             name={['themeConfig', 'sealColor']}

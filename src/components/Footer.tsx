@@ -103,6 +103,9 @@ export default function Footer({ profile }: FooterProps): ReactElement {
             <Link href="/notes" className="hover:text-[var(--accent)] transition-colors">
               // Tech Notes
             </Link>
+            <Link href="/changelog" className="hover:text-[var(--accent)] transition-colors">
+              // Changelog
+            </Link>
             <Link href="/resume" className="hover:text-[var(--accent)] transition-colors">
               // Web Resume
             </Link>

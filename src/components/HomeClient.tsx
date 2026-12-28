@@ -26,6 +26,7 @@ const CommandPalette = dynamic(() => import('@/components/CommandPalette'), {
 import Hero from '@/components/Hero'
 import StoryFuel from '@/components/StoryFuel'
 import About from '@/components/About'
+import DeveloperDashboard from '@/components/DeveloperDashboard'
 import Achievements from '@/components/Achievements'
 import Skills from '@/components/Skills'
 import Experience from '@/components/Experience'
@@ -97,7 +98,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
     (note) => note.category === 'learning' && note.visible !== false,
   )
   const visibleStandardNotes = (content.notes || []).filter(
-    (note) => note.visible !== false && note.category !== 'learning',
+    (note) => note.visible !== false && note.category !== 'learning' && note.category !== 'changelog',
   )
   const visibleNovels = (content.novels || []).filter((n) => n.visible !== false)
   const chapterTitles: Partial<Record<ReorderableSectionKey, string>> = {
@@ -157,6 +158,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
           <div key={key}>
             <FilmStrip label={strip} chapter={chapterCode} title={chapterTitles[key]} />
             <About profile={content.profile} skills={content.skills} learningNotes={learningNotes} />
+            <DeveloperDashboard profile={content.profile} skills={content.skills} notes={content.notes || []} />
           </div>
         )
       case 'achievements':
@@ -173,6 +175,7 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
             <Skills
               skills={content.skills}
               projects={content.projects}
+              notes={content.notes}
               heading={sh?.skills}
               onSelectTech={handleSelectTech}
               selectedSkill={selectedTech}

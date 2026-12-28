@@ -3295,3 +3295,18 @@ img.manga-project-detail-image[data-manga-art="true"] {
     background-size: 12px 12px;
   }
 }
+
+.case-study-spread[data-reading-mode="true"] .manga-story-panel {
+  background: var(--bg-elevated) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  clip-path: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  animation: none !important;
+}
+
+.case-study-spread[data-large-text="true"] :is(p, li) {
+  font-size: 1.125rem !important;
+  line-height: 1.75 !important;
+}

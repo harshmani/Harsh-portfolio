@@ -23,7 +23,7 @@ export default function NotesIndexClient({ notes }: NotesIndexClientProps): Reac
   }, [])
 
   const visibleNotes = useMemo(
-    () => (notes || []).filter((n) => n.visible !== false),
+    () => (notes || []).filter((n) => n.visible !== false && n.category !== 'changelog'),
     [notes],
   )
 

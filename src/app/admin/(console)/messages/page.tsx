@@ -13,6 +13,30 @@ import { adminClient } from '@/lib/adminClient'
 import { useAppSelector } from '@/store/hooks'
 import type { ContactMessage } from '@/types/content'
 
+function FollowUpEditor({ item, onSave }: {
+  item: ContactMessage
+  onSave: (id: string, date: string, note: string) => Promise<boolean>
+}) {
+  const [date, setDate] = useState(item.followUpAt || '')
+  const [note, setNote] = useState(item.followUpNote || '')
+  const [saved, setSaved] = useState(false)
+  return (
+    <div className="mt-3 flex flex-wrap items-end gap-2 border-t border-[var(--line)] pt-3">
+      <label className="text-xs">Follow-up date
+        <input type="date" value={date} onChange={(e) => { setDate(e.target.value); setSaved(false) }}
+          className="mt-1 block rounded border border-[var(--line)] bg-[var(--surface)] p-2 text-[var(--text)]" />
+      </label>
+      <label className="min-w-0 flex-1 text-xs">Private reminder
+        <input value={note} maxLength={500} onChange={(e) => { setNote(e.target.value); setSaved(false) }}
+          className="mt-1 block w-full rounded border border-[var(--line)] bg-[var(--surface)] p-2 text-[var(--text)]" />
+      </label>
+      <Button size="small" onClick={async () => { setSaved(await onSave(item.id, date, note)) }}>
+        {saved ? 'Saved' : 'Save reminder'}
+      </Button>
+    </div>
+  )
+}
+
 export default function AdminMessagesPage(): ReactElement {
   const token = useAppSelector((s) => s.auth.token)
   const { message } = App.useApp()
@@ -59,6 +83,20 @@ export default function AdminMessagesPage(): ReactElement {
       message.success('Message deleted')
     } catch {
       message.error('Delete failed')
+    }
+  }
+
+  async function saveFollowUp(id: string, followUpAt: string, followUpNote: string) {
+    try {
+      const { data } = await adminClient(token).patch<{ messages: ContactMessage[] }>(
+        `/api/admin/messages/${id}`, { followUpAt, followUpNote },
+      )
+      setMessages(data.messages || [])
+      message.success('Reminder saved')
+      return true
+    } catch {
+      message.error('Could not save reminder')
+      return false
     }
   }
 
@@ -149,6 +187,7 @@ export default function AdminMessagesPage(): ReactElement {
               <div className="p-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-sm whitespace-pre-wrap text-[var(--text)]">
                 {item.message}
               </div>
+              <FollowUpEditor item={item} onSave={saveFollowUp} />
             </Card>
           )})}
         </div>
