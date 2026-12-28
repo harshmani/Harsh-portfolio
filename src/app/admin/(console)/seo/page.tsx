@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, ReactElement } from 'react'
+import axios from 'axios'
 import {
   App,
   Button,
@@ -128,8 +129,10 @@ export default function AdminSeoPage(): ReactElement {
       setSitemapEntries(data.sitemapEntries || [])
       setSitemapYamlPreview(data.sitemapYamlPreview || '')
       message.success('Saved dynamic robots.txt & sitemap rules (snapshot recorded)')
-    } catch {
-      message.error('Failed to save SEO configuration')
+    } catch (error) {
+      message.error(axios.isAxiosError(error) && typeof error.response?.data?.error === 'string'
+        ? error.response.data.error
+        : 'Failed to save SEO configuration')
     } finally {
       setSaving(false)
     }
