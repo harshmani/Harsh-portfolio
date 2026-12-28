@@ -246,6 +246,7 @@ export default function AdminDashboardPage(): ReactElement {
               <BarChartOutlined style={{ color: 'var(--accent)' }} />
               <span>Privacy-First Portfolio Telemetry</span>
             </span>
+            <Link href="/admin/analytics"><Button size="small" icon={<BarChartOutlined />}>Open Analytics Report</Button></Link>
             <Popconfirm
               title="Reset all analytics counters to zero?"
               onConfirm={handleResetAnalytics}

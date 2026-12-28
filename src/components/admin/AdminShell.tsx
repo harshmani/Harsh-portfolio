@@ -11,6 +11,7 @@ import {
   LogoutOutlined,
   MenuOutlined,
   DashboardOutlined,
+  BarChartOutlined,
   UserOutlined,
   TrophyOutlined,
   AppstoreOutlined,
@@ -148,6 +149,7 @@ export default function AdminShell({ children }: { children: ReactNode }): React
 
   const items: MenuItem[] = [
     { key: '/admin', icon: <DashboardOutlined />, label: <Link href="/admin">Dashboard</Link> },
+    { key: '/admin/analytics', icon: <BarChartOutlined />, label: <Link href="/admin/analytics">Analytics Report</Link> },
     {
       key: '/admin/profile',
       icon: <UserOutlined />,
