@@ -705,6 +705,18 @@ export default function AdminSeoPage(): ReactElement {
         </div>
 
         <Space wrap>
+          <Button icon={<ExportOutlined />} href="/robots.txt" target="_blank" rel="noopener noreferrer">
+            Open robots.txt
+          </Button>
+          <Button icon={<ExportOutlined />} href="/sitemap.xml" target="_blank" rel="noopener noreferrer">
+            Open sitemap.xml
+          </Button>
+          <Button icon={<ExportOutlined />} href="/sitemap.yml" target="_blank" rel="noopener noreferrer">
+            Open sitemap.yml
+          </Button>
+          <Button onClick={load} loading={loading} title="Refresh previews from saved SEO rules">
+            Refresh saved previews
+          </Button>
           <Button
             icon={<ExperimentOutlined />}
             loading={testing}

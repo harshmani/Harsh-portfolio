@@ -1410,8 +1410,10 @@ p, li { text-wrap: pretty; }
   box-shadow: 2px 2px 0 color-mix(in srgb, var(--manga-panel-shadow) 72%, transparent);
 }
 .manga-chapter-nav--active span { color: var(--on-accent) !important; }
-/* Keep the install prompt clear of the open navigation drawer. */
-body:has(.site-mobile-nav) .mobile-install-banner { display: none; }
+/* Reserve room for the install prompt and bottom actions while the menu is open. */
+body:has(.mobile-install-banner) .site-mobile-nav {
+  max-height: calc(100dvh - var(--header-h) - 11rem - env(safe-area-inset-bottom)) !important;
+}
 
 /* Case studies read as connected manga panels without changing their content order. */
 .case-study-spread {
