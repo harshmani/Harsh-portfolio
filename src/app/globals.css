@@ -3347,3 +3347,33 @@ img.manga-project-detail-image[data-manga-art="true"] {
   .project-ink-art { transition: none; }
   .manga-project-cover:hover .project-ink-art { transform: none; }
 }
+
+/* Atmospheric ink and print details stay behind the interactive page content. */
+.hero-ink-mist {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 25% 75%, color-mix(in srgb, var(--washi, #f1ebdd) 24%, transparent), transparent 55%);
+  opacity: .7;
+  animation: ink-mist-drift 24s ease-in-out infinite alternate;
+}
+[data-theme="night"] .hero-ink-mist { opacity: .22; }
+@keyframes ink-mist-drift {
+  from { transform: translate3d(-2%, 0, 0); }
+  to { transform: translate3d(2%, -1%, 0); }
+}
+.manga-project-cover {
+  isolation: isolate;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--line) 75%, transparent);
+}
+.manga-project-cover:focus-within, .manga-project-cover:hover {
+  box-shadow: 3px 3px 0 var(--accent), 0 8px 20px color-mix(in srgb, var(--text) 12%, transparent);
+}
+.manga-chapter-nav--active { box-shadow: 2px 2px 0 color-mix(in srgb, var(--shu) 45%, transparent); }
+.cosmic-map-node[aria-pressed="true"] { box-shadow: 2px 2px 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+.timeline-node-halo { border-radius: 2px; }
+[data-calm-reading="true"] .hero-ink-mist,
+[data-ambient-motion="off"] .hero-ink-mist { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-ink-mist { animation: none; }
+}

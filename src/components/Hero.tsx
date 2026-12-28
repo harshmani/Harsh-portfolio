@@ -242,6 +242,7 @@ export default function Hero({
           />
         </picture>
         <span className="hero-ronin-art__waterline" />
+        <span className="hero-ink-mist" />
       </div>
       <KineticTypographyBg profile={profile} />
       <div className="manga-hero-chapter font-mono" data-hero-seal aria-label="Chapter 00, opening page">

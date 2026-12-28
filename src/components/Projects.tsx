@@ -125,6 +125,15 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
           {visualSlot}
         </div>
 
+          <details className="project-quick-preview mb-3 border-y border-[var(--line)] py-2">
+            <summary className="cursor-pointer font-mono text-xs font-semibold text-[var(--accent)]">Preview system architecture</summary>
+            <div className="mt-2 space-y-2 text-sm text-[var(--text-secondary)]">
+              {(project.caseStudy?.architecture || []).slice(0, 3).map((line, index) => <p key={index}><span className="mr-2 font-mono text-xs text-[var(--accent)]">0{index + 1}</span>{line}</p>)}
+              {!project.caseStudy?.architecture?.length && <p>{(project.modules || []).map((module) => module.name).join(' → ') || 'Architecture details are available in the case study.'}</p>}
+              <Link href={`/projects/${encodeURIComponent(project.id)}`} className="inline-block font-semibold text-[var(--accent)] underline">Read case study ↗</Link>
+            </div>
+          </details>
+
         <div className="flex flex-col h-full min-w-0">
           <div className="flex items-start justify-between gap-3 mb-3">
             <div className="min-w-0">

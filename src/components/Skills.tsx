@@ -158,6 +158,13 @@ export default function Skills({
             >
               <div className="pointer-events-none absolute h-44 w-44 sm:h-52 sm:w-52 rounded-full border border-dashed border-[var(--line-glow)] opacity-60" />
               <div className="pointer-events-none absolute h-28 w-28 sm:h-32 sm:w-32 rounded-full border border-[var(--line)]" />
+              <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                {orbitTechs.map((tech, i) => {
+                  const angle = (i / orbitTechs.length) * Math.PI * 2
+                  return <line key={tech} x1="50" y1="50" x2={50 + Math.cos(angle) * 40} y2={50 + Math.sin(angle) * 38}
+                    stroke="var(--accent)" strokeWidth="0.35" strokeDasharray="1 1" opacity="0.5" />
+                })}
+              </svg>
               <div className="z-10 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--line-glow)] bg-[var(--accent-soft)] font-mono text-[10px] font-bold text-[var(--accent)]">
                 STACK
               </div>
