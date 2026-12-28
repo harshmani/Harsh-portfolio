@@ -32,6 +32,14 @@ export default function ProjectCoverArt({ project }: { project: ProjectItem }) {
         <path d="M35 188L240 235 450 176M35 194L240 241 450 182" fill="none" opacity=".65" />
         <path d="M23 211Q140 184 238 219T459 205" fill="none" opacity=".35" />
       </g>
+      <g fill="currentColor" fontFamily="ui-monospace, monospace" fontSize="7" letterSpacing="1">
+        <text x="25" y="37">ARCHITECTURE / {String(seed % 100).padStart(2, '0')}</text>
+        {modules.map((module, i) => <text key={module.name} x={70 + i * 84} y="181" fontSize="6" letterSpacing="0">{module.name.length > 12 ? `${module.name.slice(0, 11)}…` : module.name}</text>)}
+      </g>
+      <g fill="none" stroke="#a3352b" strokeWidth="1.4" opacity=".85">
+        <rect x="425" y="205" width="28" height="23" />
+        <path d="M430 211h18m-18 5h13m-13 5h18" />
+      </g>
       <path d="M18 30v-13h18M444 17h18v13M18 220v13h18M444 233h18v-13" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
     <span className="project-ink-art__label">SYSTEM PLATE / {String(modules.length).padStart(2, '0')} MODULES</span>

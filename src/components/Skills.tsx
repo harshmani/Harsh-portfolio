@@ -173,6 +173,13 @@ export default function Skills({
                 animate={reduce || orbitPaused ? undefined : { rotate: 360 }}
                 transition={{ duration: 36, ease: 'linear', repeat: Infinity }}
               >
+                <svg className="pointer-events-none absolute inset-0 h-full w-full text-[var(--accent)]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  {orbitTechs.map((tech, i) => {
+                    const angle = (i / orbitTechs.length) * Math.PI * 2
+                    return <line key={tech} x1="50" y1="50" x2={50 + Math.cos(angle) * 40} y2={50 + Math.sin(angle) * 38}
+                      stroke="currentColor" strokeWidth={mapSkill === tech ? '0.8' : '0.35'} opacity={mapSkill === tech ? 0.8 : 0.3} />
+                  })}
+                </svg>
                 {orbitTechs.map((tech, i) => {
                   const angle = (i / orbitTechs.length) * Math.PI * 2
                   const rx = 40

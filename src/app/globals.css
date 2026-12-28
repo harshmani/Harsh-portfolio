@@ -3377,3 +3377,37 @@ img.manga-project-detail-image[data-manga-art="true"] {
 @media (prefers-reduced-motion: reduce) {
   .hero-ink-mist { animation: none; }
 }
+
+/* Fine print borders and chapter details. Keep artwork and text unobstructed. */
+.manga-project-cover::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  transition: border-color .3s ease;
+}
+.group:hover .manga-project-cover::after,
+.group:focus-within .manga-project-cover::after { border-color: var(--accent); }
+.project-quick-preview summary { text-underline-offset: .25em; }
+.project-quick-preview summary:hover,
+.project-quick-preview summary:focus-visible { text-decoration: underline; }
+.project-quick-preview[open] { border-left: 2px solid var(--accent); padding-left: .75rem; }
+[data-experience-track] [data-experience-progress] {
+  background: var(--accent);
+  width: 3px;
+  box-shadow: 2px 0 0 color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.manga-ronin-hero .manga-hero-chapter { letter-spacing: .14em; }
+.manga-story-panel { border-color: color-mix(in srgb, var(--line) 80%, var(--text) 20%); }
+.cosmic-map-node:focus-visible, .manga-ink-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  .manga-project-cover::after { inset: 3px; }
+  .project-cover-caption, .project-ink-art__label { font-size: .55rem; bottom: .4rem; left: .4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .manga-project-cover::after { transition: none; }
+}
