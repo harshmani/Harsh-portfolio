@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import { useAppSelector } from '@/store/hooks'
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
 
 const OPENING_SESSION_KEY = 'the-way-opening-seen'
 
@@ -15,11 +16,10 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
   const lowFx = useAppSelector((state) => state.theme.lowFx)
   const profileRef = useRef(profile)
   const contentStatusRef = useRef(contentStatus)
-  const bodyOverflowRef = useRef('')
   profileRef.current = profile
   contentStatusRef.current = contentStatus
-  const restoreScroll = () => { document.body.style.overflow = bodyOverflowRef.current }
   const [visible, setVisible] = useState(() => pathname === '/' && enabled)
+  useOverlayScrollLock(visible)
   const [phase, setPhase] = useState<'loading' | 'drop' | 'reveal'>('loading')
   const [progress, setProgress] = useState(8)
 
@@ -45,8 +45,6 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
 
     setVisible(true)
     setPhase('loading')
-    bodyOverflowRef.current = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     const startedAt = performance.now()
     const minimumDuration = Math.max(2500, Math.min(5000, profileRef.current?.themeConfig?.openingDurationMs ?? 3250))
     const fallbackAt = startedAt + 12000
@@ -64,7 +62,6 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
           setPhase('reveal')
           finishTimers.push(window.setTimeout(() => {
             setVisible(false)
-            restoreScroll()
           }, 650))
         }, 1380))
       }, 420))
@@ -107,7 +104,6 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
       disposed = true
       window.clearInterval(checkReady)
       finishTimers.forEach(window.clearTimeout)
-      restoreScroll()
     }
   }, [pathname, enabled, lowFx])
 
@@ -150,7 +146,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
       <div className="way-opening__title">THE WAY</div>
       <div className="way-opening__subtitle">A Developer&apos;s Journey</div>
       <div className="way-opening__progress">{progress === 100 ? 'Page ready' : 'Preparing the portfolio'} · {progress}%</div>
-      <button type="button" className="way-opening__skip" onClick={() => { try { sessionStorage.setItem(OPENING_SESSION_KEY, '1') } catch { /* Storage may be unavailable. */ } setProgress(100); setVisible(false); restoreScroll() }}>
+      <button type="button" className="way-opening__skip" onClick={() => { try { sessionStorage.setItem(OPENING_SESSION_KEY, '1') } catch { /* Storage may be unavailable. */ } setProgress(100); setVisible(false) }}>
         Skip intro
       </button>
     </div>

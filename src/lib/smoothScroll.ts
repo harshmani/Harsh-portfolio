@@ -1,12 +1,32 @@
 import type Lenis from 'lenis'
 
 let activeLenis: Lenis | null = null
+let overlayLocked = false
+let pendingScroll: { target: HTMLElement | number; offset: number } | null = null
 
 export function setActiveLenis(instance: Lenis | null): void {
   activeLenis = instance
+  if (overlayLocked) instance?.stop()
+}
+
+export function setLenisOverlayLocked(locked: boolean): void {
+  overlayLocked = locked
+  if (locked) activeLenis?.stop()
+  else {
+    activeLenis?.start()
+    if (pendingScroll) {
+      const { target, offset } = pendingScroll
+      pendingScroll = null
+      requestAnimationFrame(() => smoothScrollTo(target, offset))
+    }
+  }
 }
 
 export function smoothScrollTo(target: HTMLElement | number, offset = -84): void {
+  if (overlayLocked) {
+    pendingScroll = { target, offset }
+    return
+  }
   const isTouch =
     typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 

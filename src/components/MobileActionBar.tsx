@@ -8,6 +8,7 @@ import { usePwaInstall } from '@/hooks/usePwaInstall'
 import { DEFAULT_SECTION_ORDER, mergeSectionOrder } from '@/lib/defaults'
 import { Profile, ReorderableSectionKey } from '@/types/content'
 import { scrollToSection } from '@/lib/scrollToSection'
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
 
 interface MobileActionBarProps {
   profile?: Profile | null
@@ -34,6 +35,7 @@ export default function MobileActionBar({
   const [dismissedBanner, setDismissedBanner] = useState(true)
   const [heroPassed, setHeroPassed] = useState(false)
   const { canInstall, showIosGuide, setShowIosGuide, promptInstall } = usePwaInstall()
+  useOverlayScrollLock(sheetOpen || showIosGuide)
   const sv = profile?.sectionVisibility
 
   useEffect(() => {
@@ -79,7 +81,7 @@ export default function MobileActionBar({
 
   const jump = (id: string) => {
     setSheetOpen(false)
-    scrollToSection(id)
+    window.setTimeout(() => scrollToSection(id), 60)
   }
 
   return (
@@ -94,6 +96,9 @@ export default function MobileActionBar({
             onClick={() => setSheetOpen(false)}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Jump to section"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
@@ -188,6 +193,9 @@ export default function MobileActionBar({
             onClick={() => setShowIosGuide(false)}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Install on iPhone or iPad"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}

@@ -3472,3 +3472,19 @@ img.manga-project-detail-image[data-manga-art="true"] {
   .project-card-tech { min-width: 0; }
   .manga-story-panel { padding-inline: clamp(.85rem, 4vw, 1.5rem); }
 }
+
+/* Overlay content scrolls independently on touch devices. */
+.project-compare, [role="dialog"], .site-mobile-nav,
+.cosmic-terminal-backdrop { overscroll-behavior: contain; }
+.project-compare, .site-mobile-nav, .cosmic-terminal-backdrop {
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 767px) {
+  .portfolio-section { scroll-margin-top: calc(var(--header-h, 64px) + .75rem); }
+  .portfolio-section :is(p, li) { overflow-wrap: break-word; }
+  .portfolio-section :is(input, textarea, select),
+  .project-compare select { font-size: 1rem; }
+  .cosmic-terminal-backdrop .cosmic-modal { max-height: calc(100dvh - 1.5rem); overflow-y: auto; }
+  .project-compare .compare-fields > div { padding-block: .6rem; }
+  .site-mobile-nav { padding-bottom: max(.75rem, env(safe-area-inset-bottom)); }
+}

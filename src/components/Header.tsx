@@ -1,5 +1,7 @@
 'use client'
 
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
+
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState, MouseEvent, ReactElement } from 'react'
 import Link from 'next/link'
@@ -70,6 +72,13 @@ export default function Header({
   onToggleWalkthrough,
 }: HeaderProps): ReactElement {
   const [open, setOpen] = useState(false)
+  useOverlayScrollLock(open)
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1280px)')
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false) }
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => desktop.removeEventListener('change', closeOnDesktop)
+  }, [])
   const [prefsOpen, setPrefsOpen] = useState(false)
   const [progress, setProgress] = useState(0)
   const [scrolled, setScrolled] = useState(false)

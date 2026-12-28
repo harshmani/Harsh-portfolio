@@ -20,6 +20,7 @@ import ThemeToggle from '@/components/ThemeToggle'
 import ProjectBlueprintVisual from '@/components/ProjectBlueprintVisual'
 import ProjectArchitectureMap from '@/components/ProjectArchitectureMap'
 import { useSiteToast } from '@/components/SiteToast'
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
 import { ProjectItem } from '@/types/content'
 import { gsap, registerGsapMotion, useGSAP } from '@/lib/gsapMotion'
 import { canRunPortfolioMotion } from '@/lib/motionPreference'
@@ -33,6 +34,7 @@ export default function ProjectCaseStudyClient({
   project,
 }: ProjectCaseStudyClientProps): ReactElement {
   const [lightbox, setLightbox] = useState<{ url: string; caption?: string } | null>(null)
+  useOverlayScrollLock(!!lightbox)
   const [readingMode, setReadingMode] = useState(false)
   const [largeText, setLargeText] = useState(false)
   const mainRef = useRef<HTMLElement>(null)

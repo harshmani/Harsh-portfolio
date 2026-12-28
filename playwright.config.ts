@@ -13,6 +13,9 @@ export default defineConfig({
   reporter: [['list']],
   timeout: 45_000,
   use: {
+    launchOptions: process.env.PLAYWRIGHT_EXECUTABLE_PATH
+      ? { executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH }
+      : undefined,
     baseURL: process.env.E2E_BASE_URL || 'http://127.0.0.1:3130',
     trace: 'retain-on-failure',
   },

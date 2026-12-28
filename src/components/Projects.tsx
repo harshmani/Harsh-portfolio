@@ -23,6 +23,7 @@ import Reveal from './Reveal'
 import ProjectBlueprintVisual from './ProjectBlueprintVisual'
 import ProjectCoverArt from './ProjectCoverArt'
 import ProjectCompare from './ProjectCompare'
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
 import { useSiteToast } from './SiteToast'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { ProjectItem, SectionHeadingConfig } from '@/types/content'
@@ -317,17 +318,15 @@ export default function Projects({
     setStampedFilter(nextFilter)
   }
 
+  useOverlayScrollLock(!!selected)
   useEffect(() => {
     if (!selected) return
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     closeBtnRef.current?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelected(null)
     }
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKey)
     }
   }, [selected])

@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Columns2, X } from 'lucide-react'
 import type { ProjectItem } from '@/types/content'
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
 
 export default function ProjectCompare({ projects }: { projects: ProjectItem[] }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
+  useOverlayScrollLock(open)
   const [ids, setIds] = useState(['', ''])
   const [tab, setTab] = useState(0)
   useEffect(() => {

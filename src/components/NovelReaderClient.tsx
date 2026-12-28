@@ -1,5 +1,7 @@
 'use client'
 
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
+
 import { useEffect, useMemo, useState, ReactElement, ReactNode } from 'react'
 import Link from 'next/link'
 import axios from 'axios'
@@ -114,6 +116,7 @@ export default function NovelReaderClient({ novel }: NovelReaderClientProps): Re
   const [fontSize, setFontSize] = useState<number>(17)
   const [readerTheme, setReaderTheme] = useState<ReaderTheme>('default')
   const [tocOpen, setTocOpen] = useState<boolean>(false)
+  useOverlayScrollLock(tocOpen)
   const { showToast } = useSiteToast()
 
   useEffect(() => {

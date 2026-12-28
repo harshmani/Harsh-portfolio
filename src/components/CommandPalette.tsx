@@ -1,5 +1,7 @@
 'use client'
 
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
+
 import { useEffect, useMemo, useState, ReactElement } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
@@ -42,6 +44,7 @@ export default function CommandPalette({
   onClose,
   content,
 }: CommandPaletteProps): ReactElement | null {
+  useOverlayScrollLock(open)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const router = useRouter()
@@ -277,6 +280,9 @@ export default function CommandPalette({
         onClick={onClose}
       >
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Command palette"
           initial={{ opacity: 0, scale: 0.96, y: -12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: -12 }}
@@ -304,7 +310,7 @@ export default function CommandPalette({
             </button>
           </div>
 
-          <div className="max-h-[60vh] overflow-y-auto p-2 space-y-1">
+          <div className="max-h-[min(60dvh,calc(100dvh-11rem))] overflow-y-auto overscroll-contain p-2 space-y-1">
             {filtered.length === 0 ? (
               <div className="py-10 text-center text-xs font-mono text-[var(--muted)]">
                 No matching items found.

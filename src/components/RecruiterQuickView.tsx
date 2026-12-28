@@ -4,10 +4,12 @@ import { ReactElement, useEffect } from 'react'
 import { ArrowDownToLine, ArrowUpRight, Mail, MapPin, Phone, X } from 'lucide-react'
 import { PublicContent } from '@/types/content'
 import { getProfileEmails, getProfilePhoneNumbers } from '@/lib/profileContacts'
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
 
 interface RecruiterQuickViewProps { open: boolean; onClose: () => void; content: PublicContent }
 
 export default function RecruiterQuickView({ open, onClose, content }: RecruiterQuickViewProps): ReactElement | null {
+  useOverlayScrollLock(open)
   useEffect(() => {
     if (!open) return
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }

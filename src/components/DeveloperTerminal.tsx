@@ -5,11 +5,13 @@ import Link from 'next/link'
 import { X } from 'lucide-react'
 import { PublicContent } from '@/types/content'
 import { getProfileEmails, getProfilePhoneNumbers } from '@/lib/profileContacts'
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
 
 interface DeveloperTerminalProps { open: boolean; onClose: () => void; content: PublicContent }
 type Line = { kind: 'command' | 'output'; text: string; href?: string }
 
 export default function DeveloperTerminal({ open, onClose, content }: DeveloperTerminalProps): ReactElement | null {
+  useOverlayScrollLock(open)
   const [value, setValue] = useState('')
   const [lines, setLines] = useState<Line[]>([{ kind: 'output', text: 'Portfolio shell ready. Type help to see available commands.' }])
   const inputRef = useRef<HTMLInputElement>(null)

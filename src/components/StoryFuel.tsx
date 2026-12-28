@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo, useRef, ReactElement, ComponentType } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
+import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
 import {
   Compass,
   Crosshair,
@@ -44,18 +45,16 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
   const [activeFilter, setActiveFilter] = useState('all')
   const [selectedAnime, setSelectedAnime] = useState<AnimeItem | null>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
+  useOverlayScrollLock(!!selectedAnime)
 
   useEffect(() => {
     if (!selectedAnime) return
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     closeBtnRef.current?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedAnime(null)
     }
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', onKey)
     }
   }, [selectedAnime])
