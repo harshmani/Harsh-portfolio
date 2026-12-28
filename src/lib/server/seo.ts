@@ -18,18 +18,24 @@ export async function resolveSiteUrl(config?: SeoConfig | null): Promise<string>
   } catch {
     // Ignore
   }
-  const validConfigUrl =
-    config?.canonicalBaseUrl && /^https?:\/\//i.test(config.canonicalBaseUrl.trim())
-      ? config.canonicalBaseUrl.trim()
-      : ''
-  const validProfileUrl =
-    profileUrl && /^https?:\/\//i.test(profileUrl.trim()) ? profileUrl.trim() : ''
-  const raw =
-    validConfigUrl ||
-    validProfileUrl ||
-    process.env.NEXT_PUBLIC_SITE_URL ||
+  const production = process.env.NODE_ENV === 'production'
+  const normalize = (value?: string) => {
+    if (!value?.trim()) return ''
+    try {
+      const url = new URL(value.trim())
+      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return ''
+      if (production && /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(url.hostname)) return ''
+      return url.origin
+    } catch {
+      return ''
+    }
+  }
+  return normalize(config?.canonicalBaseUrl) ||
+    normalize(process.env.NEXT_PUBLIC_SITE_URL) ||
+    normalize(process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '') ||
+    normalize(profileUrl) ||
+    normalize(process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '') ||
     'http://localhost:3000'
-  return raw.replace(/\/+$/, '')
 }
 
 export async function getEffectiveSeoConfig(): Promise<Required<SeoConfig>> {

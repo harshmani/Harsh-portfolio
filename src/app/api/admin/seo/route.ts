@@ -45,6 +45,21 @@ export async function PUT(req: NextRequest) {
 
   try {
     const body = (await req.json()) as SeoConfig
+    if (body.canonicalBaseUrl?.trim()) {
+      try {
+        const url = new URL(body.canonicalBaseUrl.trim())
+        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
+          url.pathname !== '/' || url.search || url.hash ||
+          (process.env.NODE_ENV === 'production' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))) {
+          throw new Error('Invalid canonical origin')
+        }
+        body.canonicalBaseUrl = url.origin
+      } catch {
+        return NextResponse.json({ error: 'Enter a valid public site origin or leave it blank for automatic detection.' }, { status: 400 })
+      }
+    } else {
+      body.canonicalBaseUrl = ''
+    }
     const profile = await readThrough('profile')
     const merged: SeoConfig = {
       ...(await getEffectiveSeoConfig()),

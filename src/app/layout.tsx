@@ -3,6 +3,7 @@ import { ReactNode } from 'react'
 import Providers from '@/components/Providers'
 import { DEFAULT_SITE_META } from '@/lib/defaults'
 import { readThrough } from '@/lib/server/store'
+import { getEffectiveSeoConfig, resolveSiteUrl } from '@/lib/server/seo'
 import { ThemeConfig } from '@/types/content'
 import { ensureAccentContrast, ensureTextContrast, themeBackgrounds } from '@/lib/themeContrast'
 import './globals.css'
@@ -22,10 +23,7 @@ export const viewport: Viewport = {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(
-    /\/+$/,
-    '',
-  )
+  const siteUrl = await resolveSiteUrl(await getEffectiveSeoConfig())
 
   let title = DEFAULT_SITE_META.siteTitle
   let description = DEFAULT_SITE_META.siteDescription

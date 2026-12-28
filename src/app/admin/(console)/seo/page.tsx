@@ -231,6 +231,17 @@ export default function AdminSeoPage(): ReactElement {
                     placeholder={baseUrl}
                     className="mt-1"
                   />
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Button size="small" onClick={() => setSeo((s) => ({ ...s, canonicalBaseUrl: '' }))}>
+                      Detect automatically
+                    </Button>
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                      Current saved URL · {baseUrl}
+                    </Typography.Text>
+                  </div>
+                  <Typography.Paragraph type="secondary" style={{ margin: '6px 0 0', fontSize: 12 }}>
+                    Leave blank to use the deployment URL. Saving updates the robots and sitemap outputs.
+                  </Typography.Paragraph>
                 </div>
 
                 <div className="flex flex-wrap gap-6">
