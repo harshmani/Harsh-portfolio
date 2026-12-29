@@ -22,6 +22,11 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
   useOverlayScrollLock(visible)
   const [phase, setPhase] = useState<'loading' | 'drop' | 'reveal'>('loading')
   const [progress, setProgress] = useState(8)
+  const skipIntro = () => {
+    try { sessionStorage.setItem(OPENING_SESSION_KEY, '1') } catch { /* Storage may be unavailable. */ }
+    setProgress(100)
+    setVisible(false)
+  }
 
   useEffect(() => {
     if (pathname !== '/') {
@@ -111,7 +116,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
 
   if (phase === 'drop' || phase === 'reveal') {
     return (
-      <div className={`way-opening way-opening--drop${phase === 'reveal' ? ' way-opening--reveal' : ''}`} aria-hidden="true">
+      <div className={`way-opening way-opening--drop${phase === 'reveal' ? ' way-opening--reveal' : ''}`}>
         <div className="way-opening__grain" />
         <span className="way-opening__final-drop" />
         <span className="way-opening__final-bloom" />
@@ -121,6 +126,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
           <path d="M24 91 C172 74 275 105 401 87 S653 73 972 93" />
           <path d="M70 98 C234 87 338 102 491 91 S731 84 930 100" />
         </svg>
+        <button type="button" className="way-opening__skip" onClick={skipIntro}>Skip intro</button>
       </div>
     )
   }
@@ -146,7 +152,10 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
       <div className="way-opening__title">THE WAY</div>
       <div className="way-opening__subtitle">A Developer&apos;s Journey</div>
       <div className="way-opening__progress">{progress === 100 ? 'Page ready' : 'Preparing the portfolio'} · {progress}%</div>
-      <button type="button" className="way-opening__skip" onClick={() => { try { sessionStorage.setItem(OPENING_SESSION_KEY, '1') } catch { /* Storage may be unavailable. */ } setProgress(100); setVisible(false) }}>
+      <div className="way-opening__progress-track" role="progressbar" aria-label="Portfolio loading" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+        <span style={{ width: `${progress}%` }} />
+      </div>
+      <button type="button" className="way-opening__skip" onClick={skipIntro}>
         Skip intro
       </button>
     </div>

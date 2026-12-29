@@ -3488,3 +3488,66 @@ img.manga-project-detail-image[data-manga-art="true"] {
   .project-compare .compare-fields > div { padding-block: .6rem; }
   .site-mobile-nav { padding-bottom: max(.75rem, env(safe-area-inset-bottom)); }
 }
+
+.skills-physics-board {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: .65rem;
+  min-height: 12rem;
+  padding: .75rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 12%, transparent) .8px, transparent .8px);
+  background-size: 12px 12px;
+}
+.skills-physics-board--active { display: block; padding: 0; min-height: 380px; }
+.skills-physics-badge, .skills-play-control {
+  color: var(--text);
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  font: 600 .85rem/1.4 ui-monospace, monospace;
+}
+.skills-physics-badge {
+  padding: .55rem .85rem;
+  border-radius: 3px;
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--text) 20%, transparent);
+  white-space: nowrap;
+}
+.skills-physics-board--active .skills-physics-badge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  will-change: transform;
+}
+.skills-physics-board--active .skills-physics-badge:active { cursor: grabbing; }
+.skills-physics-badge[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.skills-physics-badge:focus-visible, .skills-play-control:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.skills-play-control { padding: .45rem .7rem; }
+.skills-play-control:disabled { opacity: .6; }
+.skills-playground-page { padding-bottom: max(3rem, env(safe-area-inset-bottom)); }
+.way-opening__progress-track {
+  position: absolute;
+  z-index: 8;
+  left: clamp(1.4rem, 20vw, 25rem);
+  top: calc(35% + clamp(6.2rem, 14vw + 1.4rem, 10.6rem));
+  width: min(17rem, calc(100% - 4rem));
+  height: 3px;
+  background: color-mix(in srgb, var(--text) 20%, transparent);
+  overflow: hidden;
+}
+.way-opening__progress-track span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width .35s ease-out;
+}
+@media (max-width: 767px) {
+  .way-opening__progress-track { left: 1.25rem; top: calc(11% + 6.7rem); width: min(14rem, calc(100% - 2.5rem)); }
+  .skills-physics-badge { font-size: .75rem; padding: .5rem .65rem; }
+}

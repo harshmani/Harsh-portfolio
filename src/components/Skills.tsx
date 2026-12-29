@@ -119,6 +119,9 @@ export default function Skills({
       <div className="walkthrough-stage w-full">
         <div className="mb-5 sm:mb-6">
           <TitleCard className="mb-0" eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
+          <Link href="/skills-playground" className="mt-3 inline-flex items-center gap-2 border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold text-[var(--accent)] hover:border-[var(--accent)]">
+            <Layers size={15} /> Open interactive skills playground ↗
+          </Link>
         </div>
 
         <div data-scroll-bar className="mb-5 min-w-0 max-w-full overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5">
