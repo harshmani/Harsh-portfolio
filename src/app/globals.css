@@ -3531,6 +3531,20 @@ img.manga-project-detail-image[data-manga-art="true"] {
 .skills-play-control { padding: .45rem .7rem; }
 .skills-play-control:disabled { opacity: .6; }
 .skills-playground-page { padding-bottom: max(3rem, env(safe-area-inset-bottom)); }
+.traffic-source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+.traffic-source-badge > span { text-transform: capitalize; }
+.traffic-source-badge strong { font-variant-numeric: tabular-nums; }
 .way-opening__progress-track {
   position: absolute;
   z-index: 8;

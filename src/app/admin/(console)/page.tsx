@@ -296,7 +296,9 @@ export default function AdminDashboardPage(): ReactElement {
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             {(['search', 'referral', 'direct'] as const).map((source) => (
-              <Tag key={source}>{source}: {analytics?.viewSources?.[source] || 0}</Tag>
+              <span key={source} className="traffic-source-badge">
+                <span>{source}</span><strong>{(analytics?.viewSources?.[source] || 0).toLocaleString()}</strong>
+              </span>
             ))}
           </div>
         </div>
