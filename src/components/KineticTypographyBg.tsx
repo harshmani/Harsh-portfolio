@@ -111,6 +111,7 @@ export default function KineticTypographyBg({
   return (
     <div
       aria-hidden="true"
+      data-marquee-paused={reduce || lowFx}
       className={`pointer-events-none absolute inset-0 z-[1] overflow-hidden select-none${calm ? ' kinetic-bg--calm' : ''}`}
       style={{
         maskImage:

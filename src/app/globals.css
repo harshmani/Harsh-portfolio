@@ -2492,12 +2492,23 @@ body:has(.mobile-install-banner) .site-mobile-nav {
   animation-duration: 14s;
 }
 
-@media (max-width: 767px), (pointer: coarse) {
-  .kinetic-bg--calm .animate-marquee,
-  .kinetic-bg--calm .animate-marquee-reverse,
-  .kinetic-bg--calm .kinetic-ribbon-float {
+/* Compact layouts keep the lightweight marquee moving. Respect explicit calm
+   reading and the operating system's reduced-motion preference. */
+[data-marquee-paused="true"] :is(.animate-marquee, .animate-marquee-reverse, .kinetic-ribbon-float) {
+  animation-play-state: paused;
+}
+@media (hover: none), (pointer: coarse) {
+  .kinetic-bg--calm .animate-marquee { animation-duration: 42s, 8s; }
+  .kinetic-bg--calm .animate-marquee-reverse { animation-duration: 46s, 10s; }
+  .kinetic-track:hover :is(.animate-marquee, .animate-marquee-reverse) {
+    animation-play-state: running;
+  }
+  [data-marquee-paused="true"] .kinetic-track:hover :is(.animate-marquee, .animate-marquee-reverse) {
     animation-play-state: paused;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-marquee-paused] :is(.animate-marquee, .animate-marquee-reverse) { animation-play-state: paused; }
 }
 
 .kinetic-watermark-outline {
