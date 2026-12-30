@@ -178,6 +178,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: headInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: `
+          window.addEventListener('keydown', function(e) {
+            if (location.pathname === '/' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !window.__portfolioShortcutsReady) {
+              e.preventDefault();
+              window.__portfolioPaletteRequested = true;
+            }
+          });
+        ` }} />
       </head>
       <body className={`ui-system ${headingFont.variable} ${bodyFont.variable} ${codeFont.variable}`} suppressHydrationWarning>
         <Providers openingEnabled={themeConfig?.openingEnabled !== false}>

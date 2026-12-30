@@ -31,6 +31,15 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
   }
 
   useEffect(() => {
+    if (!visible) return
+    const onShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') skipIntro()
+    }
+    window.addEventListener('keydown', onShortcut)
+    return () => window.removeEventListener('keydown', onShortcut)
+  }, [visible])
+
+  useEffect(() => {
     if (pathname !== '/') {
       setVisible(false)
       return

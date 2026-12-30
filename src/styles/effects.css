@@ -109,19 +109,53 @@
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 36s linear infinite;
+  animation: marquee 14s linear infinite;
   will-change: transform;
 }
 
 .animate-marquee-reverse {
   display: flex;
   width: max-content;
-  animation: marquee-reverse 42s linear infinite;
+  animation: marquee-reverse 19s linear infinite;
   will-change: transform;
 }
 
-[data-marquee-paused="true"] :is(.animate-marquee, .animate-marquee-reverse, .kinetic-ribbon-float) {
+.kinetic-background-track {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+.kinetic-background-track--1 { top: 17%; }
+.kinetic-background-track--2 { top: 49%; }
+.kinetic-background-track--3 { top: 81%; }
+
+.kinetic-background-track .kinetic-track {
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+  font-size: clamp(1.1rem, 3.1vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+}
+
+@media (max-width: 767px) {
+  .kinetic-background-track { opacity: 0.14; }
+  .kinetic-background-track .kinetic-track { font-size: 1.15rem; }
+}
+
+[data-calm-reading="true"] :is(.animate-marquee, .animate-marquee-reverse, .kinetic-ribbon-float) {
   animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-background-track :is(.animate-marquee, .animate-marquee-reverse) {
+    animation: none !important;
+  }
 }
 
 .kinetic-watermark-outline {
@@ -468,6 +502,5 @@
   .anime-filter-chip { transition-duration: 0.01ms !important; }
   .dev-terminal-launch__caret { animation: none; }
   .manga-terminal-shortcut { transition: none; }
-  :is(.animate-marquee, .animate-marquee-reverse, .kinetic-ribbon-float) { animation: none !important; }
-  [data-marquee-paused] :is(.animate-marquee, .animate-marquee-reverse) { animation-play-state: paused; }
+  .kinetic-ribbon-float { animation: none !important; }
 }

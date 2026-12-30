@@ -1,28 +1,34 @@
 'use client'
 
 import { ReactElement, useMemo } from 'react'
-import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import { Profile } from '@/types/content'
 
 interface KineticTypographyBgProps {
   profile?: Profile | null
 }
 
-function MarqueeTrack({
-  items,
-  reverse = false,
-  className = '',
-  emphasizeAccent = true,
-}: {
+interface HeroMarqueeRibbonProps {
   items: string[]
   reverse?: boolean
-  className?: string
   emphasizeAccent?: boolean
-}) {
+  className?: string
+}
+
+export function HeroMarqueeRibbon({
+  items,
+  reverse = false,
+  emphasizeAccent = true,
+  className = '',
+}: HeroMarqueeRibbonProps): ReactElement | null {
   const repeated = useMemo(() => {
-    if (!items.length) return []
-    const base = items.length < 3 ? [...items, ...items, ...items] : items
-    return base
+    const clean = items.map((item) => item.trim()).filter(Boolean)
+    if (!clean.length) return []
+    const out: string[] = []
+    // Repeat items until each loop half comfortably exceeds ultra-wide viewports
+    while (out.length < 8) {
+      out.push(...clean)
+    }
+    return out
   }, [items])
 
   if (!repeated.length) return null
@@ -32,16 +38,16 @@ function MarqueeTrack({
       {repeated.map((label, idx) => (
         <span
           key={`${suffix}-${idx}-${label}`}
-          className={`inline-flex items-center gap-4 ${
+          className={`inline-flex items-center gap-4 whitespace-nowrap ${
             idx % 2 === 0
               ? emphasizeAccent
-                ? 'text-[var(--accent)]'
-                : 'text-[var(--text-secondary)]'
-              : 'text-stroke-primary opacity-85'
+                ? 'text-[var(--accent)] font-bold'
+                : 'text-[var(--text)]'
+              : 'text-[var(--text-secondary)]'
           }`}
         >
           <span>{label}</span>
-          <span className="h-1 w-1 rotate-45 bg-[var(--accent)] opacity-70" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 rotate-45 bg-[var(--accent)] opacity-80" aria-hidden="true" />
         </span>
       ))}
     </div>
@@ -49,10 +55,11 @@ function MarqueeTrack({
 
   return (
     <div
-      className={`kinetic-track w-full overflow-hidden select-none pointer-events-none ${className}`}
+      aria-hidden="true"
+      className={`kinetic-track relative z-10 w-full overflow-hidden select-none pointer-events-none border-[var(--glass-border)] bg-[var(--glass-base)]/85 backdrop-blur-md ${className}`}
       style={{
-        maskImage: 'linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%)',
-        WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%)',
+        maskImage: 'linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%)',
+        WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%)',
       }}
     >
       <div className={reverse ? 'animate-marquee-reverse' : 'animate-marquee'}>
@@ -64,53 +71,32 @@ function MarqueeTrack({
 }
 
 /**
- * Renders the theme-matched Hero drafting grid, ambient ink pools, outline
- * watermarks, vertical archival ribbons, and smooth scrolling marquees.
+ * Renders the theme-matched Hero drafting grid, ambient ink pools, subtle outline
+ * watermarks, and vertical edge ribbons behind the Hero stage.
  */
 export default function KineticTypographyBg({
   profile,
 }: KineticTypographyBgProps): ReactElement {
-  const reduce = useSafeReducedMotion()
   const kinetic = profile?.kineticTypography
 
   const watermarks: string[] = kinetic?.watermarks?.length
     ? kinetic.watermarks
     : ['ARCHITECT', 'SYSTEMS', 'FULLSTACK']
-  const track1: string[] = kinetic?.marqueeTrack1?.length
-    ? kinetic.marqueeTrack1
-    : [
-        '// HARSH MANI SINGH',
-        'FULL-STACK SOFTWARE ENGINEER',
-        '// ERP & HRMS SYSTEMS',
-        'PRODUCTION-GRADE ARCHITECTURE',
-      ]
-  const track2: string[] = kinetic?.marqueeTrack2?.length
-    ? kinetic.marqueeTrack2
-    : [
-        '// REAL-TIME STREAMING',
-        'FFMPEG RTSP PIPELINES',
-        'REACT.JS · REDUX · ASP.NET CORE · NODE.JS',
-        'SQL SERVER · CROSS-PLATFORM SYNC',
-      ]
-  const track3: string[] = kinetic?.marqueeTrack3?.length
-    ? kinetic.marqueeTrack3
-    : [
-        'MODULAR DISTRIBUTED DESIGN',
-        'SUB-SECOND LATENCY',
-        'AUTOMATED PAYROLL & ESS',
-        'LAYERED PAPER & INK DESIGN SYSTEM',
-      ]
   const ribbonLeft: string[] = kinetic?.ribbonLeft?.length
     ? kinetic.ribbonLeft
     : ['// REAL-TIME SYSTEMS', 'RTSP & FFMPEG', 'DELHI · INDIA']
   const ribbonRight: string[] = kinetic?.ribbonRight?.length
     ? kinetic.ribbonRight
     : ['// FULL-STACK DEV', 'DISTRIBUTED SYSTEMS', 'EST. 2024']
+  const tracks = [
+    kinetic?.marqueeTrack1 ?? ['// HARSH MANI SINGH', 'FULL-STACK SOFTWARE ENGINEER', 'ERP & HRMS SYSTEMS'],
+    kinetic?.marqueeTrack2 ?? ['// REAL-TIME STREAMING', 'REACT · ASP.NET · NODE.JS', 'SQL SERVER'],
+    kinetic?.marqueeTrack3 ?? ['MODULAR DISTRIBUTED DESIGN', 'SUB-SECOND LATENCY'],
+  ]
 
   return (
     <div
       aria-hidden="true"
-      data-marquee-paused={reduce ? 'true' : 'false'}
       className="pointer-events-none absolute inset-0 z-[2] overflow-hidden select-none"
     >
       {/* Subtle preset-aligned paper/drafting grid */}
@@ -134,30 +120,32 @@ export default function KineticTypographyBg({
         style={{ background: 'radial-gradient(circle, var(--wash-b) 0%, transparent 70%)' }}
       />
 
+      {/* Admin-managed tracks are decorative background layers, never layout rows. */}
+      {tracks.map((items, index) => (
+        <div
+          key={index}
+          className={`kinetic-background-track kinetic-background-track--${index + 1}`}
+        >
+          <HeroMarqueeRibbon
+            items={items}
+            reverse={index === 1}
+            emphasizeAccent={false}
+            className="font-mono uppercase"
+          />
+        </div>
+      ))}
+
       {/* Subtle architectural outline watermarks */}
       {watermarks[0] && (
-        <div className="hidden md:block absolute top-14 -left-8 font-display text-[11vw] font-semibold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.28]">
+        <div className="hidden md:block absolute top-16 -left-8 font-display text-[11vw] font-semibold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.24]">
           {watermarks[0]}
         </div>
       )}
       {watermarks[1] && (
-        <div className="hidden md:block absolute top-[44%] -right-12 font-display text-[12vw] font-semibold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.22]">
+        <div className="hidden md:block absolute top-[44%] -right-12 font-display text-[12vw] font-semibold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.2]">
           {watermarks[1]}
         </div>
       )}
-
-      {/* Scrolling Marquee Tracks */}
-      <div className="absolute inset-x-0 top-14 sm:top-16 opacity-[0.26] font-mono text-xs sm:text-sm font-semibold uppercase tracking-[0.2em]">
-        <MarqueeTrack items={track1} />
-      </div>
-
-      <div className="hidden sm:block absolute top-[54%] -left-[12%] w-[124%] -rotate-1 opacity-[0.18] font-display italic text-2xl sm:text-3xl font-semibold uppercase tracking-[0.14em]">
-        <MarqueeTrack items={track2} reverse emphasizeAccent={false} />
-      </div>
-
-      <div className="absolute inset-x-0 bottom-3 sm:bottom-4 border-y border-[var(--line)] bg-[var(--glass-base)]/60 py-1.5 backdrop-blur-sm opacity-90 font-mono text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em]">
-        <MarqueeTrack items={track3} />
-      </div>
 
       {/* Desktop vertical margin ribbons */}
       {ribbonLeft.length > 0 && (

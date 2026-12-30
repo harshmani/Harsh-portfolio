@@ -57,8 +57,8 @@ export default function NoteReaderClient({
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SubpageHeader
-        backHref="/notes"
-        backLabel="All Notes"
+        backHref={note.category === 'changelog' ? '/changelog' : '/notes'}
+        backLabel={note.category === 'changelog' ? 'Changelog' : 'All Notes'}
         secondaryLink={{ href: '/', label: 'Portfolio' }}
         maxWidthClass="max-w-4xl"
         progress={progress}
@@ -79,7 +79,7 @@ export default function NoteReaderClient({
         <article className="ui-panel framer-card-3d p-6 sm:p-10">
           <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[var(--muted)] mb-3">
             <span className="inline-flex items-center gap-1 text-[var(--accent)] font-bold">
-              <BookOpen size={12} /> ENGINEERING NOTE
+              <BookOpen size={12} /> {note.category === 'changelog' ? 'PORTFOLIO UPDATE' : 'ENGINEERING NOTE'}
             </span>
             <span>·</span>
             <span>{note.publishedAt}</span>

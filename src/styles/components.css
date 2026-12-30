@@ -986,6 +986,16 @@ img[data-manga-art="true"] {
 }
 
 /* Skills Playground & Ink Seal */
+.skills-playground-layout { display: flex; flex-direction: column; }
+.skills-playground-layout .skills-physics-board { order: 2; }
+.skills-playground-layout .skills-selection { order: 1; margin-bottom: 1rem; }
+.skill-logo {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+}
+.skill-logo svg { display: block; }
 .skill-seal-row { display: flex; align-items: center; justify-content: center; gap: 0.5rem; color: var(--text-secondary); font: 500 0.7rem ui-monospace, monospace; }
 .ink-seal-3d { width: 56px; height: 56px; flex: 0 0 56px; display: grid; place-items: center; }
 .ink-seal-fallback { border: 1px solid var(--accent); color: var(--accent); padding: 0.2rem 0.4rem; font-size: 1.25rem; }
@@ -1034,9 +1044,17 @@ img[data-manga-art="true"] {
   white-space: nowrap;
 }
 
-.skills-physics-badge > span:last-child {
+.skills-physics-badge__label {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.skills-physics-badge .skill-logo {
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, currentColor 9%, transparent);
 }
 
 .skills-physics-badge:hover {

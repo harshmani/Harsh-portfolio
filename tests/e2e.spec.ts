@@ -285,6 +285,10 @@ test.describe('Responsive Layout, Resume, Case Study & Novel Flows', () => {
     await expect(marqueeEl).toBeVisible()
     const marqueeAnim = await marqueeEl.evaluate((el) => getComputedStyle(el).animationName)
     expect(marqueeAnim).toContain('marquee')
+    const x1 = await marqueeEl.evaluate((el) => el.getBoundingClientRect().left)
+    await page.waitForTimeout(220)
+    const x2 = await marqueeEl.evaluate((el) => el.getBoundingClientRect().left)
+    expect(Math.abs(x2 - x1)).toBeGreaterThan(2)
 
     await page.getByRole('button', { name: /Moss/i }).click()
     await expect
