@@ -1,0 +1,232 @@
+/* ============================================================================
+   BASE DOCUMENT, ACCESSIBILITY & TYPOGRAPHY FOUNDATION
+   ============================================================================ */
+html {
+  --header-h: 3.45rem;
+  /* Lenis owns animated scrolling; native smooth scroll can conflict with GSAP refreshes. */
+  scroll-behavior: auto;
+  scroll-padding-top: calc(var(--header-h) + 0.5rem);
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (min-width: 640px) {
+  html {
+    --header-h: 3.85rem;
+  }
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+html.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+section[id],
+#hero,
+#about,
+#achievements,
+#skills,
+#learning,
+#experience,
+#projects,
+#notes,
+#anime,
+#novels,
+#contact {
+  scroll-margin-top: calc(var(--header-h) + 0.5rem);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--scale-body);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Layered ambient illumination: soft warm-and-accent wash behind frosted vellum layers */
+.ambient-light-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(72px);
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
+  animation: ambient-light-drift 26s ease-in-out infinite alternate;
+}
+
+.ambient-light-orb--primary {
+  top: -12%;
+  left: -8%;
+  width: clamp(24rem, 48vw, 46rem);
+  height: clamp(24rem, 48vw, 46rem);
+  background: radial-gradient(circle, var(--ambient-a) 0%, transparent 70%);
+}
+
+.ambient-light-orb--secondary {
+  bottom: -14%;
+  right: -10%;
+  width: clamp(22rem, 44vw, 42rem);
+  height: clamp(22rem, 44vw, 42rem);
+  background: radial-gradient(circle, var(--ambient-b) 0%, transparent 70%);
+  animation-delay: -11s;
+  animation-direction: alternate-reverse;
+}
+
+html[data-ambient-motion="off"] .ambient-light-orb,
+html[data-calm-reading="true"] .ambient-light-orb {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-light-orb {
+    animation: none;
+  }
+}
+
+@keyframes ambient-light-drift {
+  from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  to { transform: translate3d(2%, 1.5%, 0) scale(1.06); }
+}
+
+/* Architectural paper grid & theme-adaptive grain */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  opacity: 0.3;
+  pointer-events: none;
+  background-image: var(--paper-grid-bg);
+  background-size: var(--paper-grid-size);
+  mask-image: linear-gradient(#000, transparent 84%);
+}
+
+/* Optional aurora / wash overlay controlled via data-aurora */
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 65% 45% at 50% 0%, var(--aurora-glow), transparent 72%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+html[data-aurora="on"] body::after {
+  opacity: 0.85;
+  animation: ink-wash-breathe 18s ease-in-out infinite alternate;
+}
+
+html[data-aurora="off"] body::after {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes ink-wash-breathe {
+  0% { transform: translate3d(-0.4%, 0.2%, 0) scale(1.01); }
+  50% { transform: translate3d(0.5%, -0.35%, 0) scale(1.045); }
+  100% { transform: translate3d(-0.2%, 0.45%, 0) scale(1.025); }
+}
+
+img,
+picture,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  touch-action: manipulation;
+}
+
+a,
+a:visited {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: var(--ui-focus);
+  outline-offset: 3px;
+}
+
+input,
+textarea,
+select {
+  color: var(--text);
+  background: var(--bg-elevated);
+  border-color: var(--line);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.025em;
+  font-kerning: normal;
+  text-wrap: balance;
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+p, li {
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  body::after {
+    animation: none !important;
+  }
+}

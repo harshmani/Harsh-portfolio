@@ -1,0 +1,888 @@
+/* ============================================================================
+   HERO ETCHING STAGE, PORTRAIT PLATE & 2-TIER ACTION HIERARCHY
+   ============================================================================ */
+.hero-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(20rem, 48vh, 27rem);
+}
+
+.manga-ronin-hero {
+  min-height: calc(100svh - var(--header-h));
+  margin-block: 0;
+  padding-block: 0;
+  isolation: isolate;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.hero-folio-corner {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.hero-folio-corner--tl {
+  top: clamp(0.75rem, 2vw, 1.4rem);
+  left: clamp(0.75rem, 2vw, 1.4rem);
+  border-top: 1px solid var(--accent);
+  border-left: 1px solid var(--line-glow);
+}
+
+.hero-folio-corner--br {
+  bottom: clamp(0.75rem, 2vw, 1.4rem);
+  right: clamp(0.75rem, 2vw, 1.4rem);
+  border-bottom: 1px solid var(--accent);
+  border-right: 1px solid var(--line-glow);
+}
+
+@supports (height: 100dvh) {
+  .manga-ronin-hero {
+    min-height: calc(100dvh - var(--header-h));
+  }
+  .hero-content-stage {
+    min-height: calc(100dvh - var(--header-h));
+  }
+}
+
+.hero-ronin-art {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.9;
+  transform-origin: center;
+  will-change: transform, clip-path;
+  animation: ronin-art-breathe 7s ease-in-out infinite;
+}
+
+@keyframes ronin-art-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.012); }
+}
+
+.hero-ronin-art::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--bg) 95%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 86%, transparent) 28%,
+      color-mix(in srgb, var(--bg) 62%, transparent) 46%,
+      color-mix(in srgb, var(--bg) 22%, transparent) 68%,
+      color-mix(in srgb, var(--bg) 6%, transparent) 86%,
+      transparent 100%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--bg) 42%, transparent) 0%,
+      transparent 20% 78%,
+      color-mix(in srgb, var(--bg) 52%, transparent) 100%);
+}
+
+.hero-ronin-art__picture,
+.way-opening__art-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.hero-ronin-art__image {
+  object-fit: cover;
+  object-position: center 52%;
+  opacity: 0.78;
+  filter: grayscale(1) contrast(1.08);
+  mix-blend-mode: multiply;
+}
+
+[data-theme="night"] .manga-ronin-hero .hero-ronin-art__image,
+[data-theme="night"] .hero-ronin-art__image {
+  opacity: 0.68;
+  filter: grayscale(1) invert(1) contrast(1.1) brightness(0.94);
+  mix-blend-mode: screen;
+}
+
+.hero-ronin-art__waterline {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--manga-ink) 42%, transparent) 52%, transparent);
+  opacity: 0.4;
+  transform-origin: center;
+  animation: hero-waterline-breathe 7s ease-in-out infinite;
+}
+
+@keyframes hero-waterline-breathe {
+  0%, 100% { transform: scaleX(0.72); opacity: 0.2; }
+  50% { transform: scaleX(1); opacity: 0.48; }
+}
+
+.hero-ink-mist {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 25% 75%, color-mix(in srgb, var(--washi, #f1ebdd) 24%, transparent), transparent 55%);
+  opacity: 0.7;
+  animation: ink-mist-drift 24s ease-in-out infinite alternate;
+}
+
+[data-theme="night"] .hero-ink-mist {
+  opacity: 0.22;
+}
+
+@keyframes ink-mist-drift {
+  from { transform: translate3d(-2%, 0, 0); }
+  to { transform: translate3d(2%, -1%, 0); }
+}
+
+.hero-content-stage {
+  min-height: calc(100svh - var(--header-h));
+  align-content: center;
+}
+
+.hero-copy-column {
+  position: relative;
+}
+
+.manga-ronin-hero .hero-copy-column {
+  z-index: 2;
+}
+
+.manga-ronin-hero .hero-name {
+  max-width: 100%;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: var(--scale-display);
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  line-height: 0.94;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+
+.manga-ronin-hero .hero-role {
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1.9vw, 1.55rem);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.hero-role-rule {
+  height: 2px;
+  width: 2.25rem;
+}
+
+.hero-status {
+  border-left: 2px solid var(--accent);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+[data-theme="night"] .manga-ronin-hero .hero-status {
+  border-color: var(--accent);
+}
+
+.manga-ronin-hero .hero-status .animate-ping {
+  animation-duration: 2.8s;
+}
+
+.hero-intro {
+  max-width: 44ch;
+  color: var(--text-secondary);
+  font-size: clamp(0.96rem, 1.18vw, 1.08rem);
+  line-height: 1.7;
+}
+
+.hero-bio-line {
+  max-width: 58ch;
+  margin: 0.6rem 0 0;
+  padding-left: 0.8rem;
+  border-left: 1px solid var(--accent);
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.hero-metrics {
+  gap: var(--space-2);
+}
+
+.hero-metric {
+  position: relative;
+  border: 1px solid var(--glass-border);
+  border-top: 2px solid var(--manga-panel-line);
+  border-radius: var(--ui-radius);
+  background: var(--glass-elevated);
+  padding: var(--space-2);
+  backdrop-filter: blur(14px) saturate(115%);
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  box-shadow: var(--glass-edge);
+  transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.hero-metric::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 1.5rem;
+  height: 2px;
+  background: var(--accent);
+}
+
+.hero-metric:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--manga-panel-shadow) 45%, transparent);
+}
+
+.hero-metric > p:first-child {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.7vw, 2.05rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hero-metric > p:last-child {
+  margin-top: 0.42rem;
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.13em;
+}
+
+/* Harmonized Hero Actions: Primary CTAs + Compact Developer Utility Strip */
+.hero-actions-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: 100%;
+}
+
+.hero-actions__primary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hero-actions__utility {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.hero-utility-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.1rem;
+  padding: 0.32rem 0.68rem;
+  border: 1px solid var(--line);
+  border-radius: var(--ui-radius);
+  background: color-mix(in srgb, var(--surface-glass) 78%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.hero-utility-link:hover,
+.hero-utility-link:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg-elevated);
+  transform: translateY(-1px);
+}
+
+/* Night-mode secondary buttons stay cohesive with dark paper instead of bright white boxes */
+[data-theme="night"] .manga-ronin-hero .framer-btn-secondary {
+  color: var(--night-ink);
+  background: var(--surface-glass);
+  border-color: var(--line-glow);
+}
+
+[data-theme="night"] .manga-ronin-hero .framer-btn-secondary:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+[data-theme="night"] .manga-ronin-hero .dev-terminal-launch__user {
+  color: var(--muted);
+}
+
+[data-theme="night"] .manga-ronin-hero .scroll-cue--inline {
+  color: var(--night-ink);
+  background: var(--surface-glass);
+  border-color: var(--line-glow);
+}
+
+.manga-ronin-hero .developer-signature {
+  margin-top: 0.85rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.035em;
+}
+
+.developer-signature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.28rem;
+  max-width: min(100%, 38rem);
+  margin-top: 0.85rem;
+  padding: 0.48rem 0.68rem;
+  border-left: 2px solid var(--manga-ink);
+  border-radius: 0 var(--ui-radius) var(--ui-radius) 0;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font: 500 0.64rem/1.55 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.developer-signature__keyword { color: var(--secondary); font-weight: 700; }
+.developer-signature__variable { color: var(--text); }
+.developer-signature__operator { color: var(--muted); }
+.developer-signature__string { color: var(--accent); }
+.developer-signature__comment { color: var(--muted); }
+
+.dev-terminal-launch {
+  gap: 0.38rem;
+  padding-inline: 0.75rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+}
+
+.dev-terminal-launch__prompt {
+  white-space: nowrap;
+  font-size: 0.68rem;
+}
+
+.dev-terminal-launch__user {
+  color: var(--muted);
+}
+
+.dev-terminal-launch__caret {
+  display: inline-block;
+  margin-left: 0.08rem;
+  color: var(--accent);
+  animation: dev-terminal-caret 1.05s steps(2, start) infinite;
+}
+
+@keyframes dev-terminal-caret {
+  to { visibility: hidden; }
+}
+
+.manga-ronin-hero .hero-socials > span {
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding-left: 0.6rem;
+}
+
+.hero-social-link {
+  border-radius: 0;
+  color: var(--text-secondary);
+}
+
+.hero-social-link:hover,
+.hero-social-link:focus-visible {
+  color: var(--accent);
+}
+
+.hero-kanji {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: clamp(0.75rem, 1.4vw, 1.4rem);
+  color: var(--muted);
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: 1rem;
+  letter-spacing: 0.35em;
+  opacity: 0.72;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.manga-hero-chapter {
+  position: absolute;
+  z-index: 12;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: clamp(1rem, 4vw, 3rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.52rem;
+  border: 1px solid var(--manga-panel-line);
+  border-radius: var(--ui-radius);
+  background: var(--surface-glass);
+  color: var(--text-secondary);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--manga-panel-shadow) 65%, transparent);
+}
+
+.manga-hero-chapter span:first-child {
+  padding: 0.08rem 0.28rem;
+  border-radius: var(--ui-radius-sm);
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.manga-hero-chapter span:last-child {
+  font-family: "Noto Serif JP", var(--font-serif);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+}
+
+/* Portrait Etching Plate */
+.hero-stage__backdrop { display: none; }
+.hero-portrait-aura { display: none; }
+
+.hero-portrait-container {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 23rem;
+}
+
+.manga-ronin-hero .anime-portrait-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 72%, transparent);
+  border-radius: var(--ui-radius);
+  background: var(--bg-elevated);
+  box-shadow: 7px 7px 0 color-mix(in srgb, var(--ink) 16%, transparent), var(--shadow);
+  transform-style: preserve-3d;
+}
+
+[data-theme="night"] .manga-ronin-hero .anime-portrait-frame {
+  border-color: color-mix(in srgb, var(--night-ink) 64%, transparent);
+  box-shadow: 7px 7px 0 color-mix(in srgb, var(--night-ink) 12%, transparent), var(--shadow);
+}
+
+.anime-portrait-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--portrait-vignette);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.manga-ronin-hero .anime-portrait-frame::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0.7rem;
+  width: 2px;
+  height: 2.2rem;
+  background: var(--accent);
+  z-index: 3;
+}
+
+.anime-portrait-img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 4.8;
+  object-fit: cover;
+  object-position: center 20%;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.6s ease;
+  filter: contrast(1.06) saturate(0.94);
+}
+
+.anime-portrait-frame:hover .anime-portrait-img {
+  transform: scale(1.04);
+}
+
+.anime-portrait-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1.25rem;
+  z-index: 3;
+  background: linear-gradient(180deg, transparent, rgba(11, 11, 10, 0.86));
+}
+
+.floating-hud-tag {
+  position: absolute;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.68rem;
+  border-radius: var(--ui-radius);
+  background: var(--bg-elevated);
+  border: 1px solid var(--manga-panel-line);
+  border-left: 3px solid var(--accent);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--manga-panel-shadow) 65%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text);
+  white-space: nowrap;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hero-portrait-seal {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--ui-radius-sm);
+  background: color-mix(in srgb, var(--sumi) 62%, transparent);
+  color: var(--accent);
+  font: 700 1rem/1 "Noto Serif JP", var(--font-serif);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--sumi) 70%, transparent);
+  backdrop-filter: blur(6px);
+  transform: rotate(-3deg);
+}
+
+.floating-hud-tag--top {
+  animation: hud-float-a 5.5s ease-in-out infinite;
+}
+
+.floating-hud-tag--bottom {
+  animation: hud-float-b 6.4s ease-in-out infinite;
+}
+
+@keyframes hud-float-a {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes hud-float-b {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(5px); }
+}
+
+/* Ink Scroll Cue */
+.scroll-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  text-decoration: none;
+  color: var(--muted);
+  transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.scroll-cue:hover {
+  color: var(--accent);
+  transform: translateY(2px);
+}
+
+.scroll-cue--inline {
+  flex-direction: row;
+  gap: 0.55rem;
+  align-self: flex-start;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--line-glow);
+  border-radius: var(--ui-radius-pill);
+  background: var(--surface-glass);
+  box-shadow: var(--shadow);
+}
+
+.scroll-cue--inline:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.scroll-cue__mouse {
+  display: flex;
+  width: 18px;
+  height: 26px;
+  justify-content: center;
+  padding-top: 4px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+}
+
+.scroll-cue__dot {
+  width: 3px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: scroll-dot 1.6s ease-in-out infinite;
+}
+
+.scroll-cue__label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@keyframes scroll-dot {
+  0%, 100% { transform: translateY(0); opacity: 0.2; }
+  50% { transform: translateY(9px); opacity: 1; }
+}
+
+/* Hero Atmospheric Layers */
+.cosmic-three-accent {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.88;
+}
+
+.hero-fog-layer {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.42;
+  animation: hero-fog-drift 32s ease-in-out infinite alternate;
+}
+
+.hero-fog-layer--far {
+  opacity: 0.25;
+  animation-duration: 46s;
+  animation-direction: alternate-reverse;
+}
+
+.hero-fog-layer--near {
+  opacity: 0.34;
+  animation-duration: 29s;
+  animation-delay: -9s;
+}
+
+@keyframes hero-fog-drift {
+  from { transform: translateX(-2.5%); }
+  to { transform: translateX(3.5%); }
+}
+
+.hero-ink-particles {
+  position: absolute;
+  z-index: 2;
+  inset: 8% 4%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-ink-particles span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--manga-ink);
+  opacity: 0;
+  animation: hero-particle-drift 12s ease-in-out infinite;
+}
+
+.hero-ink-particles span:nth-child(1) { left: 16%; top: 48%; animation-delay: -2s; }
+.hero-ink-particles span:nth-child(2) { left: 39%; top: 26%; animation-delay: -7s; transform: scale(0.7); }
+.hero-ink-particles span:nth-child(3) { left: 63%; top: 66%; animation-delay: -4s; transform: scale(1.25); }
+.hero-ink-particles span:nth-child(4) { left: 79%; top: 35%; animation-delay: -9s; transform: scale(0.8); }
+.hero-ink-particles span:nth-child(5) { left: 91%; top: 58%; animation-delay: -5s; transform: scale(0.65); }
+
+@keyframes hero-particle-drift {
+  0%, 100% { opacity: 0; translate: 0 8px; }
+  40%, 64% { opacity: 0.22; }
+  70% { opacity: 0.1; translate: 5px -14px; }
+}
+
+/* ============================================================================
+   HERO RESPONSIVE BREAKPOINTS
+   ============================================================================ */
+@media (min-width: 1024px) {
+  .hero-content-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    align-items: center;
+    padding-block: clamp(1rem, 2.5vh, 2rem);
+  }
+  .hero-copy-column {
+    width: 100%;
+    margin-left: 0;
+  }
+  .hero-stage[data-hero-depth="portrait"] {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    opacity: 1;
+    z-index: 20;
+    justify-self: end;
+  }
+  .hero-portrait-container {
+    width: 100%;
+    max-width: min(100%, 26rem) !important;
+  }
+  .anime-portrait-overlay {
+    padding: 0.7rem 0.85rem;
+  }
+  .anime-portrait-overlay p:last-child {
+    font-size: 0.62rem;
+    line-height: 1.35;
+  }
+  .hero-ronin-art {
+    opacity: 1;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 900px) {
+  .hero-content-stage { gap: 1.25rem; }
+  .hero-portrait-container { max-width: min(100%, 22rem) !important; }
+  .manga-ronin-hero .hero-intro { margin-top: 0.75rem; }
+  .manga-ronin-hero .developer-signature { margin-top: 0.5rem; }
+  .manga-ronin-hero .hero-metrics { margin-top: 0.75rem; }
+  .manga-ronin-hero .hero-content-stage [data-hero-enter].mt-4,
+  .manga-ronin-hero .hero-content-stage [data-hero-enter].mt-5 { margin-top: 0.75rem; }
+  .manga-ronin-hero .scroll-cue--inline { margin-top: 0.5rem; }
+}
+
+@media (max-width: 1023px) {
+  .manga-ronin-hero .hero-name {
+    max-width: 100%;
+    font-size: clamp(2.25rem, 5.5vw, 3.65rem);
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+  .manga-ronin-hero .hero-copy-column { order: 1; }
+  .hero-stage[data-hero-depth="portrait"] {
+    order: 0;
+    min-height: 0;
+    padding-block: 0.5rem 0;
+  }
+  .hero-ronin-art { opacity: 0.42; }
+  .hero-ronin-art__image {
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  .hero-ronin-art::before {
+    background: linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 38%, color-mix(in srgb, var(--bg) 20%, transparent) 72%, transparent 100%);
+  }
+  [data-theme="night"] .hero-ronin-art__image { opacity: 0.6; }
+}
+
+@media (max-width: 767px) {
+  .manga-ronin-hero {
+    min-height: calc(100svh - var(--header-h));
+    justify-content: flex-start;
+  }
+  .hero-content-stage {
+    min-height: 0;
+    align-content: start;
+    padding-block: clamp(1rem, 3.5svh, 2rem);
+    gap: 0.75rem;
+  }
+  .manga-ronin-hero .hero-name {
+    max-width: 100%;
+    font-size: clamp(2.2rem, 8.5vw, 3.1rem);
+  }
+  .hero-stage[data-hero-depth="portrait"] { padding-top: 0; }
+  .hero-portrait-container { max-width: min(100%, 15.5rem) !important; }
+  .manga-ronin-hero .anime-portrait-img { object-position: center 12%; }
+  .manga-ronin-hero .hero-socials { row-gap: 0.25rem; }
+  .hero-kanji { display: none; }
+  .hero-ronin-art {
+    inset: auto 0 0;
+    height: 48svh;
+    opacity: 0.58;
+    animation: none;
+  }
+  .hero-ronin-art__image {
+    object-fit: cover;
+    object-position: center top;
+  }
+  .hero-ronin-art::before {
+    background: linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 58%, transparent) 18%, transparent 56%);
+  }
+  [data-theme="night"] .hero-ronin-art__image { opacity: 0.5; }
+  .manga-ronin-hero .hero-actions__primary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    width: 100%;
+    max-width: 32rem;
+  }
+  .manga-ronin-hero .hero-actions__primary > .inline-block,
+  .manga-ronin-hero .hero-actions__primary > div,
+  .manga-ronin-hero .hero-actions__primary > div > :is(button, a, .inline-block) {
+    width: 100%;
+  }
+  .manga-ronin-hero .hero-actions__primary > :last-child {
+    grid-column: 1 / -1;
+  }
+  .manga-ronin-hero .hero-actions__primary :is(.framer-btn-primary, .framer-btn-secondary) {
+    min-height: 44px;
+    width: 100%;
+    padding: 0.65rem 0.55rem;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    white-space: normal;
+    text-align: center;
+    isolation: isolate;
+  }
+  .manga-ronin-hero .hero-actions__primary :is(.framer-btn-primary, .framer-btn-secondary)::before {
+    pointer-events: none;
+    z-index: -1;
+  }
+}
+
+@supports (height: 100dvh) {
+  @media (max-width: 767px) {
+    .manga-ronin-hero { min-height: calc(100dvh - var(--header-h)); }
+  }
+}
+
+@media (max-width: 640px) {
+  .manga-ronin-hero .hero-name {
+    overflow-wrap: normal;
+    word-break: normal;
+    text-wrap: balance;
+    letter-spacing: 0.035em;
+  }
+  .manga-ronin-hero .hero-copy-column { min-width: 0; }
+  .hero-stage {
+    min-height: auto;
+    padding: 0.75rem 0 0.25rem;
+  }
+  .anime-portrait-overlay { padding: 0.85rem; }
+  .floating-hud-tag { padding: 0.3rem 0.55rem; font-size: 0.62rem; }
+}
+
+@media (max-width: 480px) {
+  .dev-terminal-launch__user { display: none; }
+}
+
+@media (max-width: 380px) {
+  .manga-hero-chapter {
+    right: 0.8rem;
+    font-size: 0.5rem;
+    gap: 0.3rem;
+  }
+}

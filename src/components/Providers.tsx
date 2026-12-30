@@ -6,11 +6,18 @@ import { usePathname } from 'next/navigation'
 import { Provider } from 'react-redux'
 import { SiteToastProvider } from '@/components/SiteToast'
 import { hydrateAuth } from '@/store/features/authSlice'
-import { applyFxDefaults, hydrateTheme, setThemeSchedule } from '@/store/features/themeSlice'
+import {
+  applyFxDefaults,
+  hydrateTheme,
+  setDefaultPreset,
+  setDefaultTypeStyle,
+  setThemeSchedule,
+} from '@/store/features/themeSlice'
 import { fetchContent } from '@/store/features/contentSlice'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { store } from '@/store/store'
 import { ensureAccentContrast, ensureTextContrast, themeBackgrounds } from '@/lib/themeContrast'
+import { isThemePresetId, isTypographyStyleId } from '@/lib/themePresets'
 import LenisSmoothScroll from '@/components/LenisSmoothScroll'
 import SiteMusicPlayer from '@/components/SiteMusicPlayer'
 import SiteOpeningLoader from '@/components/SiteOpeningLoader'
@@ -38,11 +45,24 @@ function isCustomHex(hex?: string): hex is string {
   return Boolean(hex && typeof hex === 'string' && hex.startsWith('#') && !DEFAULT_PALETTE_HEX.has(hex.trim().toLowerCase()))
 }
 
+function clearInlineThemeVars(root: HTMLElement) {
+  const vars = [
+    '--aurora-glow', '--cursor-color', '--cursor-hover-color', '--accent', '--accent-soft',
+    '--accent-glow', '--secondary', '--secondary-soft', '--tertiary', '--tertiary-soft',
+    '--washi', '--washi-aged', '--paper-white', '--sumi', '--ink', '--ink-wet', '--ink-smoke',
+    '--mist', '--mist-light', '--night-ink', '--shu', '--shu-deep', '--shu-glow', '--gold',
+  ]
+  vars.forEach((v) => root.style.removeProperty(v))
+}
+
 function ThemeConfigBridge({ children, openingEnabled }: { children: ReactNode; openingEnabled: boolean }) {
   const dispatch = useAppDispatch()
   const profile = useAppSelector((s) => s.content.profile)
   const contentStatus = useAppSelector((s) => s.content.status)
   const mode = useAppSelector((s) => s.theme.mode)
+  const preset = useAppSelector((s) => s.theme.preset)
+  const isPresetOverride = useAppSelector((s) => s.theme.isPresetOverride)
+  const typeStyle = useAppSelector((s) => s.theme.typeStyle)
   const lowFx = useAppSelector((s) => s.theme.lowFx)
   const themeConfig = profile?.themeConfig
   const pathname = usePathname()
@@ -58,6 +78,12 @@ function ThemeConfigBridge({ children, openingEnabled }: { children: ReactNode; 
 
   useEffect(() => {
     if (!themeConfig) return
+    if (isThemePresetId(themeConfig.themePreset)) {
+      dispatch(setDefaultPreset(themeConfig.themePreset))
+    }
+    if (isTypographyStyleId(themeConfig.typographyStyle)) {
+      dispatch(setDefaultTypeStyle(themeConfig.typographyStyle))
+    }
     if (
       themeConfig.nightStartHour !== undefined ||
       themeConfig.nightEndHour !== undefined
@@ -77,6 +103,8 @@ function ThemeConfigBridge({ children, openingEnabled }: { children: ReactNode; 
     )
   }, [
     themeConfig,
+    themeConfig?.themePreset,
+    themeConfig?.typographyStyle,
     themeConfig?.nightStartHour,
     themeConfig?.nightEndHour,
     themeConfig?.defaultLowFx,
@@ -85,41 +113,19 @@ function ThemeConfigBridge({ children, openingEnabled }: { children: ReactNode; 
   ])
 
   useEffect(() => {
-    if (!themeConfig) return
     const root = document.documentElement
-    root.setAttribute('data-type-style', themeConfig.typographyStyle || 'editorial')
-    root.setAttribute('data-visual-theme', themeConfig.themePreset || 'sumi-e')
-    root.setAttribute('data-aurora', themeConfig.enableAurora === false ? 'off' : 'on')
-    root.setAttribute('data-ambient-motion', themeConfig.enableAmbientMotion === false ? 'off' : 'on')
-
-    const clearInlineThemeVars = () => {
-      root.style.removeProperty('--aurora-glow')
-      root.style.removeProperty('--cursor-color')
-      root.style.removeProperty('--cursor-hover-color')
-      root.style.removeProperty('--accent')
-      root.style.removeProperty('--accent-soft')
-      root.style.removeProperty('--accent-glow')
-      root.style.removeProperty('--secondary')
-      root.style.removeProperty('--secondary-soft')
-      root.style.removeProperty('--tertiary')
-      root.style.removeProperty('--tertiary-soft')
-      root.style.removeProperty('--washi')
-      root.style.removeProperty('--washi-aged')
-      root.style.removeProperty('--paper-white')
-      root.style.removeProperty('--sumi')
-      root.style.removeProperty('--ink')
-      root.style.removeProperty('--ink-wet')
-      root.style.removeProperty('--ink-smoke')
-      root.style.removeProperty('--mist')
-      root.style.removeProperty('--mist-light')
-      root.style.removeProperty('--night-ink')
-      root.style.removeProperty('--shu')
-      root.style.removeProperty('--shu-deep')
-      root.style.removeProperty('--shu-glow')
-      root.style.removeProperty('--gold')
+    root.setAttribute('data-type-style', typeStyle || themeConfig?.typographyStyle || 'editorial')
+    root.setAttribute('data-visual-theme', preset || themeConfig?.themePreset || 'sumi-e')
+    if (themeConfig) {
+      root.setAttribute('data-aurora', themeConfig.enableAurora === false ? 'off' : 'on')
+      root.setAttribute('data-ambient-motion', themeConfig.enableAmbientMotion === false ? 'off' : 'on')
     }
 
-    clearInlineThemeVars()
+    clearInlineThemeVars(root)
+
+    // When a visitor explicitly chooses a theme preset, let the preset's CSS token layer
+    // control all surfaces, inks, accents, and textures cleanly without admin inline overrides.
+    if (isPresetOverride || !themeConfig) return
 
     const lightBackgrounds = themeBackgrounds('daybreak', themeConfig)
     const darkBackgrounds = themeBackgrounds('night', themeConfig)
@@ -166,13 +172,12 @@ function ThemeConfigBridge({ children, openingEnabled }: { children: ReactNode; 
     if (isCustomHex(themeConfig.cursorColor)) root.style.setProperty('--cursor-color', themeConfig.cursorColor)
     if (isCustomHex(themeConfig.cursorHoverColor)) root.style.setProperty('--cursor-hover-color', themeConfig.cursorHoverColor)
 
-    // Dark paper mode preserves luminous white ink; custom ink accents only apply on white paper.
     if (mode !== 'daybreak') return
 
     if (isCustomHex(themeConfig.auroraColor)) {
       root.style.setProperty('--aurora-glow', hexToRgba(themeConfig.auroraColor, 0.12))
     }
-  }, [themeConfig, mode])
+  }, [themeConfig, mode, preset, isPresetOverride, typeStyle])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-calm-reading', lowFx ? 'true' : 'false')

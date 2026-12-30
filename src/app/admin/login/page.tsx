@@ -14,6 +14,7 @@ import {
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { setCredentials } from '@/store/features/authSlice'
 import ThemeToggle from '@/components/ThemeToggle'
+import ThemeStudioPopover from '@/components/ThemeStudioPopover'
 
 interface LoginFormValues {
   username: string
@@ -66,16 +67,19 @@ export default function AdminLoginPage(): ReactElement {
       <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between gap-2">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] transition-colors no-underline"
+          className="inline-flex items-center gap-2 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] transition-colors no-underline"
         >
           <ArrowLeftOutlined />
           <span>Back to Portfolio</span>
         </Link>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <ThemeStudioPopover compact />
+          <ThemeToggle />
+        </div>
       </div>
 
       <Card
-        className="w-full max-w-md shadow-2xl border border-[var(--line)]"
+        className="ui-panel w-full max-w-md shadow-2xl border border-[var(--manga-panel-line)]"
         title={
           <div className="flex items-center gap-2">
             <SafetyCertificateOutlined style={{ color: 'var(--accent)' }} />

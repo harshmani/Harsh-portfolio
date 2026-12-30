@@ -11,7 +11,6 @@ import {
   Flame,
   Sparkles,
   Sword,
-  Search,
   Star,
   Film,
   Heart,
@@ -22,6 +21,7 @@ import {
 } from 'lucide-react'
 import TitleCard from './TitleCard'
 import SpotlightCard from './SpotlightCard'
+import FilterToolbar from './ui/FilterToolbar'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { AnimeData, AnimeItem, SectionHeadingConfig } from '@/types/content'
 
@@ -123,84 +123,25 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
         />
       </div>
 
-      <div data-scroll-bar className="relative z-10 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-3 sm:p-3.5 shadow-xl">
-        <div className="relative flex-1 sm:max-w-md">
-          <Search
-            size={15}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search anime by title, Japanese name, tags..."
-            className="anime-search-input text-base sm:text-sm"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[var(--muted)] hover:text-[var(--text)]"
-            >
-              CLEAR
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveFilter('all')}
-            className={`anime-filter-chip text-[11px] sm:text-xs ${
-              activeFilter === 'all' ? 'anime-filter-chip--active' : ''
-            }`}
-          >
-            <span>All ({watchedList.length})</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('favorites')}
-            className={`anime-filter-chip text-[11px] sm:text-xs ${
-              activeFilter === 'favorites' ? 'anime-filter-chip--active' : ''
-            }`}
-          >
-            <Heart size={12} className={activeFilter === 'favorites' ? 'fill-current' : ''} />
-            <span>Masterpieces</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('completed')}
-            className={`anime-filter-chip text-[11px] sm:text-xs ${
-              activeFilter === 'completed' ? 'anime-filter-chip--active' : ''
-            }`}
-          >
-            <CheckCircle2 size={12} />
-            <span>Completed</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('watching')}
-            className={`anime-filter-chip text-[11px] sm:text-xs ${
-              activeFilter === 'watching' ? 'anime-filter-chip--active' : ''
-            }`}
-          >
-            <PlayCircle size={12} />
-            <span>Watching</span>
-          </button>
-          {allGenres.map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => setActiveFilter(g)}
-              className={`anime-filter-chip text-[11px] sm:text-xs ${
-                activeFilter === g ? 'anime-filter-chip--active' : ''
-              }`}
-            >
-              <span>{g}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      <FilterToolbar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search anime by title, Japanese name, tags..."
+        activeFilter={activeFilter}
+        onSelectFilter={setActiveFilter}
+        className="relative z-10 mb-6"
+        chips={[
+          { id: 'all', label: `All (${watchedList.length})` },
+          {
+            id: 'favorites',
+            label: 'Masterpieces',
+            icon: <Heart size={12} className={activeFilter === 'favorites' ? 'fill-current' : ''} />,
+          },
+          { id: 'completed', label: 'Completed', icon: <CheckCircle2 size={12} /> },
+          { id: 'watching', label: 'Watching', icon: <PlayCircle size={12} /> },
+          ...allGenres.map((g) => ({ id: g, label: g })),
+        ]}
+      />
 
       {filteredShows.length > 0 ? (
         <div className="relative z-10 grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mb-14">
@@ -218,16 +159,16 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                   layout
                   whileHover={reduce ? undefined : { y: -4 }}
                   onClick={() => setSelectedAnime(show)}
-                  className="cursor-pointer"
+                  className="group cursor-pointer"
                 >
                   <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)]">
                     <div className="flex flex-col h-full p-4 sm:p-5">
                       {show.poster ? (
-                        <div className="mb-3 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] aspect-[16/9]">
+                        <div className="anime-poster-frame mb-3 overflow-hidden rounded-[var(--ui-radius)] border border-[var(--manga-panel-line)] bg-[var(--surface)] aspect-[16/9]">
                           <img
                             src={show.poster}
                             alt={show.title}
-                            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.04]"
+                            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                             loading="lazy"
                             decoding="async"
                           />
@@ -256,7 +197,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                         </div>
 
                         {show.rating ? (
-                          <div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-mono font-bold text-[var(--accent)] shadow-sm shrink-0">
+                          <div className="flex items-center gap-1 rounded-[var(--ui-radius-sm)] border border-[var(--accent)] bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-mono font-bold text-[var(--accent)] shadow-sm shrink-0">
                             <Star
                               size={11}
                               className="fill-[var(--accent)] text-[var(--accent)]"
@@ -267,7 +208,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                       </div>
 
                       <div className="mb-2.5">
-                        <h3 className="font-display text-base font-semibold tracking-tight text-[var(--text)]">
+                        <h3 className="font-display text-base font-semibold tracking-tight text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
                           {show.title}
                         </h3>
                         {show.jpTitle ? (
@@ -290,7 +231,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                           {show.genre.map((g) => (
                             <span
                               key={g}
-                              className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted)]"
+                              className="ui-badge text-[10px]"
                             >
                               {g}
                             </span>
@@ -305,7 +246,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
           </AnimatePresence>
         </div>
       ) : (
-        <div className="relative z-10 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-10 text-center mb-14">
+        <div className="ui-panel relative z-10 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface-glass)] p-10 text-center mb-14">
           <Film size={32} className="mx-auto mb-2.5 text-[var(--muted)] opacity-50" />
           <p className="text-sm font-semibold text-[var(--text)]">
             No anime matched your search query
@@ -340,7 +281,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                 >
                   <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-5">
                     <div className="flex items-center gap-3 mb-2.5">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] border border-[var(--line-glow)] text-[var(--accent)]">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--ui-radius)] bg-[var(--accent-soft)] border border-[var(--line-glow)] text-[var(--accent)]">
                         <Icon size={17} />
                       </div>
                       <div className="min-w-0">
@@ -361,7 +302,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                       {ch.shows?.map((showTitle) => (
                         <span
                           key={showTitle}
-                          className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--text)] hover:border-[var(--accent)] transition-colors"
+                          className="ui-badge text-[10px] text-[var(--text)] hover:border-[var(--accent)] transition-colors"
                         >
                           {showTitle}
                         </span>
@@ -386,14 +327,14 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
             role="dialog"
             aria-modal="true"
             aria-label={selectedAnime.title}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4"
+            className="cosmic-terminal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
             onClick={() => setSelectedAnime(null)}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--bg-elevated)] p-5 sm:p-7 shadow-2xl"
+              className="cosmic-modal w-full max-w-xl max-h-[88vh] overflow-y-auto p-5 sm:p-7"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-4 mb-4">
@@ -427,14 +368,14 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                   type="button"
                   onClick={() => setSelectedAnime(null)}
                   aria-label="Close anime details"
-                  className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2 text-[var(--muted)] hover:text-[var(--text)]"
+                  className="rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] p-2 text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--text)]"
                 >
                   <X size={16} />
                 </button>
               </div>
 
               {selectedAnime.poster && (
-                <div className="mb-4 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+                <div className="mb-4 overflow-hidden rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)]">
                   <img
                     src={selectedAnime.poster}
                     alt={selectedAnime.title}
@@ -461,7 +402,7 @@ export default function StoryFuel({ anime, heading }: StoryFuelProps): ReactElem
                   {selectedAnime.genre.map((g) => (
                     <span
                       key={g}
-                      className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-xs font-mono text-[var(--text)]"
+                      className="ui-badge px-2.5 py-1 text-xs text-[var(--text)]"
                     >
                       {g}
                     </span>

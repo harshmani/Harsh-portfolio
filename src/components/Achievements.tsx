@@ -82,7 +82,7 @@ function MiniSparkline({ seed }: { seed: number }): ReactElement {
       {bars.map((h, i) => (
         <span
           key={i}
-          className="w-1 rounded-full origin-bottom transition-transform duration-500 ease-out"
+          className="w-1 rounded-[var(--ui-radius-sm)] origin-bottom transition-transform duration-500 ease-out"
           style={{
             height: `${h}%`,
             transform: visible ? 'scaleY(1)' : 'scaleY(0.15)',
@@ -129,8 +129,14 @@ export default function Achievements({ items = [], heading }: AchievementsProps)
                 delay={idx * 0.04}
                 className={spanClass}
               >
-                <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5 transition-all hover:border-[var(--secondary)]">
-                  <div className="flex flex-col h-full justify-between">
+                <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5 transition-all hover:border-[var(--accent)]">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-3 bottom-1 font-display text-6xl font-bold leading-none text-[var(--text)] opacity-[0.045] select-none"
+                  >
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <div className="relative z-10 flex flex-col h-full justify-between">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <span className="font-mono text-[10px] font-bold text-[var(--muted)]">

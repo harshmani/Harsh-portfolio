@@ -4,7 +4,7 @@ import { ReactElement, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, BookOpen, Clock, List, Share2 } from 'lucide-react'
 import MarkdownArticle from '@/components/MarkdownArticle'
-import ThemeToggle from '@/components/ThemeToggle'
+import SubpageHeader from '@/components/ui/SubpageHeader'
 import { useSiteToast } from '@/components/SiteToast'
 import { estimateReadingMinutes, extractHeadings } from '@/lib/readingTime'
 import { EngineeringNote } from '@/types/content'
@@ -56,46 +56,27 @@ export default function NoteReaderClient({
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2">
-            <Link
-              href="/notes"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] transition-colors"
-            >
-              <ArrowLeft size={13} />
-              <span>All Notes</span>
-            </Link>
-            <Link
-              href="/"
-              className="hidden sm:inline-flex items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text)] transition-colors"
-            >
-              Portfolio
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={share}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--secondary)] transition-colors cursor-pointer"
-            >
-              <Share2 size={13} className="text-[var(--secondary)]" />
-              <span className="hidden sm:inline">Share</span>
-            </button>
-            <ThemeToggle />
-          </div>
-        </div>
-        <div className="h-[2px] w-full bg-[var(--line)]">
-          <div
-            className="h-full bg-gradient-to-r from-[var(--accent)] to-[var(--secondary)]"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      </header>
+      <SubpageHeader
+        backHref="/notes"
+        backLabel="All Notes"
+        secondaryLink={{ href: '/', label: 'Portfolio' }}
+        maxWidthClass="max-w-4xl"
+        progress={progress}
+        actions={
+          <button
+            type="button"
+            onClick={share}
+            aria-label="Share engineering note"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+          >
+            <Share2 size={13} className="text-[var(--accent)]" />
+            <span className="hidden sm:inline">Share</span>
+          </button>
+        }
+      />
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 space-y-8">
-        <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-6 sm:p-10 shadow-xl">
+        <article className="ui-panel framer-card-3d p-6 sm:p-10">
           <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-[var(--muted)] mb-3">
             <span className="inline-flex items-center gap-1 text-[var(--accent)] font-bold">
               <BookOpen size={12} /> ENGINEERING NOTE

@@ -127,12 +127,12 @@ export function FooterLineAndWashPanorama(): ReactElement {
       className="footer-panorama-wrap absolute inset-0 z-0 overflow-hidden select-none pointer-events-none"
       aria-hidden="true"
     >
-      {/* Readability wash lets the full-bleed samurai art sit behind footer content. */}
+      {/* Theme-matched paper/night wash lets samurai ink art sit organically behind colophon content */}
       <div
         className="pointer-events-none absolute inset-0 z-20"
         style={{
           background:
-            'linear-gradient(180deg, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 78%, transparent) 34%, color-mix(in srgb, var(--bg) 48%, transparent) 68%, color-mix(in srgb, var(--bg) 28%, transparent) 100%)',
+            'linear-gradient(180deg, color-mix(in srgb, var(--bg) 90%, transparent) 0%, color-mix(in srgb, var(--bg) 62%, transparent) 44%, color-mix(in srgb, var(--bg) 34%, transparent) 100%)',
         }}
       />
 
@@ -143,7 +143,7 @@ export function FooterLineAndWashPanorama(): ReactElement {
           fill
           sizes="100vw"
           loading="lazy"
-          className={`manga-footer-art block h-full w-full object-cover object-[center_56%] ${isNight ? 'manga-footer-art--night' : ''}`}
+          className={`manga-footer-art block h-full w-full object-cover object-[center_58%] ${isNight ? 'manga-footer-art--night' : ''}`}
         />
       </div>
     </div>

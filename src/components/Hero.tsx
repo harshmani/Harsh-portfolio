@@ -25,6 +25,7 @@ import { getProfileSocialLinks, isExternalSocialLink } from '@/lib/profileSocial
 import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
 import CodeBracketsIcon from '@/components/CodeBracketsIcon'
 import KineticTypographyBg from '@/components/KineticTypographyBg'
+import { THEME_PRESETS } from '@/lib/themePresets'
 
 interface HeroProps {
   profile?: Profile | null
@@ -41,12 +42,24 @@ export default function Hero({
 }: HeroProps): ReactElement | null {
   const portraitConfigured = profile?.portraitImage || '/harsh-portrait.jpeg'
   const [portraitSrc, setPortraitSrc] = useState(portraitConfigured)
+  const [portraitLoaded, setPortraitLoaded] = useState(true)
+  const portraitImgRef = useRef<HTMLImageElement>(null)
   const heroRef = useRef<HTMLElement>(null)
   const lowFx = useAppSelector((state) => state.theme.lowFx)
+  const mode = useAppSelector((state) => state.theme.mode)
+  const preset = useAppSelector((state) => state.theme.preset)
   const reducedMotion = useSafeReducedMotion()
+  const activePreset = THEME_PRESETS[preset] || THEME_PRESETS['sumi-e']
+  const activeSeal = activePreset.sealMark
 
   useEffect(() => {
     setPortraitSrc(portraitConfigured)
+    const img = portraitImgRef.current
+    if (img && img.complete && img.naturalWidth > 0) {
+      setPortraitLoaded(true)
+    } else {
+      setPortraitLoaded(false)
+    }
   }, [portraitConfigured])
 
   useGSAP(
@@ -228,8 +241,15 @@ export default function Hero({
   const bypassImageOptimizer =
     portraitSrc.startsWith('data:') || portraitSrc.startsWith('/api/')
 
+  const chapterTone = mode === 'night' ? 'night' : 'paper'
+
   return (
-    <section id="hero" ref={heroRef} data-chapter-tone="paper" className="portfolio-section w-full chapter-tone chapter-tone--paper manga-ronin-hero relative overflow-hidden">
+    <section
+      id="hero"
+      ref={heroRef}
+      data-chapter-tone={chapterTone}
+      className="portfolio-section w-full chapter-tone manga-ronin-hero relative overflow-hidden"
+    >
       <div className="hero-ronin-art" aria-hidden="true">
         <picture className="hero-ronin-art__picture">
           <source media="(max-width: 767px)" srcSet={profile.themeConfig?.heroArtworkMobileUrl || '/art/ronin-hero-mobile.webp'} />
@@ -247,8 +267,10 @@ export default function Hero({
         <span className="hero-ink-mist" />
       </div>
       <KineticTypographyBg profile={profile} />
-      <div className="manga-hero-chapter font-mono" data-hero-seal aria-label="Chapter 00, opening page">
-        <span>CH. 00</span><span aria-hidden="true">/</span><span>OPENING PAGE</span>
+      <div className="manga-hero-chapter font-mono" data-hero-seal aria-label={`Chapter 00, ${activePreset.shortName} theme`}>
+        <span>CH. 00</span>
+        <span aria-hidden="true">/</span>
+        <span>{activePreset.shortName.toUpperCase()}</span>
       </div>
       <span className="hero-kanji" lang="ja" aria-hidden="true">始</span>
       {/* Subtle watercolor wash ambient pools */}
@@ -329,8 +351,8 @@ export default function Hero({
           </div>
 
           {/* Archival Metrics Index */}
-          <div data-hero-enter className="hero-metrics mt-4 sm:mt-5 grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-lg">
-            <div className="hero-metric border-t border-[var(--line)] px-1 pt-2 sm:pt-2.5 text-left transition-colors hover:border-[var(--accent)]">
+          <div data-hero-enter className="hero-metrics mt-4 sm:mt-5 grid grid-cols-3 w-full max-w-lg">
+            <div className="hero-metric text-left">
               <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl font-semibold text-[var(--accent)]">
                 {profile.experienceYears || '2+ Yrs'}
               </p>
@@ -338,15 +360,15 @@ export default function Hero({
                 {hl.experienceLabel}
               </p>
             </div>
-            <div className="hero-metric border-t border-[var(--line)] px-1 pt-2 sm:pt-2.5 text-left transition-colors hover:border-[var(--secondary)]">
-              <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl font-semibold text-[var(--secondary)]">
+            <div className="hero-metric text-left">
+              <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl font-semibold text-[var(--text)]">
                 {profile.systemUptime || '99.9%'}
               </p>
               <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
                 {hl.systemUptimeLabel}
               </p>
             </div>
-            <div className="hero-metric border-t border-[var(--line)] px-1 pt-2 sm:pt-2.5 text-left transition-colors hover:border-[var(--accent)]">
+            <div className="hero-metric text-left">
               <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl font-semibold text-[var(--text)]">
                 {profile.animeLogged || '60+'}
               </p>
@@ -356,54 +378,59 @@ export default function Hero({
             </div>
           </div>
 
-          {/* CTAs */}
-          <div data-hero-enter className="hero-actions mt-4 sm:mt-5 flex flex-wrap items-center gap-2 sm:gap-2.5">
-            <div className="hidden sm:block">
+          {/* CTAs: 2-tier action hierarchy */}
+          <div data-hero-enter className="hero-actions-stack mt-4 sm:mt-5">
+            <div className="hero-actions__primary">
+              <div className="hidden sm:block">
+                <MagneticButton strength={0.2}>
+                  <TicketButton label={hl.resumeButtonLabel} />
+                </MagneticButton>
+              </div>
               <MagneticButton strength={0.2}>
-                <TicketButton label={hl.resumeButtonLabel} />
+                <button type="button" onClick={onOpenRecruiterView} className="framer-btn-secondary group text-xs sm:text-sm">
+                  <span>Recruiter View</span>
+                  <ArrowUpRight size={13} aria-hidden="true" className="text-[var(--accent)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </button>
               </MagneticButton>
+              <a href="#projects" onClick={(event) => { event.preventDefault(); scrollToSection('projects') }} className="framer-btn-secondary group text-xs sm:text-sm">
+                <Code2 size={14} className="text-[var(--accent)]" aria-hidden="true" />
+                <span>{hl.projectsButtonLabel}</span>
+              </a>
             </div>
-            <MagneticButton strength={0.2}>
-              <button type="button" onClick={onOpenRecruiterView} className="framer-btn-primary group text-xs sm:text-sm">
-                <span>Recruiter View</span>
-                <ArrowUpRight size={13} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+
+            <div className="hero-actions__utility">
+              <button
+                type="button"
+                onClick={onOpenTerminal}
+                aria-label="Open the interactive developer terminal"
+                title="Open developer terminal"
+                className="hero-utility-link dev-terminal-launch group"
+              >
+                <CodeBracketsIcon size={14} className="text-[var(--accent)]" />
+                <span className="hidden max-[480px]:inline">Terminal</span>
+                <span className="dev-terminal-launch__prompt max-[480px]:hidden" aria-hidden="true">
+                  <span className="dev-terminal-launch__user">dev@harsh:~$</span>
+                  <span> help</span>
+                  <span className="dev-terminal-launch__caret">▌</span>
+                </span>
               </button>
-            </MagneticButton>
-            {onOpenWalkthrough && (
-              <button type="button" onClick={onOpenWalkthrough} className="framer-btn-secondary group text-xs sm:text-sm">
-                <ZoomIn size={14} className="text-[var(--accent)]" aria-hidden="true" />
-                <span>Walkthrough Zoom</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onOpenTerminal}
-              aria-label="Open the interactive developer terminal"
-              title="Open developer terminal"
-              className="framer-btn-secondary dev-terminal-launch group text-xs sm:text-sm"
-            >
-              <CodeBracketsIcon size={15} className="text-[var(--accent)]" />
-              <span className="hidden max-[480px]:inline">Terminal</span>
-              <span className="dev-terminal-launch__prompt max-[480px]:hidden" aria-hidden="true">
-                <span className="dev-terminal-launch__user">dev@harsh:~$</span>
-                <span> help</span>
-                <span className="dev-terminal-launch__caret">▌</span>
-              </span>
-            </button>
-            <a href="/resume" className="framer-btn-secondary group text-xs sm:text-sm">
-              <Code2 size={14} className="text-[var(--secondary)]" aria-hidden="true" />
-              <span>Live Resume</span>
-            </a>
-            <a href="#projects" onClick={(event) => { event.preventDefault(); scrollToSection('projects') }} className="framer-btn-secondary group text-xs sm:text-sm">
-              <Code2 size={14} className="text-[var(--secondary)]" aria-hidden="true" />
-              <span>{hl.projectsButtonLabel}</span>
-            </a>
+              {onOpenWalkthrough && (
+                <button type="button" onClick={onOpenWalkthrough} className="hero-utility-link group">
+                  <ZoomIn size={13} className="text-[var(--accent)]" aria-hidden="true" />
+                  <span>Walkthrough Zoom</span>
+                </button>
+              )}
+              <a href="/resume" className="hero-utility-link group">
+                <span>Live Resume</span>
+                <ArrowUpRight size={12} className="text-[var(--accent)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
           {/* Ink Social Badges */}
           <div data-hero-enter className="hero-socials mt-4 sm:mt-5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-medium text-[var(--text-secondary)]">
             {profile.location && (
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-[var(--muted)] text-[11px] sm:text-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-[var(--muted)] text-[11px] sm:text-xs">
                 <MapPin size={12} className="text-[var(--accent)]" aria-hidden="true" /> {profile.location}
               </span>
             )}
@@ -448,21 +475,25 @@ export default function Hero({
             <div className="hero-portrait-aura" aria-hidden="true" />
             <SpotlightCard className="anime-portrait-frame relative p-2 sm:p-2.5">
               {hl.portraitHudTop && (
-                <div className="floating-hud-tag floating-hud-tag--top top-3 left-2 sm:top-5 sm:-left-4 text-[10px] sm:text-xs">
+                <div className="floating-hud-tag floating-hud-tag--top -top-2.5 left-3 sm:-top-3 sm:-left-3 text-[10px] sm:text-xs">
                   <Terminal size={12} className="text-[var(--accent)]" aria-hidden="true" />
                   <span>{hl.portraitHudTop}</span>
                 </div>
               )}
 
               {hl.portraitHudBottom && (
-                <div className="floating-hud-tag floating-hud-tag--bottom bottom-2 right-2 sm:-bottom-3 sm:-right-3 text-[10px] sm:text-xs">
+                <div className="floating-hud-tag floating-hud-tag--bottom -bottom-2.5 right-3 sm:-bottom-3 sm:-right-3 text-[10px] sm:text-xs">
                   <Cpu size={12} className="text-[var(--secondary)]" aria-hidden="true" />
                   <span>{hl.portraitHudBottom}</span>
                 </div>
               )}
 
-              <div data-hero-portrait-media className="relative overflow-hidden rounded-lg bg-[var(--surface)] aspect-[4/4.6]">
+              <div data-hero-portrait-media className="relative overflow-hidden rounded-[var(--ui-radius)] bg-[var(--surface)] aspect-[4/4.6]">
+                {!portraitLoaded && (
+                  <div className="ui-skeleton absolute inset-0 z-0 pointer-events-none" aria-hidden="true" />
+                )}
                 <Image
+                  ref={portraitImgRef}
                   src={portraitSrc}
                   alt={profile.name || 'Harsh Mani Singh'}
                   width={440}
@@ -470,10 +501,13 @@ export default function Hero({
                   priority
                   sizes="(max-width: 640px) 330px, (max-width: 1023px) 380px, 440px"
                   unoptimized={bypassImageOptimizer}
-                  className="anime-portrait-img"
+                  className="anime-portrait-img relative z-[1] transition-opacity duration-300"
+                  onLoad={() => setPortraitLoaded(true)}
                   onError={() => {
                     if (portraitSrc !== '/harsh-portrait.jpeg') {
                       setPortraitSrc('/harsh-portrait.jpeg')
+                    } else {
+                      setPortraitLoaded(true)
                     }
                   }}
                 />
@@ -487,12 +521,19 @@ export default function Hero({
                 )}
 
                 <div className="anime-portrait-overlay p-4">
-                  <p className="font-mono text-[10px] font-semibold tracking-widest uppercase" style={{ color: 'var(--portrait-plate-sub)' }}>
-                    {hl.portraitOverlayLabel}
-                  </p>
-                  <p className="font-display text-base sm:text-xl font-semibold mt-0.5" style={{ color: 'var(--portrait-plate-text)' }}>
-                    {profile.name}
-                  </p>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-mono text-[10px] font-semibold tracking-widest uppercase" style={{ color: 'var(--portrait-plate-sub)' }}>
+                        {hl.portraitOverlayLabel}
+                      </p>
+                      <p className="font-display text-base sm:text-xl font-semibold mt-0.5" style={{ color: 'var(--portrait-plate-text)' }}>
+                        {profile.name}
+                      </p>
+                    </div>
+                    <span className="hero-portrait-seal shrink-0" lang="ja" aria-hidden="true">
+                      {activeSeal}
+                    </span>
+                  </div>
                   <p className="text-xs mt-1 line-clamp-2 leading-relaxed opacity-90" style={{ color: 'var(--portrait-plate-sub)' }}>
                     {hl.portraitOverlayNote}
                   </p>

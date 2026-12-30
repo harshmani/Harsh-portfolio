@@ -40,7 +40,7 @@ export default function LearningSection({ notes, heading }: LearningSectionProps
                   {note.subtitle && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--text-secondary)]">{note.subtitle}</p>}
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-4 mt-5">
                     <div className="flex flex-wrap gap-1.5">
-                      {(note.tags || []).slice(0, 3).map((tag) => <span key={tag} className="rounded border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-secondary)]">{tag}</span>)}
+                      {(note.tags || []).slice(0, 3).map((tag) => <span key={tag} className="ui-badge text-[10px]">{tag}</span>)}
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] text-[var(--muted)]"><Clock size={11} />{estimateReadingMinutes(note.content, note.readingMinutes)} min</span>
                   </div>

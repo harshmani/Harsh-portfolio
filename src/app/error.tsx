@@ -17,11 +17,11 @@ export default function ErrorPage({
 
   return (
     <main className="min-h-[100dvh] flex flex-col items-center justify-center gap-5 bg-[var(--bg)] px-4 py-12 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-500/40 bg-rose-500/10 text-rose-400 shadow-[0_0_28px_rgba(244,63,94,0.25)]">
+      <div className="flex h-16 w-16 items-center justify-center rounded-[var(--ui-radius)] border border-[var(--manga-panel-line)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-[4px_4px_0_color-mix(in_srgb,var(--manga-panel-shadow)_55%,transparent)]">
         <AlertTriangle size={28} />
       </div>
 
-      <span className="inline-flex items-center gap-2 rounded-full border border-rose-500/35 bg-rose-500/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-rose-400">
+      <span className="anime-badge text-[11px] py-1 px-3">
         ERR // 500 · SYSTEM FAULT
       </span>
 
@@ -34,7 +34,7 @@ export default function ErrorPage({
       </p>
 
       {error?.digest && (
-        <p className="rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[11px] text-[var(--muted)]">
+        <p className="rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[11px] text-[var(--muted)]">
           Reference ID: {error.digest}
         </p>
       )}

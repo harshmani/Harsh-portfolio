@@ -4,7 +4,7 @@ import { ArrowLeft, BookOpen, Compass, Mail } from 'lucide-react'
 export default function NotFound() {
   return (
     <main className="min-h-[100dvh] flex flex-col items-center justify-center gap-5 bg-[var(--bg)] px-4 py-12 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--line-glow)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-sm">
+      <div className="flex h-16 w-16 items-center justify-center rounded-[var(--ui-radius)] border border-[var(--manga-panel-line)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-[4px_4px_0_color-mix(in_srgb,var(--manga-panel-shadow)_55%,transparent)]">
         <Compass size={28} />
       </div>
 

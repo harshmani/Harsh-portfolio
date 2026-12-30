@@ -107,7 +107,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
             {emails.length > 0 && <Reveal>
               <SpotlightCard className="border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5">
                 <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--line-glow)]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--ui-radius)] bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--line-glow)]">
                       <Mail size={18} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -123,7 +123,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                             <button
                               type="button"
                               onClick={() => handleCopyEmail(address)}
-                              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all"
+                              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-all"
                             >
                               {copiedEmail === address ? <><Check size={13} className="text-[var(--accent)]" /><span className="text-[var(--accent)]">Copied!</span></> : <><Copy size={13} /><span>Copy</span></>}
                             </button>
@@ -140,9 +140,9 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                 <Reveal key={`${phone}-${index}`} delay={Math.min(0.05 + index * 0.03, 0.2)}>
                   <a
                     href={`tel:${phone}`}
-                    className="group flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--secondary)] hover:shadow-md"
+                    className="group flex items-center gap-3 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--secondary)] hover:shadow-md"
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--secondary-soft)] text-[var(--secondary)] transition-transform duration-200 group-hover:scale-105">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--ui-radius)] bg-[var(--secondary-soft)] text-[var(--secondary)] transition-transform duration-200 group-hover:scale-105">
                       <Phone size={16} />
                     </div>
                     <div className="min-w-0">
@@ -167,9 +167,9 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                       target={external ? '_blank' : undefined}
                       rel={external ? 'noreferrer' : undefined}
                       aria-label={link.label}
-                      className="group flex min-w-0 items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
+                      className="group flex min-w-0 items-center gap-3 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface-glass)] p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:shadow-md"
                     >
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] transition-transform duration-200 group-hover:scale-105">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--ui-radius)] bg-[var(--accent-soft)] text-[var(--accent)] transition-transform duration-200 group-hover:scale-105">
                         <Icon size={16} aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
@@ -276,10 +276,10 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.22 }}
-                      className={`rounded-xl border p-3 text-xs font-medium ${
+                      className={`rounded-[var(--ui-radius)] border p-3 text-xs font-medium ${
                         sentStatus.ok
                           ? 'border-[var(--line-glow)] bg-[var(--accent-soft)] text-[var(--text)]'
-                          : 'border-rose-500/40 bg-rose-500/10 text-[var(--text)]'
+                          : 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'
                       }`}
                     >
                       {sentStatus.text}

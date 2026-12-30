@@ -3,9 +3,10 @@
 import { useMemo, useState, ReactElement } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import { BookOpen, ChevronRight, Clock, FileText, Search, Share2 } from 'lucide-react'
+import { BookOpen, ChevronRight, Clock, FileText, Share2 } from 'lucide-react'
 import TitleCard from './TitleCard'
 import SpotlightCard from './SpotlightCard'
+import FilterToolbar from './ui/FilterToolbar'
 import { useSiteToast } from './SiteToast'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
@@ -65,22 +66,24 @@ function NovelCard({ novel, idx }: NovelCardProps): ReactElement {
       layout
     >
       <SpotlightCard className="h-full border border-[var(--line)] bg-[var(--surface-glass)] hover:border-[var(--accent)] transition-colors">
-        <div className="flex flex-col h-full p-5 sm:p-6">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1.5"
+          style={{ background: novel.coverColor || 'var(--accent)' }}
+        />
+        <div className="flex flex-col h-full p-5 pl-6 sm:p-6 sm:pl-7">
           <div className="flex items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2.5">
-              <div
-                className="h-8 w-2 rounded-full shrink-0"
-                style={{ background: novel.coverColor || 'var(--accent)' }}
-              />
-              <div>
-                <span
-                  style={statusStyle}
-                  className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold font-mono uppercase tracking-wider"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                  {novel.status || 'Ongoing'}
-                </span>
-              </div>
+              <span className="font-mono text-[10px] font-bold text-[var(--muted)]">
+                VOL.{String(idx + 1).padStart(2, '0')}
+              </span>
+              <span
+                style={statusStyle}
+                className="inline-flex items-center gap-1.5 rounded-[var(--ui-radius-sm)] border px-2.5 py-0.5 text-[10px] font-bold font-mono uppercase tracking-wider"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                {novel.status || 'Ongoing'}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted)]">
@@ -94,7 +97,7 @@ function NovelCard({ novel, idx }: NovelCardProps): ReactElement {
                 onClick={shareNovel}
                 aria-label={`Copy link to ${novel.title}`}
                 title="Share manuscript link"
-                className="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-1.5 text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors"
+                className="rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] p-1.5 text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors"
               >
                 <Share2 size={12} />
               </button>
@@ -131,7 +134,7 @@ function NovelCard({ novel, idx }: NovelCardProps): ReactElement {
               {novel.genre.map((g) => (
                 <span
                   key={g}
-                  className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted)]"
+                  className="ui-badge text-[10px]"
                 >
                   {g}
                 </span>
@@ -142,7 +145,7 @@ function NovelCard({ novel, idx }: NovelCardProps): ReactElement {
           {pages.length > 0 ? (
             <Link
               href={`/novels/${novel.id}`}
-              className="mt-5 inline-flex items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all group"
+              className="mt-5 inline-flex items-center justify-between gap-2 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all group"
             >
               <span className="inline-flex items-center gap-2">
                 <BookOpen size={14} className="text-[var(--accent)] shrink-0" />
@@ -154,7 +157,7 @@ function NovelCard({ novel, idx }: NovelCardProps): ReactElement {
               />
             </Link>
           ) : (
-            <div className="mt-5 flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs font-bold text-[var(--muted)]">
+            <div className="mt-5 flex items-center gap-2 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs font-bold text-[var(--muted)]">
               <Clock size={13} className="shrink-0" />
               <span>Writing in progress — pages coming soon</span>
             </div>
@@ -224,53 +227,17 @@ export default function NovelIdeas({
           <TitleCard eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
         </div>
 
-        <div data-scroll-bar className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-3 sm:p-3.5 shadow-xl">
-          <div className="relative flex-1 sm:max-w-md">
-            <Search
-              size={15}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search novels by title, synopsis, or author..."
-              className="anime-search-input text-base sm:text-sm"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[var(--muted)] hover:text-[var(--text)]"
-              >
-                CLEAR
-              </button>
-            )}
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => setGenreFilter('all')}
-              className={`anime-filter-chip text-[11px] sm:text-xs ${
-                genreFilter === 'all' ? 'anime-filter-chip--active' : ''
-              }`}
-            >
-              All ({list.length})
-            </button>
-            {allGenres.map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => setGenreFilter(g)}
-                className={`anime-filter-chip text-[11px] sm:text-xs ${
-                  genreFilter === g ? 'anime-filter-chip--active' : ''
-                }`}
-              >
-                <span>{g}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+        <FilterToolbar
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search novels by title, synopsis, or author..."
+          activeFilter={genreFilter}
+          onSelectFilter={setGenreFilter}
+          chips={[
+            { id: 'all', label: `All (${list.length})` },
+            ...allGenres.map((g) => ({ id: g, label: g })),
+          ]}
+        />
 
         <div>
           {filtered.length > 0 ? (
@@ -282,7 +249,7 @@ export default function NovelIdeas({
               </AnimatePresence>
             </div>
           ) : (
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-10 text-center">
+            <div className="ui-panel rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface-glass)] p-10 text-center">
               <BookOpen size={32} className="mx-auto mb-2.5 text-[var(--muted)] opacity-50" />
               <p className="text-sm font-semibold text-[var(--text)]">
                 No manuscripts match this filter

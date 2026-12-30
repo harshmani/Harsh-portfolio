@@ -7,6 +7,8 @@ import MagneticButton from './animations/MagneticButton'
 import CodeBracketsIcon from '@/components/CodeBracketsIcon'
 import { FooterLineAndWashPanorama } from './LineAndWashArt'
 import { DEFAULT_FOOTER_CONFIG } from '@/lib/defaults'
+import { THEME_PRESETS } from '@/lib/themePresets'
+import { useAppSelector } from '@/store/hooks'
 import { Profile } from '@/types/content'
 import { smoothScrollTo } from '@/lib/smoothScroll'
 import { SOCIAL_ICON_MAP } from '@/lib/socialIcons'
@@ -17,6 +19,10 @@ interface FooterProps {
 }
 
 export default function Footer({ profile }: FooterProps): ReactElement {
+  const mode = useAppSelector((s) => s.theme.mode)
+  const preset = useAppSelector((s) => s.theme.preset)
+  const activePreset = THEME_PRESETS[preset] || THEME_PRESETS['sumi-e']
+  const chapterTone = mode === 'night' ? 'night' : 'paper'
   const brandName =
     profile?.themeConfig?.brandShort ||
     (profile?.name ? profile.name.split(' ')[0].toUpperCase() : 'HARSH')
@@ -32,18 +38,32 @@ export default function Footer({ profile }: FooterProps): ReactElement {
   }
 
   return (
-    <footer className="chapter-tone chapter-tone--night relative z-20 overflow-hidden border-t border-[var(--line)] bg-[var(--bg)]">
-      {/* Fine top ink hairline rule */}
+    <footer
+      data-chapter-tone={chapterTone}
+      className="chapter-tone footer-colophon relative z-20 overflow-hidden border-t-2 border-[var(--manga-panel-line)] bg-[var(--bg)] text-[var(--text)]"
+    >
+      {/* Fine top ink hairline rule & colophon chapter label */}
       <div
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[1px] w-2/3 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-45"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[2px] w-2/3 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-55"
         aria-hidden="true"
       />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-5 sm:px-6">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-3 font-mono text-[10px] tracking-[0.18em] text-[var(--muted)] uppercase">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-[var(--ui-radius-sm)] bg-[var(--accent)]" aria-hidden="true" />
+            <span>COLOPHON // END OF FOLIO</span>
+          </span>
+          <span lang="ja" className="text-[var(--accent)] font-semibold">
+            {activePreset.sealMark} · {activePreset.shortName.toUpperCase()} EDITION
+          </span>
+        </div>
+      </div>
 
       {/* Editorial Columns & Colophon */}
-      <div className="relative z-10 w-full px-4 pt-8 pb-3 sm:px-8 sm:pt-10 sm:pb-4 lg:px-12 2xl:px-16">
-        <div className="flex flex-col xl:flex-row items-center justify-between gap-6 pb-8 border-b border-[var(--line)]">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-6 pb-6 sm:px-6 sm:pt-8 sm:pb-8">
+        <div className="flex flex-col xl:flex-row items-center justify-between gap-6 pb-7 border-b border-[var(--line)]">
           <div className="flex items-center gap-3 w-full md:w-auto justify-center md:justify-start">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--on-accent)] shadow-sm shrink-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[var(--ui-radius)] border border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] shadow-sm shrink-0">
               <CodeBracketsIcon size={17} />
             </div>
             <div>
@@ -69,9 +89,9 @@ export default function Footer({ profile }: FooterProps): ReactElement {
                   rel={external ? 'noreferrer' : undefined}
                   aria-label={link.label}
                   title={link.label}
-                  className="flex items-center justify-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface-glass)] px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--manga-ink)] hover:border-[var(--manga-ink)] transition-all"
+                  className="flex items-center justify-center gap-2 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md px-3 py-2 sm:py-1.5 text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--accent)] hover:bg-[var(--bg-elevated)] transition-all"
                 >
-                  <Icon size={15} aria-hidden="true" className="text-[var(--manga-ink)]" />
+                  <Icon size={15} aria-hidden="true" className="text-[var(--accent)]" />
                   <span>{link.label}</span>
                 </a>
               )
@@ -83,7 +103,7 @@ export default function Footer({ profile }: FooterProps): ReactElement {
               type="button"
               onClick={scrollToTop}
               aria-label="Back to top"
-              className="flex w-full xl:w-auto items-center justify-center gap-2 rounded-xl border border-[var(--line-glow)] bg-[var(--surface-glass)] px-4 py-2.5 sm:py-2 text-xs font-bold text-[var(--text)] hover:text-[var(--on-accent)] hover:bg-[var(--accent)] hover:border-[var(--accent)] transition-all shrink-0 cursor-pointer touch-manipulation"
+              className="flex w-full xl:w-auto items-center justify-center gap-2 rounded-[var(--ui-radius)] border border-[var(--manga-panel-line)] bg-[var(--surface-glass)] backdrop-blur-md px-4 py-2.5 sm:py-2 text-xs font-bold text-[var(--text)] hover:text-[var(--on-accent)] hover:bg-[var(--accent)] hover:border-[var(--accent)] transition-all shrink-0 cursor-pointer touch-manipulation"
             >
               <span>Back to top</span>
               <ArrowUp size={13} />
@@ -91,25 +111,31 @@ export default function Footer({ profile }: FooterProps): ReactElement {
           </MagneticButton>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6 text-xs font-mono text-[var(--muted)] text-center sm:text-left">
-          <p>
-            © {currentYear} {profile?.name || 'Harsh Mani Singh'}. {copyrightNote}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-5 text-xs font-mono text-[var(--muted)] text-center sm:text-left">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+            <p className="text-[var(--text-secondary)]">
+              © {currentYear} {profile?.name || 'Harsh Mani Singh'}. {copyrightNote}
+            </p>
+            <span className="inline-flex items-center gap-1.5 rounded-[var(--ui-radius-sm)] border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+              <span lang="ja" aria-hidden="true" className="text-[var(--accent)]">{activePreset.sealMark}</span>
+              <span>SKIN // {activePreset.shortName.toUpperCase()}</span>
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md px-3 py-1.5">
             <span className="text-[var(--accent)] flex items-center gap-1.5 font-semibold">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
               {statusText}
             </span>
-            <Link href="/notes" className="hover:text-[var(--accent)] transition-colors">
+            <Link href="/notes" className="text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors">
               // Tech Notes
             </Link>
-            <Link href="/changelog" className="hover:text-[var(--accent)] transition-colors">
+            <Link href="/changelog" className="text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors">
               // Changelog
             </Link>
-            <Link href="/resume" className="hover:text-[var(--accent)] transition-colors">
+            <Link href="/resume" className="text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors">
               // Web Resume
             </Link>
-            <Link href="/admin" className="hover:text-[var(--accent)] transition-colors">
+            <Link href="/admin" className="text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors">
               // Admin Console
             </Link>
           </div>

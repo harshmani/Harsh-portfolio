@@ -1,7 +1,6 @@
 'use client'
 
 import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
-
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState, MouseEvent, ReactElement } from 'react'
 import Link from 'next/link'
@@ -10,12 +9,8 @@ import {
   Menu,
   Bookmark,
   BookmarkCheck,
-  Moon,
-  MousePointer,
   Search,
-  SlidersHorizontal,
   Smartphone,
-  Sun,
   Terminal,
   X,
   Zap,
@@ -23,11 +18,13 @@ import {
 } from 'lucide-react'
 import CodeBracketsIcon from '@/components/CodeBracketsIcon'
 import ThemeToggle from './ThemeToggle'
+import ThemeStudioPopover from './ThemeStudioPopover'
 import MagneticButton from './animations/MagneticButton'
 import { usePwaInstall } from '@/hooks/usePwaInstall'
 import { DEFAULT_SECTION_ORDER, mergeSectionOrder } from '@/lib/defaults'
+import { THEME_PRESET_LIST } from '@/lib/themePresets'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
-import { toggleCustomCursor, toggleLowFx, toggleTheme } from '@/store/features/themeSlice'
+import { setPreset, toggleLowFx } from '@/store/features/themeSlice'
 import { smoothScrollTo } from '@/lib/smoothScroll'
 import { Profile, ReorderableSectionKey } from '@/types/content'
 
@@ -79,21 +76,19 @@ export default function Header({
     desktop.addEventListener('change', closeOnDesktop)
     return () => desktop.removeEventListener('change', closeOnDesktop)
   }, [])
-  const [prefsOpen, setPrefsOpen] = useState(false)
   const [progress, setProgress] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('')
   const [activeTone, setActiveTone] = useState<'paper' | 'night'>('paper')
   const [readingSpot, setReadingSpot] = useState<ReadingSpot | null>(null)
   const [offerResume, setOfferResume] = useState(false)
-  const prefsRef = useRef<HTMLDivElement>(null)
   const progressBarRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
   const router = useRouter()
   const dispatch = useAppDispatch()
   const mode = useAppSelector((s) => s.theme.mode)
+  const preset = useAppSelector((s) => s.theme.preset)
   const lowFx = useAppSelector((s) => s.theme.lowFx)
-  const customCursor = useAppSelector((s) => s.theme.customCursor)
   const { canInstall, promptInstall } = usePwaInstall()
 
   useEffect(() => {
@@ -183,16 +178,6 @@ export default function Header({
   }
 
   useEffect(() => {
-    const onDocClick = (e: globalThis.MouseEvent) => {
-      if (prefsRef.current && !prefsRef.current.contains(e.target as Node)) {
-        setPrefsOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', onDocClick)
-    return () => document.removeEventListener('mousedown', onDocClick)
-  }, [])
-
-  useEffect(() => {
     let rafId = 0
     const updateProgress = () => {
       rafId = 0
@@ -203,10 +188,8 @@ export default function Header({
       }
       const nextScrolled = window.scrollY > 16
       setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled))
-      if (prefsOpen) {
-        const pct = Math.round(ratio * 100)
-        setProgress((prev) => (prev === pct ? prev : pct))
-      }
+      const pct = Math.round(ratio * 100)
+      setProgress((prev) => (prev === pct ? prev : pct))
     }
     const onScrollOrResize = () => {
       if (!rafId) rafId = window.requestAnimationFrame(updateProgress)
@@ -219,7 +202,7 @@ export default function Header({
       window.removeEventListener('resize', onScrollOrResize)
       if (rafId) window.cancelAnimationFrame(rafId)
     }
-  }, [prefsOpen])
+  }, [])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -256,7 +239,7 @@ export default function Header({
       data-scrolled={scrolled ? 'true' : 'false'}
       data-chapter-tone={activeTone}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3 px-3 py-2 sm:px-6 sm:py-2.5">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 sm:gap-3 px-3 py-2 sm:px-6 sm:py-2.5">
         {/* Left: Brand */}
         <Link
           href="/"
@@ -271,15 +254,15 @@ export default function Header({
               {brandName}
               <span className="text-[var(--accent)]">.DEV</span>
             </span>
-            <span className="font-mono text-[8px] sm:text-[9px] font-bold tracking-widest !text-[var(--muted)] uppercase truncate max-w-[78px] min-[400px]:max-w-[125px] sm:max-w-[170px]">
+            <span className="font-mono text-[8px] sm:text-[9px] font-bold tracking-wider !text-[var(--muted)] uppercase truncate max-w-[120px] min-[400px]:max-w-[170px] sm:max-w-[230px] xl:max-w-[215px] 2xl:max-w-[260px]">
               {brandTagline}
             </span>
           </div>
         </Link>
 
-        {/* Center: Clean Floating Navigation Pill */}
+        {/* Center: Folio Navigation Bar */}
         <nav
-          className="hidden min-[1280px]:flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-1 shadow-sm"
+          className="hidden min-[1280px]:flex items-center gap-1 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl p-1 shadow-sm"
           aria-label="Main navigation"
         >
           {links.map((l) => {
@@ -289,7 +272,7 @@ export default function Header({
                 key={l.href}
                 href={l.href}
                 onClick={(e) => handleNavClick(e, l.href)}
-                className={`manga-ink-link relative px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-semibold tracking-wide transition-colors whitespace-nowrap no-underline ${
+                className={`manga-ink-link relative px-2.5 xl:px-3 py-1.5 rounded-[var(--ui-radius-sm)] text-[11px] xl:text-xs font-semibold tracking-wide transition-colors whitespace-nowrap no-underline ${
                   isActive
                     ? '!text-[var(--on-accent)]'
                     : '!text-[var(--text)] hover:!text-[var(--accent)] hover:bg-[var(--surface-soft)]'
@@ -298,7 +281,7 @@ export default function Header({
                 {isActive && (
                   <motion.div
                     layoutId="activeNavTab"
-                    className="absolute inset-0 rounded-full shadow-sm"
+                    className="absolute inset-0 rounded-[var(--ui-radius-sm)] shadow-sm"
                     style={{
                       background: 'var(--accent)',
                       boxShadow: '0 4px 14px -2px var(--accent-glow)',
@@ -321,14 +304,14 @@ export default function Header({
               aria-pressed={walkthroughOpen}
               title="Interactive Walkthrough Zoom Tour"
               aria-label="Toggle walkthrough zoom"
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-mono transition-all ${
+              className={`inline-flex h-8 items-center gap-1.5 rounded-[var(--ui-radius)] border px-2.5 text-xs font-mono transition-all ${
                 walkthroughOpen
                   ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] font-semibold'
                   : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text)]'
               }`}
             >
               <ZoomIn size={13} />
-              <span className="hidden xl:inline text-[11px]">Walkthrough</span>
+              <span className="hidden xl:inline text-[11px]">Tour</span>
             </button>
           )}
 
@@ -338,108 +321,21 @@ export default function Header({
               onClick={onOpenPalette}
               title="Quick Search (Ctrl+K)"
               aria-label="Open command palette"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-mono text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text)] transition-all"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-2.5 text-xs font-mono text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text)] transition-all"
             >
               <Search size={13} className="text-[var(--accent)]" />
               <span className="hidden xl:inline text-[11px]">Ctrl+K</span>
             </button>
           )}
 
-          {/* Theme Toggle */}
           <ThemeToggle />
 
-          <button
-            type="button"
-            onClick={() => dispatch(toggleLowFx())}
-            aria-pressed={lowFx}
-            aria-label={lowFx ? 'Calm reading is on. Switch to full motion' : 'Turn on Calm Reading'}
-            title={lowFx ? 'Calm Reading · On' : 'Calm Reading · Off'}
-            className={`hidden min-[381px]:inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all ${lowFx ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--text)]'}`}
-          >
-            <Zap size={14} aria-hidden="true" />
-          </button>
-
-          {/* Desktop Display Preferences Popover */}
-          <div className="relative hidden min-[1280px]:block" ref={prefsRef}>
-            <button
-              type="button"
-              onClick={() => setPrefsOpen((v) => !v)}
-              title="Display & FX Preferences"
-              aria-label="Display & FX Preferences"
-              aria-expanded={prefsOpen}
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all ${
-                prefsOpen || lowFx
-                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                  : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--text)]'
-              }`}
-            >
-              <SlidersHorizontal size={13} />
-            </button>
-
-            <AnimatePresence>
-              {prefsOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                  transition={{ duration: 0.16 }}
-                  className="absolute right-0 mt-2 w-60 rounded-2xl border border-[var(--line)] bg-[var(--bg-elevated)] p-3 shadow-2xl z-50 space-y-2"
-                >
-                  <div className="flex items-center justify-between px-1 pb-1.5 border-b border-[var(--line)] text-[10px] font-mono uppercase tracking-wider text-[var(--muted)]">
-                    <span>Display Controls</span>
-                    <span className="text-[var(--secondary)] font-bold">{progress}% read</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => dispatch(toggleTheme())}
-                    className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
-                  >
-                    <span className="flex items-center gap-2">
-                      {mode === 'night' ? <Sun size={13} /> : <Moon size={13} />}
-                      <span>Paper Mode</span>
-                    </span>
-                    <span className="font-mono text-[10px] text-[var(--accent)] uppercase">
-                      {mode === 'night' ? 'Dark Paper' : 'White Paper'}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => dispatch(toggleLowFx())}
-                    className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Zap size={13} className="text-[var(--accent)]" />
-                      <span>Calm Reading</span>
-                    </span>
-                    <span className="font-mono text-[10px] text-[var(--secondary)] uppercase">
-                      {lowFx ? 'Calm' : 'Full'}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => dispatch(toggleCustomCursor())}
-                    className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface)] transition-colors"
-                  >
-                    <span className="flex items-center gap-2">
-                      <MousePointer size={13} className="text-[var(--secondary)]" />
-                      <span>Ink Nib Cursor</span>
-                    </span>
-                    <span className="font-mono text-[10px] text-[var(--accent)] uppercase">
-                      {customCursor ? 'On' : 'Off'}
-                    </span>
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          <ThemeStudioPopover progress={progress} showProgress />
 
           <MagneticButton strength={0.18}>
             <Link
               href="/admin"
-              className="hidden min-[1280px]:inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold font-mono !text-[var(--text)] uppercase tracking-wider transition-all hover:border-[var(--accent)] hover:!text-[var(--accent)]"
+              className="hidden min-[1280px]:inline-flex h-8 items-center gap-1 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-bold font-mono !text-[var(--text)] uppercase tracking-wider transition-all hover:border-[var(--accent)] hover:!text-[var(--accent)]"
             >
               <Terminal size={12} className="text-[var(--accent)]" />
               <span>Admin</span>
@@ -448,7 +344,7 @@ export default function Header({
 
           <button
             type="button"
-            className="inline-flex min-[1280px]:hidden h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+            className="inline-flex min-[1280px]:hidden h-9 w-9 items-center justify-center rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--accent)]"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
@@ -524,11 +420,44 @@ export default function Header({
               ))}
             </div>
 
+            <div className="mt-3">
+              <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">Theme Skin</p>
+              <div className="grid grid-cols-4 gap-1.5">
+                {THEME_PRESET_LIST.map((item) => {
+                  const activePreset = preset === item.id
+                  const accent = mode === 'night' ? item.palette.shuGlowColor : item.palette.sealColor
+                  const surface = mode === 'night' ? item.palette.nightWaterColor : item.palette.paperColor
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => dispatch(setPreset(item.id))}
+                      aria-pressed={activePreset}
+                      className={`flex flex-col items-center justify-center gap-1 rounded-[var(--ui-radius)] border p-2 text-[10px] font-mono ${
+                        activePreset
+                          ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)] font-bold'
+                          : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="flex h-5 w-5 items-center justify-center rounded-[var(--ui-radius-sm)] border font-serif text-[11px]"
+                        style={{ background: surface, borderColor: accent, color: accent }}
+                      >
+                        {item.sealMark}
+                      </span>
+                      <span className="truncate max-w-full">{item.shortName}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => dispatch(toggleLowFx())}
-                className="flex min-h-11 items-center justify-between border border-[var(--line)] bg-[var(--surface)] p-3 text-xs font-semibold uppercase tracking-wider !text-[var(--text)]"
+                className="flex min-h-11 items-center justify-between rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] p-3 text-xs font-semibold uppercase tracking-wider !text-[var(--text)]"
               >
                 <span>Calm Reading: {lowFx ? 'ON' : 'OFF'}</span>
                 <Zap size={14} className={lowFx ? 'text-[var(--accent)]' : ''} />
@@ -537,7 +466,7 @@ export default function Header({
               <Link
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="flex min-h-11 items-center justify-center gap-2 border border-[var(--line)] bg-[var(--surface)] p-3 text-xs font-bold font-mono !text-[var(--accent)] uppercase tracking-wider"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] p-3 text-xs font-bold font-mono !text-[var(--accent)] uppercase tracking-wider"
               >
                 <Terminal size={14} />
                 <span>Admin Console</span>
@@ -550,7 +479,7 @@ export default function Header({
                     setOpen(false)
                     promptInstall()
                   }}
-                  className="col-span-full flex min-h-11 items-center justify-center gap-2 border border-[var(--line-glow)] bg-[var(--accent-soft)] p-3 text-xs font-bold font-mono !text-[var(--accent)] uppercase tracking-wider"
+                  className="col-span-full flex min-h-11 items-center justify-center gap-2 rounded-[var(--ui-radius)] border border-[var(--line-glow)] bg-[var(--accent-soft)] p-3 text-xs font-bold font-mono !text-[var(--accent)] uppercase tracking-wider"
                 >
                   <Smartphone size={14} />
                   <span>Install Mobile App</span>

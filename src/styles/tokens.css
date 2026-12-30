@@ -1,0 +1,399 @@
+@theme {
+  --font-sans: var(--font-zen-kaku), "Yu Gothic", "Meiryo", sans-serif;
+  --font-display: var(--font-cormorant), "Yu Mincho", Georgia, serif;
+  --font-serif: var(--font-cormorant), "Yu Mincho", Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ============================================================================
+   DESIGN TOKENS & VISUAL THEME PRESETS
+   ============================================================================ */
+:root {
+  --washi: #F1EBDD;
+  --washi-aged: #E7DECD;
+  --paper-white: #F8F5EC;
+  --sumi: #0B0B0A;
+  --ink: #171715;
+  --ink-wet: #4A4741;
+  --ink-smoke: #615D55;
+  --mist: #8A8378;
+  --mist-light: #B9B2A4;
+  --shu: #B33A2F;
+  --shu-deep: #9E2F26;
+  --shu-glow: #E87568;
+  --gold: #9C7C3C;
+  --night-ink: var(--washi);
+
+  /* Shared 8-Point Spatial Grid (8px base module) */
+  --space-1: 0.5rem;   /* 8px */
+  --space-2: 1rem;     /* 16px */
+  --space-3: 1.5rem;   /* 24px */
+  --space-4: 2rem;     /* 32px */
+  --space-5: 2.5rem;   /* 40px */
+  --space-6: 3rem;     /* 48px */
+  --space-8: 4rem;     /* 64px */
+
+  /* Disciplined 4-Size Typographic Scale */
+  --scale-meta: clamp(0.6875rem, 0.74vw, 0.75rem);     /* ~11–12px: eyebrow, mono telemetry, badges */
+  --scale-body: clamp(0.9375rem, 1.05vw, 1rem);        /* ~15–16px: prose copy, descriptions */
+  --scale-heading: clamp(1.375rem, 2.6vw, 2.25rem);    /* ~22–36px: section titles & card headings */
+  --scale-display: clamp(2.5rem, 4.4vw, 3.75rem);      /* ~40–60px: hero nameplate & display headers */
+
+  /* Shared UI Architecture Tokens (8pt aligned) */
+  --ui-radius: 2px;
+  --ui-radius-sm: 2px;
+  --ui-radius-pill: 9999px;
+  --ui-gap: var(--space-2);
+  --ui-control-height: 44px;
+  --ui-panel-padding: clamp(var(--space-2), 2.5vw, var(--space-3));
+  --ui-focus: 2px solid var(--accent);
+  --paper-grid-bg: radial-gradient(var(--ink-grid) 0.55px, transparent 0.7px);
+  --paper-grid-size: 8px 8px;
+  --section-tone-bg: radial-gradient(circle, var(--manga-tone) 0.75px, transparent 1px) left top / 8px 8px;
+}
+
+[data-visual-theme="sumi-e"] {
+  --washi: #F1EBDD;
+  --washi-aged: #E7DECD;
+  --paper-white: #F8F5EC;
+  --sumi: #0B0B0A;
+  --ink: #171715;
+  --ink-wet: #4A4741;
+  --ink-smoke: #615D55;
+  --mist: #8A8378;
+  --mist-light: #B9B2A4;
+  --night-ink: #F1EBDD;
+  --shu: #B33A2F;
+  --shu-deep: #9E2F26;
+  --shu-glow: #E87568;
+  --gold: #9C7C3C;
+  --ui-radius: 2px;
+  --ui-radius-sm: 2px;
+}
+
+[data-visual-theme="blueprint"] {
+  --washi: #EDF2F3;
+  --washi-aged: #DAE3E6;
+  --paper-white: #F8FBFC;
+  --sumi: #101A22;
+  --ink: #14202A;
+  --ink-wet: #354C5C;
+  --ink-smoke: #486070;
+  --mist: #6E8594;
+  --mist-light: #B4C7D4;
+  --night-ink: #E9F1F5;
+  --shu: #1E5A8A;
+  --shu-deep: #17466C;
+  --shu-glow: #7CC4EA;
+  --gold: #2A7B9B;
+  --ui-radius: 3px;
+  --ui-radius-sm: 2px;
+  --paper-grid-bg:
+    linear-gradient(to right, var(--ink-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ink-grid) 1px, transparent 1px);
+  --paper-grid-size: 24px 24px;
+  --section-tone-bg:
+    linear-gradient(to right, color-mix(in srgb, var(--manga-tone) 38%, transparent) 1px, transparent 1px) left top / 32px 32px,
+    linear-gradient(to bottom, color-mix(in srgb, var(--manga-tone) 38%, transparent) 1px, transparent 1px) left top / 32px 32px;
+}
+
+[data-visual-theme="moss-paper"] {
+  --washi: #F1F0E6;
+  --washi-aged: #E1E0D2;
+  --paper-white: #F7F6ED;
+  --sumi: #171A15;
+  --ink: #20231C;
+  --ink-wet: #4B5044;
+  --ink-smoke: #5C6155;
+  --mist: #82877A;
+  --mist-light: #C0C5B6;
+  --night-ink: #EEEFE5;
+  --shu: #4C643E;
+  --shu-deep: #3B4F30;
+  --shu-glow: #B5C994;
+  --gold: #8A7E46;
+  --ui-radius: 6px;
+  --ui-radius-sm: 4px;
+  --paper-grid-size: 9px 9px;
+}
+
+[data-visual-theme="sepia-scroll"] {
+  --washi: #EFE4CF;
+  --washi-aged: #E2D2B6;
+  --paper-white: #F6EFDF;
+  --sumi: #191713;
+  --ink: #2B2119;
+  --ink-wet: #5E4E41;
+  --ink-smoke: #6E5D4F;
+  --mist: #8E7D6D;
+  --mist-light: #CBBBA6;
+  --night-ink: #F5E9D3;
+  --shu: #8B3D2E;
+  --shu-deep: #713022;
+  --shu-glow: #D88B6D;
+  --gold: #9A7238;
+  --ui-radius: 3px;
+  --ui-radius-sm: 2px;
+}
+
+/* ============================================================================
+   DARK MODE: Black paper & luminous ink (preset-aware via color-mix)
+   ============================================================================ */
+:root,
+[data-theme="night"] {
+  color-scheme: dark;
+  --bg: var(--sumi);
+  --bg-elevated: color-mix(in srgb, var(--sumi) 88%, var(--night-ink) 12%);
+  --surface: color-mix(in srgb, var(--sumi) 82%, var(--night-ink) 18%);
+  --surface-soft: color-mix(in srgb, var(--night-ink) 5%, transparent);
+  --surface-glass: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
+  --glass-base: color-mix(in srgb, var(--bg-elevated) 66%, transparent);
+  --glass-elevated: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
+  --glass-overlay: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+  --glass-border: color-mix(in srgb, var(--night-ink) 16%, transparent);
+  --glass-edge: inset 0 1px 0 color-mix(in srgb, var(--night-ink) 12%, transparent);
+  --ambient-a: color-mix(in srgb, var(--shu-glow) 13%, transparent);
+  --ambient-b: color-mix(in srgb, var(--gold) 10%, transparent);
+  --ambient-sheen: color-mix(in srgb, var(--night-ink) 7%, transparent);
+  --text: var(--night-ink);
+  --text-secondary: var(--mist-light);
+  --muted: var(--mist-light);
+  --accent: var(--shu-glow);
+  --on-accent: var(--sumi);
+  --accent-soft: color-mix(in srgb, var(--shu-glow) 18%, transparent);
+  --accent-glow: color-mix(in srgb, var(--shu-glow) 38%, transparent);
+  --secondary: var(--mist-light);
+  --secondary-soft: color-mix(in srgb, var(--mist-light) 12%, transparent);
+  --secondary-glow: color-mix(in srgb, var(--mist-light) 28%, transparent);
+  --tertiary: var(--night-ink);
+  --tertiary-soft: color-mix(in srgb, var(--night-ink) 10%, transparent);
+  --wash-a: color-mix(in srgb, var(--night-ink) 7%, transparent);
+  --wash-b: color-mix(in srgb, var(--shu-glow) 8%, transparent);
+  --wash-c: color-mix(in srgb, var(--mist-light) 5%, transparent);
+  --wash-cursor: color-mix(in srgb, var(--night-ink) 12%, transparent);
+  --aurora-glow: color-mix(in srgb, var(--shu-glow) 7%, transparent);
+  --ink-watermark: color-mix(in srgb, var(--night-ink) 12%, transparent);
+  --ink-grid: color-mix(in srgb, var(--night-ink) 6.5%, transparent);
+  --line: color-mix(in srgb, var(--night-ink) 20%, transparent);
+  --line-glow: color-mix(in srgb, var(--night-ink) 46%, transparent);
+  --shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.72);
+  --spot: color-mix(in srgb, var(--night-ink) 8%, transparent);
+  --portrait-vignette: linear-gradient(180deg, transparent 42%, color-mix(in srgb, var(--sumi) 80%, transparent) 84%, color-mix(in srgb, var(--sumi) 96%, transparent) 100%);
+  --portrait-plate-text: var(--night-ink);
+  --portrait-plate-sub: var(--mist-light);
+  --code-bg: color-mix(in srgb, var(--sumi) 96%, black 4%);
+  --code-header: color-mix(in srgb, var(--sumi) 88%, var(--night-ink) 12%);
+  --code-border: color-mix(in srgb, var(--night-ink) 20%, transparent);
+  --code-text: var(--night-ink);
+  --code-muted: var(--mist-light);
+  --status-ongoing-bg: color-mix(in srgb, var(--mist-light) 10%, transparent);
+  --status-ongoing-text: var(--night-ink);
+  --status-ongoing-border: color-mix(in srgb, var(--mist-light) 26%, transparent);
+  --status-draft-bg: color-mix(in srgb, var(--mist-light) 7%, transparent);
+  --status-draft-text: var(--mist-light);
+  --status-draft-border: color-mix(in srgb, var(--mist-light) 20%, transparent);
+  --status-done-bg: color-mix(in srgb, var(--shu-glow) 18%, transparent);
+  --status-done-text: var(--night-ink);
+  --status-done-border: color-mix(in srgb, var(--shu-glow) 42%, transparent);
+  --status-concept-bg: color-mix(in srgb, var(--mist-light) 6.5%, transparent);
+  --status-concept-text: var(--mist-light);
+  --status-concept-border: color-mix(in srgb, var(--mist-light) 18%, transparent);
+  --cloud-fill: color-mix(in srgb, var(--night-ink) 18%, transparent);
+  --cloud-tint: color-mix(in srgb, var(--mist-light) 10%, transparent);
+  --cloud-stroke: var(--night-ink);
+  --manga-panel-line: color-mix(in srgb, var(--night-ink) 64%, transparent);
+  --manga-panel-shadow: rgba(0, 0, 0, 0.52);
+  --manga-ink: var(--night-ink);
+  --manga-tone: color-mix(in srgb, var(--night-ink) 22%, transparent);
+  --paper-grain-opacity: 0.025;
+}
+
+/* ============================================================================
+   LIGHT MODE: Washi paper & archival ink (preset-aware via color-mix)
+   ============================================================================ */
+[data-theme="daybreak"],
+[data-theme="day"] {
+  color-scheme: light;
+  --bg: var(--washi);
+  --bg-elevated: var(--paper-white);
+  --surface: var(--washi-aged);
+  --surface-soft: color-mix(in srgb, var(--ink) 4%, transparent);
+  --surface-glass: color-mix(in srgb, var(--paper-white) 76%, transparent);
+  --glass-base: color-mix(in srgb, var(--paper-white) 62%, transparent);
+  --glass-elevated: color-mix(in srgb, var(--paper-white) 80%, transparent);
+  --glass-overlay: color-mix(in srgb, var(--paper-white) 94%, transparent);
+  --glass-border: color-mix(in srgb, var(--ink) 14%, transparent);
+  --glass-edge: inset 0 1px 0 color-mix(in srgb, #ffffff 78%, transparent);
+  --ambient-a: color-mix(in srgb, var(--shu) 8%, transparent);
+  --ambient-b: color-mix(in srgb, var(--gold) 11%, transparent);
+  --ambient-sheen: color-mix(in srgb, var(--ink) 5%, transparent);
+  --text: var(--ink);
+  --text-secondary: var(--ink-wet);
+  --muted: var(--ink-smoke);
+  --accent: var(--shu);
+  --on-accent: var(--paper-white);
+  --accent-soft: color-mix(in srgb, var(--shu) 11%, transparent);
+  --accent-glow: color-mix(in srgb, var(--shu) 25%, transparent);
+  --secondary: var(--ink-wet);
+  --secondary-soft: color-mix(in srgb, var(--ink-wet) 9%, transparent);
+  --secondary-glow: color-mix(in srgb, var(--ink-wet) 22%, transparent);
+  --tertiary: var(--ink-wet);
+  --tertiary-soft: color-mix(in srgb, var(--ink) 7%, transparent);
+  --wash-a: color-mix(in srgb, var(--ink) 5.5%, transparent);
+  --wash-b: color-mix(in srgb, var(--shu) 5%, transparent);
+  --wash-c: color-mix(in srgb, var(--ink-wet) 4.5%, transparent);
+  --wash-cursor: color-mix(in srgb, var(--ink) 8%, transparent);
+  --aurora-glow: color-mix(in srgb, var(--shu) 4.5%, transparent);
+  --ink-watermark: color-mix(in srgb, var(--ink) 12%, transparent);
+  --ink-grid: color-mix(in srgb, var(--ink) 5.5%, transparent);
+  --line: color-mix(in srgb, var(--ink) 20%, transparent);
+  --line-glow: color-mix(in srgb, var(--ink) 44%, transparent);
+  --shadow: 0 18px 40px -16px color-mix(in srgb, var(--ink) 16%, transparent);
+  --spot: color-mix(in srgb, var(--ink) 6%, transparent);
+  --portrait-vignette: linear-gradient(180deg, transparent 44%, color-mix(in srgb, var(--ink) 78%, transparent) 84%, color-mix(in srgb, var(--ink) 95%, transparent) 100%);
+  --portrait-plate-text: #FFFFFF;
+  --portrait-plate-sub: var(--washi);
+  --code-bg: var(--washi-aged);
+  --code-header: color-mix(in srgb, var(--washi-aged) 82%, var(--ink) 18%);
+  --code-border: color-mix(in srgb, var(--ink) 20%, transparent);
+  --code-text: var(--ink);
+  --code-muted: var(--ink-wet);
+  --status-ongoing-bg: color-mix(in srgb, var(--ink-wet) 8%, transparent);
+  --status-ongoing-text: var(--ink);
+  --status-ongoing-border: color-mix(in srgb, var(--ink-wet) 22%, transparent);
+  --status-draft-bg: color-mix(in srgb, var(--ink-wet) 5%, transparent);
+  --status-draft-text: var(--ink-wet);
+  --status-draft-border: color-mix(in srgb, var(--ink-wet) 18%, transparent);
+  --status-done-bg: color-mix(in srgb, var(--shu) 10%, transparent);
+  --status-done-text: var(--ink);
+  --status-done-border: color-mix(in srgb, var(--shu) 28%, transparent);
+  --status-concept-bg: color-mix(in srgb, var(--ink-wet) 4%, transparent);
+  --status-concept-text: var(--ink-wet);
+  --status-concept-border: color-mix(in srgb, var(--ink-wet) 15%, transparent);
+  --cloud-fill: var(--paper-white);
+  --cloud-tint: var(--washi-aged);
+  --cloud-stroke: var(--ink-wet);
+  --manga-panel-line: color-mix(in srgb, var(--ink) 76%, transparent);
+  --manga-panel-shadow: color-mix(in srgb, var(--ink) 24%, transparent);
+  --manga-ink: var(--ink);
+  --manga-tone: color-mix(in srgb, var(--ink) 16%, transparent);
+  --paper-grain-opacity: 0.035;
+}
+
+/* ============================================================================
+   ALTERNATING CHAPTER TONES: Self-contained paper & night token scoping
+   ============================================================================ */
+.chapter-tone {
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+.chapter-tone--paper {
+  color-scheme: light;
+  --bg: var(--washi);
+  --bg-elevated: var(--paper-white);
+  --surface: var(--washi-aged);
+  --surface-soft: color-mix(in srgb, var(--ink) 4.5%, transparent);
+  --surface-glass: color-mix(in srgb, var(--paper-white) 78%, transparent);
+  --glass-base: color-mix(in srgb, var(--paper-white) 64%, transparent);
+  --glass-elevated: color-mix(in srgb, var(--paper-white) 82%, transparent);
+  --glass-overlay: color-mix(in srgb, var(--paper-white) 94%, transparent);
+  --glass-border: color-mix(in srgb, var(--ink) 15%, transparent);
+  --glass-edge: inset 0 1px 0 color-mix(in srgb, #ffffff 75%, transparent);
+  --ambient-a: color-mix(in srgb, var(--shu) 8%, transparent);
+  --ambient-b: color-mix(in srgb, var(--gold) 10%, transparent);
+  --ambient-sheen: color-mix(in srgb, var(--ink) 5%, transparent);
+  --text: var(--ink);
+  --text-secondary: var(--ink-wet);
+  --muted: var(--ink-smoke);
+  --accent: var(--shu);
+  --on-accent: var(--paper-white);
+  --accent-soft: color-mix(in srgb, var(--shu) 11%, transparent);
+  --accent-glow: color-mix(in srgb, var(--shu) 26%, transparent);
+  --secondary: var(--ink-wet);
+  --secondary-soft: color-mix(in srgb, var(--ink-wet) 10%, transparent);
+  --secondary-glow: color-mix(in srgb, var(--ink-wet) 24%, transparent);
+  --tertiary: var(--ink);
+  --tertiary-soft: color-mix(in srgb, var(--ink) 7%, transparent);
+  --wash-a: color-mix(in srgb, var(--ink) 5.5%, transparent);
+  --wash-b: color-mix(in srgb, var(--shu) 5%, transparent);
+  --spot: color-mix(in srgb, var(--ink) 6%, transparent);
+  --shadow: 0 18px 40px -16px color-mix(in srgb, var(--ink) 16%, transparent);
+  --code-bg: var(--washi-aged);
+  --code-border: color-mix(in srgb, var(--ink) 20%, transparent);
+  --code-text: var(--ink);
+  --manga-ink: var(--ink);
+  --manga-tone: color-mix(in srgb, var(--ink) 16%, transparent);
+  --manga-panel-line: color-mix(in srgb, var(--ink) 76%, transparent);
+  --manga-panel-shadow: color-mix(in srgb, var(--ink) 24%, transparent);
+  --line: color-mix(in srgb, var(--ink) 22%, transparent);
+  --line-glow: color-mix(in srgb, var(--ink) 46%, transparent);
+}
+
+.chapter-tone--night {
+  color-scheme: dark;
+  --bg: var(--sumi);
+  --bg-elevated: color-mix(in srgb, var(--sumi) 88%, var(--night-ink) 12%);
+  --surface: color-mix(in srgb, var(--sumi) 82%, var(--night-ink) 18%);
+  --surface-soft: color-mix(in srgb, var(--night-ink) 5%, transparent);
+  --surface-glass: color-mix(in srgb, var(--bg-elevated) 78%, transparent);
+  --glass-base: color-mix(in srgb, var(--bg-elevated) 66%, transparent);
+  --glass-elevated: color-mix(in srgb, var(--bg-elevated) 84%, transparent);
+  --glass-overlay: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+  --glass-border: color-mix(in srgb, var(--night-ink) 16%, transparent);
+  --glass-edge: inset 0 1px 0 color-mix(in srgb, var(--night-ink) 12%, transparent);
+  --ambient-a: color-mix(in srgb, var(--shu-glow) 13%, transparent);
+  --ambient-b: color-mix(in srgb, var(--gold) 10%, transparent);
+  --ambient-sheen: color-mix(in srgb, var(--night-ink) 7%, transparent);
+  --text: var(--night-ink);
+  --text-secondary: var(--mist-light);
+  --muted: var(--mist-light);
+  --accent: var(--shu-glow);
+  --on-accent: var(--sumi);
+  --accent-soft: color-mix(in srgb, var(--shu-glow) 18%, transparent);
+  --accent-glow: color-mix(in srgb, var(--shu-glow) 36%, transparent);
+  --secondary: var(--mist-light);
+  --secondary-soft: color-mix(in srgb, var(--mist-light) 12%, transparent);
+  --secondary-glow: color-mix(in srgb, var(--mist-light) 28%, transparent);
+  --tertiary: var(--night-ink);
+  --tertiary-soft: color-mix(in srgb, var(--night-ink) 10%, transparent);
+  --wash-a: color-mix(in srgb, var(--night-ink) 7%, transparent);
+  --wash-b: color-mix(in srgb, var(--shu-glow) 8%, transparent);
+  --spot: color-mix(in srgb, var(--night-ink) 8%, transparent);
+  --shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.72);
+  --code-bg: color-mix(in srgb, var(--sumi) 96%, black 4%);
+  --code-border: color-mix(in srgb, var(--night-ink) 20%, transparent);
+  --code-text: var(--night-ink);
+  --manga-ink: var(--night-ink);
+  --manga-tone: color-mix(in srgb, var(--night-ink) 20%, transparent);
+  --manga-panel-line: color-mix(in srgb, var(--night-ink) 64%, transparent);
+  --manga-panel-shadow: rgba(0, 0, 0, 0.52);
+  --line: color-mix(in srgb, var(--night-ink) 22%, transparent);
+  --line-glow: color-mix(in srgb, var(--night-ink) 46%, transparent);
+}
+
+/* ============================================================================
+   TYPOGRAPHY STYLES
+   ============================================================================ */
+[data-type-style="modern"] {
+  --font-display: var(--font-zen-kaku), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), "Yu Mincho", Georgia, serif;
+}
+
+[data-type-style="sumi-e"] :is(h1, h2, h3, .font-display) {
+  font-family: var(--font-cormorant), "Yu Mincho", Georgia, serif;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+[data-type-style="editorial"] :is(h1, h2, h3, .font-display) {
+  font-family: var(--font-cormorant), "Yu Mincho", Georgia, serif;
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+
+[lang="ja"],
+.manga-chapter-kanji,
+.manga-sticky-indicator__kanji {
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+}

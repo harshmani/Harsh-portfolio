@@ -12,7 +12,10 @@ import Reveal from './Reveal'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { EngineeringNote, ProjectItem, SectionHeadingConfig, SkillsData } from '@/types/content'
 
-const InkSeal3D = dynamic(() => import('./InkSeal3D'), { ssr: false })
+const InkSeal3D = dynamic(() => import('./InkSeal3D'), {
+  ssr: false,
+  loading: () => <div className="ui-skeleton h-14 w-14 shrink-0 rounded-[var(--ui-radius)]" aria-hidden="true" />,
+})
 
 function getCategoryIcon(name: string) {
   const n = name.toLowerCase()
@@ -119,28 +122,28 @@ export default function Skills({
       <div className="walkthrough-stage w-full">
         <div className="mb-5 sm:mb-6">
           <TitleCard className="mb-0" eyebrow={h.eyebrow} title={h.title} kicker={h.kicker} />
-          <Link href="/skills-playground" className="mt-3 inline-flex items-center gap-2 border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold text-[var(--accent)] hover:border-[var(--accent)]">
+          <Link href="/skills-playground" className="mt-3 inline-flex items-center gap-2 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold text-[var(--accent)] hover:border-[var(--accent)] transition-colors">
             <Layers size={15} /> Open interactive skills playground ↗
           </Link>
         </div>
 
-        <div data-scroll-bar className="mb-5 min-w-0 max-w-full overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-5">
+        <div data-scroll-bar className="ui-toolbar mb-5 min-w-0 max-w-full overflow-hidden p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
             <div><p className="font-mono text-[10px] uppercase tracking-[.18em] text-[var(--accent)]">Interactive skill map</p><h3 className="mt-0.5 font-display text-base sm:text-lg font-semibold text-[var(--text)]">From interface to data layer</h3></div>
             <div className="flex items-center gap-2">
               <p className="hidden sm:block text-[11px] text-[var(--muted)]">Select a node to find shipped projects</p>
-              <div className="inline-flex rounded-xl border border-[var(--line)] bg-[var(--surface)] p-0.5 text-[10px] font-mono">
+              <div className="inline-flex rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] p-0.5 text-[10px] font-mono">
                 <button
                   type="button"
                   onClick={() => setOrbitMode(false)}
-                  className={`rounded-lg px-2.5 py-1 transition-colors ${!orbitMode ? 'bg-[var(--accent)] text-[var(--on-accent)] font-semibold' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}
+                  className={`rounded-[var(--ui-radius-sm)] px-2.5 py-1 transition-colors ${!orbitMode ? 'bg-[var(--accent)] text-[var(--on-accent)] font-semibold' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}
                 >
                   Pipeline
                 </button>
                 <button
                   type="button"
                   onClick={() => setOrbitMode(true)}
-                  className={`rounded-lg px-2.5 py-1 transition-colors ${orbitMode ? 'bg-[var(--accent)] text-[var(--on-accent)] font-semibold' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}
+                  className={`rounded-[var(--ui-radius-sm)] px-2.5 py-1 transition-colors ${orbitMode ? 'bg-[var(--accent)] text-[var(--on-accent)] font-semibold' : 'text-[var(--muted)] hover:text-[var(--text)]'}`}
                 >
                   Ink Orbit
                 </button>
@@ -152,19 +155,21 @@ export default function Skills({
             <div className="flex snap-x snap-mandatory touch-pan-x gap-2 overflow-x-auto overscroll-x-contain pb-2 md:flex-wrap md:overflow-visible md:pb-0">
               {mapSteps.map((step, index) => (
                 <div key={step} className="flex shrink-0 snap-start items-center gap-2">
-                  <button type="button" onClick={() => setMapSkill((current) => current === step ? null : step)} className={`cosmic-map-node rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 ${mapSkill === step ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] scale-[1.02]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)]'}`} aria-pressed={mapSkill === step}>{step}</button>
-                  {index < mapSteps.length - 1 && <span className="text-[var(--secondary)]" aria-hidden="true">→</span>}
+                  <button type="button" onClick={() => setMapSkill((current) => current === step ? null : step)} className={`cosmic-map-node rounded-[var(--ui-radius)] border px-3 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 ${mapSkill === step ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] scale-[1.02]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]'}`} aria-pressed={mapSkill === step}>{step}</button>
+                  {index < mapSteps.length - 1 && <span className="text-[var(--accent)]" aria-hidden="true">→</span>}
                 </div>
               ))}
             </div>
           ) : (
             <div
-              className="relative mx-auto my-2 flex h-56 sm:h-64 w-full max-w-md items-center justify-center overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--bg-elevated)]/70"
+              className="relative mx-auto my-2 flex h-60 sm:h-72 w-full max-w-lg items-center justify-center overflow-hidden rounded-[var(--ui-radius)] border border-[var(--manga-panel-line)] bg-[var(--bg-elevated)]/75"
               onMouseEnter={() => setOrbitPaused(true)}
               onMouseLeave={() => setOrbitPaused(false)}
             >
-              <div className="pointer-events-none absolute h-44 w-44 sm:h-52 sm:w-52 rounded-full border border-dashed border-[var(--line-glow)] opacity-60" />
-              <div className="pointer-events-none absolute h-28 w-28 sm:h-32 sm:w-32 rounded-full border border-[var(--line)]" />
+              <div className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-[var(--line)] opacity-60" />
+              <div className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-[var(--line)] opacity-60" />
+              <div className="pointer-events-none absolute h-48 w-48 sm:h-56 sm:w-56 rounded-full border border-dashed border-[var(--line-glow)] opacity-65" />
+              <div className="pointer-events-none absolute h-32 w-32 sm:h-36 sm:w-36 rounded-full border border-[var(--line)]" />
               <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                 {orbitTechs.map((tech, i) => {
                   const angle = (i / orbitTechs.length) * Math.PI * 2
@@ -172,7 +177,7 @@ export default function Skills({
                     stroke="var(--accent)" strokeWidth="0.35" strokeDasharray="1 1" opacity="0.5" />
                 })}
               </svg>
-              <div className="z-10 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--line-glow)] bg-[var(--accent-soft)] font-mono text-[10px] font-bold text-[var(--accent)]">
+              <div className="z-10 flex h-14 w-14 items-center justify-center rounded-[var(--ui-radius)] border border-[var(--accent)] bg-[var(--accent-soft)] font-mono text-[10px] font-bold text-[var(--accent)] shadow-sm">
                 STACK
               </div>
               <motion.div
@@ -202,10 +207,10 @@ export default function Skills({
                       animate={reduce || orbitPaused ? undefined : { rotate: -360 }}
                       transition={{ duration: 36, ease: 'linear', repeat: Infinity }}
                       style={{ left, top, transform: 'translate(-50%, -50%)' }}
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border px-2.5 py-1 text-[10px] font-mono font-semibold whitespace-nowrap transition-colors ${
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[var(--ui-radius)] border px-2.5 py-1 text-[10px] font-mono font-semibold whitespace-nowrap transition-colors ${
                         isSelected
                           ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] shadow-sm'
-                          : 'border-[var(--line)] bg-[var(--surface-glass)] text-[var(--text)] hover:border-[var(--accent)]'
+                          : 'border-[var(--manga-panel-line)] bg-[var(--surface-glass)] text-[var(--text)] hover:border-[var(--accent)]'
                       }`}
                     >
                       {tech}
@@ -224,7 +229,7 @@ export default function Skills({
               transition={{ duration: 0.22 }}
               className="overflow-hidden"
             >
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3" aria-live="polite"><span className="w-full text-xs text-[var(--muted)]">{mapProjects.length ? `Case studies using ${mapSkill}:` : `No matching project detail is tagged for ${mapSkill} yet.`}</span>{mapProjects.map((project) => <div key={project.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--line-glow)] bg-[var(--surface)] px-3 py-2"><Link href={`/projects/${encodeURIComponent(project.id)}`} className="text-[11px] font-semibold text-[var(--secondary)] hover:text-[var(--accent)]">{project.title} ↗</Link>{onSelectTech && <button type="button" onClick={() => onSelectTech(mapSkill)} className="border-l border-[var(--line)] pl-2 text-[10px] text-[var(--muted)] hover:text-[var(--text)]">Filter projects</button>}</div>)}</div>
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3" aria-live="polite"><span className="w-full text-xs text-[var(--muted)]">{mapProjects.length ? `Case studies using ${mapSkill}:` : `No matching project detail is tagged for ${mapSkill} yet.`}</span>{mapProjects.map((project) => <div key={project.id} className="flex flex-wrap items-center gap-2 rounded-[var(--ui-radius)] border border-[var(--line-glow)] bg-[var(--surface)] px-3 py-2"><Link href={`/projects/${encodeURIComponent(project.id)}`} className="text-[11px] font-semibold text-[var(--secondary)] hover:text-[var(--accent)]">{project.title} ↗</Link>{onSelectTech && <button type="button" onClick={() => onSelectTech(mapSkill)} className="border-l border-[var(--line)] pl-2 text-[10px] text-[var(--muted)] hover:text-[var(--text)]">Filter projects</button>}</div>)}</div>
               {relatedNotes.length > 0 && <div className="mt-3 flex flex-wrap gap-2 border-t border-[var(--line)] pt-3">
                 <span className="w-full text-xs text-[var(--muted)]">Related notes</span>
                 {relatedNotes.map((note) => <Link key={note.id} href={`/notes/${encodeURIComponent(note.id)}`} className="text-xs font-semibold text-[var(--secondary)] underline">{note.title} ↗</Link>)}
@@ -248,7 +253,7 @@ export default function Skills({
                 <div className="flex flex-col h-full min-w-0">
                   <div className="flex items-center justify-between gap-2 mb-4 min-w-0">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] border border-[var(--line-glow)] text-[var(--accent)]">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--ui-radius)] bg-[var(--accent-soft)] border border-[var(--line-glow)] text-[var(--accent)]">
                         <Icon size={16} />
                       </div>
                       <h3 className="font-display text-sm sm:text-base font-semibold tracking-normal text-[var(--text)] truncate">
@@ -292,10 +297,12 @@ export default function Skills({
                               ? `Used in ${matches.length} project(s) — click to filter`
                               : item
                           }
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-mono font-medium transition-colors duration-200 ${
-                            hasProjects
-                              ? 'border-[var(--line)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--secondary)] hover:text-[var(--secondary)] cursor-pointer'
-                              : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
+                          className={`inline-flex items-center gap-1.5 rounded-[var(--ui-radius)] border px-2.5 py-1 text-xs font-mono font-medium transition-colors duration-200 ${
+                            mapSkill === item
+                              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] cursor-pointer'
+                              : hasProjects
+                                ? 'border-[var(--line)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer'
+                                : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
                           }`}
                         >
                           <span
@@ -333,7 +340,7 @@ export default function Skills({
 
       {(skills?.currentlyLearning || []).length > 0 && (
         <Reveal delay={0.12}>
-          <div className="mt-5 rounded-2xl border border-[var(--line-glow)] bg-[var(--surface-glass)] p-4 sm:p-5">
+          <div className="ui-panel mt-5 border border-[var(--line-glow)] bg-[var(--surface-glass)] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[.16em] text-[var(--accent)]"><BookOpen size={12} /> Currently learning</p>
@@ -341,7 +348,7 @@ export default function Skills({
               </div>
               <div className="flex flex-wrap gap-2">
                 {skills?.currentlyLearning?.map((technology) => (
-                  <span key={technology} className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-mono text-[var(--text)]">{technology}</span>
+                  <span key={technology} className="ui-badge px-3 py-1.5 text-xs text-[var(--text)]">{technology}</span>
                 ))}
               </div>
             </div>

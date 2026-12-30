@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState, ReactElement } from 'react'
-import { ZoomIn } from 'lucide-react'
+import { ArrowUp, ZoomIn } from 'lucide-react'
 import { DEFAULT_SECTION_ORDER, mergeSectionOrder } from '@/lib/defaults'
 import { Profile, ReorderableSectionKey } from '@/types/content'
 import { smoothScrollTo } from '@/lib/smoothScroll'
@@ -90,7 +90,7 @@ export default function SectionProgressRail({
   return (
     <aside
       aria-label="Section progress rail"
-      className="hidden xl:flex fixed right-2.5 2xl:right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-1.5 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md px-2 py-2.5 shadow-lg"
+      className="hidden xl:flex fixed right-2.5 2xl:right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-1 rounded-[var(--ui-radius)] border border-[var(--manga-panel-line)] bg-[var(--surface-glass)] backdrop-blur-md px-2 py-2.5 shadow-lg"
     >
       {sections.map((s) => {
         const isActive = active === s.id
@@ -105,7 +105,7 @@ export default function SectionProgressRail({
             className={`manga-chapter-nav group relative flex items-center gap-2 py-1 px-1.5 ${isActive ? 'manga-chapter-nav--active' : ''}`}
           >
             <span
-              className={`pointer-events-none rounded-md border border-[var(--line)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10px] font-bold shadow-md transition-all ${
+              className={`pointer-events-none rounded-[var(--ui-radius)] border border-[var(--manga-panel-line)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10px] font-bold shadow-md transition-all ${
                 isActive
                   ? 'opacity-0 group-hover:opacity-100 text-[var(--accent)]'
                   : 'opacity-0 group-hover:opacity-100 text-[var(--text)]'
@@ -121,32 +121,44 @@ export default function SectionProgressRail({
               {s.code}
             </span>
             <span
-              className={`h-2 rounded-full transition-all ${
+              className={`h-[2px] transition-all ${
                 isActive
                   ? 'w-4 bg-[var(--on-accent)]'
-                  : 'w-2 bg-[var(--line)] group-hover:bg-[var(--secondary)]'
+                  : 'w-2 bg-[var(--line-glow)] group-hover:w-3 group-hover:bg-[var(--accent)]'
               }`}
             />
           </button>
         )
       })}
 
-      {onToggleWalkthrough && (
+      <div className="mt-1 flex w-full flex-col items-center gap-1 border-t border-[var(--line)] pt-1.5">
+        {onToggleWalkthrough && (
+          <button
+            type="button"
+            onClick={onToggleWalkthrough}
+            aria-pressed={walkthroughOpen}
+            title="Walkthrough Zoom Tour"
+            aria-label="Toggle walkthrough zoom tour"
+            className={`flex h-7 w-full items-center justify-center rounded-[var(--ui-radius-sm)] border transition-colors ${
+              walkthroughOpen
+                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
+                : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+            }`}
+          >
+            <ZoomIn size={13} />
+          </button>
+        )}
         <button
           type="button"
-          onClick={onToggleWalkthrough}
-          aria-pressed={walkthroughOpen}
-          title="Walkthrough Zoom Tour"
-          aria-label="Toggle walkthrough zoom tour"
-          className={`mt-1 flex h-7 w-7 items-center justify-center rounded-lg border transition-colors ${
-            walkthroughOpen
-              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
-              : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
-          }`}
+          onClick={() => smoothScrollTo(0)}
+          title="Scroll back to top"
+          aria-label="Scroll back to top"
+          className="flex h-6 w-full items-center justify-center gap-0.5 rounded-[var(--ui-radius-sm)] border border-[var(--line)] bg-[var(--surface)] font-mono text-[9px] font-bold text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
         >
-          <ZoomIn size={13} />
+          <ArrowUp size={11} />
+          <span>TOP</span>
         </button>
-      )}
+      </div>
     </aside>
   )
 }

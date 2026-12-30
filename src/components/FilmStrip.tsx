@@ -1,6 +1,8 @@
 'use client'
 
 import { ReactElement } from 'react'
+import { useAppSelector } from '@/store/hooks'
+import { THEME_PRESETS } from '@/lib/themePresets'
 
 interface FilmStripProps {
   label?: string
@@ -22,6 +24,8 @@ const CHAPTER_MARKS: Record<string, string> = {
 }
 
 export default function FilmStrip({ label = 'SEC // ARCHIVE', chapter, title }: FilmStripProps): ReactElement {
+  const preset = useAppSelector((s) => s.theme.preset)
+  const presetSeal = THEME_PRESETS[preset]?.sealMark || '墨'
   const displayLabel = chapter
     ? label.replace(/^(?:SEC|SECTION)\s*\/\/\s*\d+\s*[·:–-]\s*/i, '')
     : label
@@ -40,6 +44,13 @@ export default function FilmStrip({ label = 'SEC // ARCHIVE', chapter, title }: 
           }}
         />
         <span className="anime-hud-divider__node shrink-0" />
+        <span
+          lang="ja"
+          aria-hidden="true"
+          className="inline-flex h-4 w-4 shrink-0 items-center justify-center border border-[var(--accent)] rounded-[var(--ui-radius-sm)] font-serif text-[10px] font-bold text-[var(--accent)]"
+        >
+          {presetSeal}
+        </span>
         {chapter && <span className="manga-chapter-number font-mono text-[10px] tracking-wider">CH. {chapter}</span>}
         {chapter && CHAPTER_MARKS[chapter] && <span className="manga-chapter-kanji" aria-hidden="true">{CHAPTER_MARKS[chapter]}</span>}
         {title && <span className="manga-chapter-title">{title}</span>}

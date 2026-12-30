@@ -101,11 +101,15 @@ export default function SumiInkInteraction(): ReactElement | null {
       const velocityY = clamp((dy / cellY) * 0.34, -2.5, 2.5)
       const intensity = (0.68 + Math.min(distance / 60, 1) * 0.7) * Math.max(0, Math.min(100, themeConfig?.inkTrailStrength ?? 70)) / 70
       const radius = 3.4 + Math.min(distance / 60, 1) * 1.4
-      const targetSurface = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('.chapter-tone')
-      const inkColor = getComputedStyle(targetSurface || document.documentElement).getPropertyValue('--manga-ink').trim()
+      const targetSurface = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('.chapter-tone') || document.documentElement
+      const computedStyle = getComputedStyle(targetSurface)
+      const inkColor = computedStyle.getPropertyValue('--manga-ink').trim()
       const inkMatch = /^#([0-9a-f]{6})$/i.exec(inkColor)
+      const rgbMatch = /^rgba?\((\d+),\s*(\d+),\s*(\d+)/i.exec(computedStyle.color)
       if (inkMatch) {
         ink = [0, 2, 4].map((offset) => parseInt(inkMatch[1].slice(offset, offset + 2), 16))
+      } else if (rgbMatch) {
+        ink = [parseInt(rgbMatch[1], 10), parseInt(rgbMatch[2], 10), parseInt(rgbMatch[3], 10)]
       } else {
         ink = document.documentElement.dataset.theme === 'night' ? [241, 235, 221] : [23, 23, 21]
       }

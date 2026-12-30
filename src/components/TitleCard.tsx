@@ -19,6 +19,7 @@ export default function TitleCard({
   className = 'mb-6 sm:mb-8',
 }: TitleCardProps): ReactElement {
   const lowFx = useAppSelector((state) => state.theme.lowFx)
+  const preset = useAppSelector((state) => state.theme.preset)
   const rootRef = useRef<HTMLDivElement>(null)
 
   useGSAP(
@@ -107,41 +108,42 @@ export default function TitleCard({
           </div>
         </div>
       ) : null}
-      <h2 className="font-display text-2xl min-[400px]:text-[1.7rem] sm:text-3xl lg:text-[2.45rem] font-semibold tracking-tight leading-[1.12] text-[var(--text)]">
+      <h2 className="font-display text-[length:var(--scale-heading)] font-semibold tracking-tight leading-[1.15] text-[var(--text)]">
         {title}
       </h2>
       {kicker ? (
-        <p data-title-detail className="mt-2 sm:mt-2.5 max-w-2xl text-xs sm:text-sm lg:text-[0.95rem] leading-relaxed text-[var(--text-secondary)]">
+        <p data-title-detail className="mt-2 sm:mt-3 max-w-2xl text-[length:var(--scale-body)] leading-relaxed text-[var(--text-secondary)]">
           {kicker}
         </p>
       ) : null}
 
-      {/* Hand-drawn pen-and-ink line + watercolor wash underline */}
+      {/* Theme-adaptive editorial accent rule */}
       <div
         data-title-detail
         data-title-bar
-        className="relative mt-3.5 h-3 w-36 overflow-visible"
+        className="mt-3 flex items-center gap-2 max-w-[14rem]"
         aria-hidden="true"
       >
-        <div
-          className="absolute left-0 top-1 h-2 w-28 rounded-full blur-[5px] opacity-65"
-          style={{ background: 'linear-gradient(90deg, var(--wash-a), var(--wash-b), transparent)' }}
-        />
-        <svg viewBox="0 0 144 10" fill="none" className="relative h-2.5 w-full">
-          <path
-            d="M1 5.5 Q38 2.2 76 5.2 T142 4.5"
-            stroke="var(--accent)"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-          <path
-            d="M4 7.8 Q44 6.2 94 7.4"
-            stroke="var(--secondary)"
-            strokeWidth="0.9"
-            strokeOpacity="0.6"
-            strokeLinecap="round"
-          />
-        </svg>
+        {preset === 'blueprint' ? (
+          <>
+            <span className="h-[2px] w-12 bg-[var(--accent)]" />
+            <span className="h-2 w-[1px] bg-[var(--accent)]" />
+            <span className="h-[1px] flex-1 bg-[var(--line-glow)]" />
+            <span className="h-1.5 w-[1px] bg-[var(--secondary)]" />
+          </>
+        ) : preset === 'moss-paper' ? (
+          <>
+            <span className="h-[2px] w-14 rounded-full bg-[var(--accent)]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+            <span className="h-[1px] flex-1 bg-[var(--line)]" />
+          </>
+        ) : (
+          <>
+            <span className="h-[2px] w-14 bg-[var(--accent)]" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-[var(--accent)]" />
+            <span className="h-[1px] flex-1 bg-[var(--line-glow)]" />
+          </>
+        )}
       </div>
     </div>
   )

@@ -6,6 +6,9 @@ import { Compass, Download, Mail, Search, Smartphone, X } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 import { usePwaInstall } from '@/hooks/usePwaInstall'
 import { DEFAULT_SECTION_ORDER, mergeSectionOrder } from '@/lib/defaults'
+import { THEME_PRESET_LIST } from '@/lib/themePresets'
+import { useAppDispatch, useAppSelector } from '@/store/hooks'
+import { setPreset } from '@/store/features/themeSlice'
 import { Profile, ReorderableSectionKey } from '@/types/content'
 import { scrollToSection } from '@/lib/scrollToSection'
 import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
@@ -36,6 +39,9 @@ export default function MobileActionBar({
   const [heroPassed, setHeroPassed] = useState(false)
   const { canInstall, showIosGuide, setShowIosGuide, promptInstall } = usePwaInstall()
   useOverlayScrollLock(sheetOpen || showIosGuide)
+  const dispatch = useAppDispatch()
+  const mode = useAppSelector((s) => s.theme.mode)
+  const preset = useAppSelector((s) => s.theme.preset)
   const sv = profile?.sectionVisibility
 
   useEffect(() => {
@@ -102,7 +108,7 @@ export default function MobileActionBar({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
-              className="w-full max-w-sm rounded-2xl border border-[var(--line)] bg-[var(--bg-elevated)] p-4 shadow-2xl"
+              className="cosmic-modal w-full max-w-sm p-4"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between mb-3 pb-2 border-b border-[var(--line)]">
@@ -113,9 +119,9 @@ export default function MobileActionBar({
                   type="button"
                   onClick={() => setSheetOpen(false)}
                   aria-label="Close section menu"
-                  className="text-[var(--muted)]"
+                  className="rounded-[var(--ui-radius-sm)] border border-[var(--line)] bg-[var(--surface)] p-1 text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--text)]"
                 >
-                  <X size={16} />
+                  <X size={15} />
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -124,11 +130,45 @@ export default function MobileActionBar({
                     key={s.id}
                     type="button"
                     onClick={() => jump(s.id)}
-                    className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-left text-xs font-bold text-[var(--text)] active:border-[var(--accent)]"
+                    className="rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-left text-xs font-bold text-[var(--text)] active:border-[var(--accent)]"
                   >
                     {s.label}
                   </button>
                 ))}
+              </div>
+              <div className="mt-3 border-t border-[var(--line)] pt-2.5">
+                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                  Theme Skin
+                </p>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {THEME_PRESET_LIST.map((item) => {
+                    const isCurrent = preset === item.id
+                    const swatchAccent = mode === 'night' ? item.palette.shuGlowColor : item.palette.sealColor
+                    const swatchPaper = mode === 'night' ? item.palette.nightWaterColor : item.palette.paperColor
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => dispatch(setPreset(item.id))}
+                        aria-pressed={isCurrent}
+                        className={`flex flex-col items-center gap-1 rounded-[var(--ui-radius)] border py-1.5 px-1 text-[10px] font-mono ${
+                          isCurrent
+                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-bold text-[var(--text)]'
+                            : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="flex h-4 w-4 items-center justify-center rounded-[var(--ui-radius-sm)] border font-serif text-[10px]"
+                          style={{ background: swatchPaper, borderColor: swatchAccent, color: swatchAccent }}
+                        >
+                          {item.sealMark}
+                        </span>
+                        <span className="truncate max-w-full">{item.shortName}</span>
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
               {canInstall && (
                 <button
@@ -137,7 +177,7 @@ export default function MobileActionBar({
                     setSheetOpen(false)
                     promptInstall()
                   }}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--line-glow)] bg-[var(--accent-soft)] px-3 py-2.5 text-xs font-bold text-[var(--accent)]"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-[var(--ui-radius)] border border-[var(--line-glow)] bg-[var(--accent-soft)] px-3 py-2.5 text-xs font-bold text-[var(--accent)]"
                 >
                   <Smartphone size={14} />
                   <span>Install App on Home Screen</span>
@@ -233,7 +273,7 @@ export default function MobileActionBar({
           <button
             type="button"
             onClick={() => setSheetOpen((v) => !v)}
-            className="mobile-action-bar__button inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-[11px] font-mono font-semibold text-[var(--text)] active:border-[var(--accent)]"
+            className="mobile-action-bar__button inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-[11px] font-mono font-semibold text-[var(--text)] active:border-[var(--accent)]"
             aria-label="Open section jump menu"
           >
             <Compass size={14} className="shrink-0 text-[var(--accent)]" />
@@ -243,25 +283,25 @@ export default function MobileActionBar({
           <a
             href="#contact"
             onClick={(event) => { event.preventDefault(); jump('contact') }}
-            className="mobile-action-bar__button inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-[11px] font-semibold text-[var(--text)] no-underline active:border-[var(--secondary)]"
+            className="mobile-action-bar__button inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-[11px] font-semibold text-[var(--text)] no-underline active:border-[var(--accent)]"
             aria-label="Go to contact section"
           >
-            <Mail size={14} className="shrink-0 text-[var(--secondary)]" />
+            <Mail size={14} className="shrink-0 text-[var(--accent)]" />
             <span className="mobile-action-bar__label truncate">Contact</span>
           </a>
 
           <button
             type="button"
             onClick={onOpenPalette}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--text)]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] text-[var(--text)]"
             aria-label="Quick search"
           >
-            <Search size={15} className="shrink-0 text-[var(--secondary)]" />
+            <Search size={15} className="shrink-0 text-[var(--accent)]" />
           </button>
 
           <a
             href="/api/resume"
-            className="mobile-action-bar__button inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-2 py-1.5 text-[11px] font-semibold text-[var(--on-accent)] no-underline"
+            className="mobile-action-bar__button inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-[var(--ui-radius)] bg-[var(--accent)] px-2 py-1.5 text-[11px] font-semibold text-[var(--on-accent)] no-underline"
             aria-label="Download CV"
           >
             <Download size={13} className="shrink-0" />

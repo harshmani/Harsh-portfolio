@@ -36,7 +36,7 @@ export default function ProjectCoverArt({ project }: { project: ProjectItem }) {
         <text x="25" y="37">ARCHITECTURE / {String(seed % 100).padStart(2, '0')}</text>
         {modules.map((module, i) => <text key={module.name} x={70 + i * 84} y="181" fontSize="6" letterSpacing="0">{module.name.length > 12 ? `${module.name.slice(0, 11)}…` : module.name}</text>)}
       </g>
-      <g fill="none" stroke="#a3352b" strokeWidth="1.4" opacity=".85">
+      <g fill="none" stroke="var(--accent)" strokeWidth="1.4" opacity=".85">
         <rect x="425" y="205" width="28" height="23" />
         <path d="M430 211h18m-18 5h13m-13 5h18" />
       </g>

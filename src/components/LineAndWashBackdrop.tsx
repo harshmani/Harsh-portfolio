@@ -10,6 +10,8 @@ import { ReactElement } from 'react'
 export default function LineAndWashBackdrop(): ReactElement {
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+      <div className="ambient-light-orb ambient-light-orb--primary" />
+      <div className="ambient-light-orb ambient-light-orb--secondary" />
       <div className="manga-background-texture absolute inset-0" />
       <svg
         className="relative z-10 h-full w-full opacity-[0.045]"

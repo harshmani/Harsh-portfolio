@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, ReactElement, ReactNode } from 'react'
-import { Layout, Menu, Button, Typography, Space, Drawer, Spin, Badge, Tag, Popconfirm, Empty, App } from 'antd'
+import { Layout, Menu, Button, Typography, Space, Drawer, Badge, Tag, Popconfirm, Empty, App } from 'antd'
 import type { MenuProps } from 'antd'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -33,6 +33,7 @@ import { setContent } from '@/store/features/contentSlice'
 import { adminClient } from '@/lib/adminClient'
 import ThemeToggle from '@/components/ThemeToggle'
 import CodeBracketsIcon from '@/components/CodeBracketsIcon'
+import { AdminConsoleSkeleton } from '@/components/ui/Skeleton'
 import { PublicContent } from '@/types/content'
 
 const { Header, Sider, Content } = Layout
@@ -207,11 +208,7 @@ export default function AdminShell({ children }: { children: ReactNode }): React
   ]
 
   if (checking) {
-    return (
-      <div className="admin-console min-h-screen flex items-center justify-center bg-[var(--bg)]">
-        <Spin size="large" />
-      </div>
-    )
+    return <AdminConsoleSkeleton />
   }
 
   return (

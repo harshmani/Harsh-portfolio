@@ -1,0 +1,452 @@
+/* ============================================================================
+   PAGE ARCHITECTURE, SECTIONS, CHAPTER DIVIDERS & MASTHEAD HEADER
+   ============================================================================ */
+.portfolio-section {
+  position: relative;
+  width: 100%;
+  min-height: calc(100svh - var(--header-h));
+  scroll-margin-top: calc(var(--header-h) + var(--space-1));
+  padding-block: clamp(var(--space-4), 5vh, var(--space-8));
+  margin-block: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+@supports (height: 100dvh) {
+  .portfolio-section {
+    min-height: calc(100dvh - var(--header-h));
+  }
+}
+
+.walkthrough-stage {
+  position: relative;
+  width: 100%;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.walkthrough-active-lens {
+  outline: 1.5px dashed var(--line-glow);
+  outline-offset: 8px;
+  border-radius: calc(var(--ui-radius) + 8px);
+  transition: outline-color 0.3s ease;
+}
+
+.reveal-parallax-layer {
+  position: relative;
+  z-index: 0;
+  min-width: 0;
+  height: 100%;
+}
+
+/* Inked editorial chapter texture: light halftone background with clean margins. */
+.portfolio-section::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: var(--section-tone-bg);
+  opacity: calc(var(--chapter-aura-opacity, 0.22) * 0.55);
+}
+
+.portfolio-section::after {
+  content: none;
+}
+
+.portfolio-section h2,
+.case-study-spread h2 {
+  font-family: var(--font-display);
+  font-size: var(--scale-heading);
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+  line-height: 1.15;
+}
+
+.portfolio-section p,
+.case-study-spread p,
+.case-study-spread li {
+  max-width: 68ch;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+/* ============================================================================
+   PAPER MASTHEAD HEADER (Layered Glass)
+   ============================================================================ */
+.site-header {
+  background: var(--glass-base);
+  backdrop-filter: blur(16px) saturate(115%);
+  -webkit-backdrop-filter: blur(16px) saturate(115%);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--glass-edge);
+  transition:
+    background-color 0.32s ease,
+    backdrop-filter 0.32s ease,
+    box-shadow 0.32s ease,
+    border-color 0.32s ease;
+}
+
+.site-header[data-chapter-tone="paper"] {
+  --bg: var(--washi);
+  --bg-elevated: var(--paper-white);
+  --surface: var(--washi-aged);
+  --surface-glass: color-mix(in srgb, var(--paper-white) 94%, transparent);
+  --surface-soft: color-mix(in srgb, var(--ink) 4.5%, transparent);
+  --text: var(--ink);
+  --text-secondary: var(--ink-wet);
+  --muted: var(--ink-smoke);
+  --accent: var(--shu);
+  --accent-soft: color-mix(in srgb, var(--shu) 12%, transparent);
+  --accent-glow: color-mix(in srgb, var(--shu) 24%, transparent);
+  --on-accent: var(--paper-white);
+  --secondary: var(--ink-wet);
+  --tertiary: var(--ink);
+  --line: color-mix(in srgb, var(--ink) 20%, transparent);
+  --line-glow: color-mix(in srgb, var(--ink) 44%, transparent);
+  --shadow: 0 12px 32px -18px color-mix(in srgb, var(--ink) 28%, transparent);
+}
+
+.site-header[data-chapter-tone="night"],
+[data-theme="night"] .site-header[data-chapter-tone="paper"] {
+  --bg: var(--sumi);
+  --bg-elevated: color-mix(in srgb, var(--sumi) 88%, var(--night-ink) 12%);
+  --surface: color-mix(in srgb, var(--sumi) 82%, var(--night-ink) 18%);
+  --surface-glass: color-mix(in srgb, var(--sumi) 92%, transparent);
+  --surface-soft: color-mix(in srgb, var(--night-ink) 6%, transparent);
+  --text: var(--night-ink);
+  --text-secondary: var(--mist-light);
+  --muted: var(--mist-light);
+  --accent: var(--shu-glow);
+  --accent-soft: color-mix(in srgb, var(--shu-glow) 18%, transparent);
+  --accent-glow: color-mix(in srgb, var(--shu-glow) 34%, transparent);
+  --on-accent: var(--sumi);
+  --secondary: var(--mist-light);
+  --tertiary: var(--night-ink);
+  --line: color-mix(in srgb, var(--night-ink) 20%, transparent);
+  --line-glow: color-mix(in srgb, var(--night-ink) 48%, transparent);
+  --shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.72);
+}
+
+.site-header[data-scrolled="true"] {
+  background: var(--glass-overlay);
+  backdrop-filter: blur(22px) saturate(120%);
+  -webkit-backdrop-filter: blur(22px) saturate(120%);
+  border-bottom-color: var(--glass-border);
+  box-shadow: var(--glass-edge), var(--shadow);
+}
+
+.site-header nav,
+.site-header .nav-brand__mark,
+.site-header [aria-label="Main navigation"] a {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.nav-brand__mark {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  color: var(--on-accent);
+  border-radius: calc(var(--ui-radius) + 4px);
+  background: var(--accent);
+  box-shadow: 0 6px 14px -4px var(--accent-glow);
+}
+
+[data-type-style="sumi-e"] .site-header :is(a, button),
+[data-type-style="sumi-e"] footer :is(a, button) {
+  border-radius: var(--ui-radius);
+}
+
+/* ============================================================================
+   MANGA CHAPTER DIVIDERS & STICKY READING INDICATOR
+   ============================================================================ */
+.anime-hud-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 0.95rem 1rem;
+  opacity: 0.92;
+}
+
+.chapter-sword-stroke {
+  position: absolute;
+  z-index: 0;
+  left: 26%;
+  top: 50%;
+  width: 48%;
+  height: 1px;
+  pointer-events: none;
+  transform: translateY(-50%) rotate(-2.2deg);
+  transform-origin: left center;
+  background: linear-gradient(90deg, transparent, var(--manga-ink) 15%, var(--manga-ink) 88%, transparent);
+  opacity: 0.32;
+}
+
+.manga-chapter-kanji {
+  align-self: center;
+  color: var(--accent);
+  font: 600 0.9rem/1 var(--font-serif);
+  writing-mode: vertical-rl;
+  opacity: 0.78;
+}
+
+.anime-hud-divider__line {
+  flex: 1;
+  height: 2px;
+  transform-origin: center;
+  background: linear-gradient(90deg, transparent, var(--manga-panel-line) 8%, var(--manga-ink) 50%, var(--manga-panel-line) 92%, transparent);
+}
+
+.anime-hud-divider__center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.35rem, 1vw, 0.65rem);
+  padding: 0.3rem 0.95rem;
+  border-radius: var(--ui-radius);
+  background: var(--bg-elevated);
+  border: 2px solid var(--manga-panel-line);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--manga-panel-shadow) 70%, transparent);
+  max-width: min(92vw, 56rem);
+}
+
+.anime-hud-divider__node {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--accent);
+  animation: divider-node-pulse 3.4s ease-in-out infinite;
+}
+
+@keyframes divider-node-pulse {
+  0%, 100% { transform: rotate(45deg) scale(0.9); opacity: 0.7; }
+  50% { transform: rotate(135deg) scale(1.12); opacity: 1; }
+}
+
+.manga-chapter-number {
+  flex: 0 0 auto;
+  padding: 0.1rem 0.38rem;
+  border-radius: var(--ui-radius-sm);
+  color: var(--on-accent);
+  background: var(--accent);
+  letter-spacing: 0.08em;
+}
+
+.manga-chapter-title {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.8vw, 1.3rem);
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.manga-chapter-label {
+  color: var(--muted);
+  font-size: 0.58rem;
+}
+
+.manga-sticky-indicator {
+  position: absolute;
+  z-index: 45;
+  top: calc(100% + 0.35rem);
+  right: clamp(0.75rem, 3vw, 1.5rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.28rem 0.45rem 0.28rem 0.35rem;
+  border: 1px solid var(--line-glow);
+  border-radius: var(--ui-radius);
+  background: var(--surface-glass);
+  color: var(--text-secondary);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--manga-panel-shadow) 42%, transparent), var(--shadow);
+  backdrop-filter: blur(12px);
+  font: 600 0.58rem/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.manga-sticky-indicator > .truncate {
+  max-width: min(40vw, 15rem);
+}
+
+.manga-sticky-indicator__chapter {
+  flex: 0 0 auto;
+  padding: 0.22rem 0.36rem;
+  border-radius: var(--ui-radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+}
+
+.manga-sticky-indicator button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.7rem;
+  min-width: 1.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--ui-radius-sm);
+  color: var(--text);
+}
+
+.manga-sticky-indicator button:hover,
+.manga-sticky-indicator button:focus-visible {
+  border-color: var(--manga-ink);
+  color: var(--accent);
+}
+
+.manga-sticky-indicator--resume button:first-of-type {
+  padding-inline: 0.45rem;
+  border: 0;
+  color: var(--accent);
+}
+
+/* ============================================================================
+   RESPONSIVE LAYOUT & MOBILE SHELL GUARDS
+   ============================================================================ */
+body:has(.mobile-install-banner) .site-mobile-nav {
+  max-height: calc(100dvh - var(--header-h) - 11rem - env(safe-area-inset-bottom)) !important;
+}
+
+@media (max-width: 1279px) {
+  .site-header > div:first-child {
+    max-width: 100%;
+  }
+  .site-mobile-nav {
+    max-height: calc(100svh - var(--header-h) - 1rem) !important;
+    max-height: calc(100dvh - var(--header-h) - 1rem) !important;
+    padding: 0.8rem max(1rem, env(safe-area-inset-left)) 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--surface-glass);
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .site-mobile-nav > div {
+    max-width: 52rem;
+    margin-inline: auto;
+  }
+  .site-mobile-nav a {
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .portfolio-section {
+    scroll-margin-top: calc(var(--header-h, 64px) + 0.75rem);
+  }
+  .portfolio-section,
+  .portfolio-section > *,
+  .portfolio-section :is(article, section, figure) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .portfolio-section :is(h1, h2, h3, p, li, a, code, .font-mono) {
+    overflow-wrap: anywhere;
+  }
+  .portfolio-section :is(p, li) {
+    overflow-wrap: break-word;
+  }
+  .portfolio-section :is(button, a, input, select, textarea) {
+    scroll-margin-block: 6rem;
+  }
+  .portfolio-section :is(input, textarea, select),
+  .project-compare select {
+    font-size: 1rem;
+  }
+  .portfolio-section::after {
+    inset: 0.35rem 0;
+    background-size:
+      12px 1.5px, 1.5px 12px,
+      12px 1.5px, 1.5px 12px,
+      12px 1.5px, 1.5px 12px,
+      12px 1.5px, 1.5px 12px;
+  }
+  .portfolio-section::before {
+    opacity: 0.35;
+  }
+  .portfolio-shell {
+    padding-bottom: calc(4.8rem + env(safe-area-inset-bottom));
+  }
+  .site-mobile-nav {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 640px) {
+  .portfolio-section {
+    padding-block: clamp(1.25rem, 3vh, 2rem);
+  }
+  .manga-chapter-label {
+    display: none;
+  }
+  .anime-hud-divider {
+    gap: 0.55rem;
+    padding: 0.65rem 0.6rem;
+  }
+  .anime-hud-divider__center {
+    min-width: 0;
+    max-width: calc(100vw - 2.5rem);
+    padding-inline: 0.55rem;
+  }
+  .anime-hud-divider__center .font-mono {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .site-mobile-nav {
+    max-height: calc(100dvh - var(--header-h) - 4.5rem - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 380px) {
+  .portfolio-section {
+    padding-inline: 0.875rem;
+  }
+  .manga-sticky-indicator {
+    right: 0.5rem;
+    gap: 0.35rem;
+    padding-inline: 0.35rem;
+    font-size: 0.55rem;
+    max-width: calc(100vw - 1rem);
+  }
+  .manga-sticky-indicator > .truncate {
+    max-width: 27vw;
+  }
+  .nav-brand__mark {
+    width: 1.85rem;
+    height: 1.85rem;
+  }
+  .site-header .font-display {
+    font-size: 0.9rem;
+  }
+  .site-header .font-mono {
+    letter-spacing: 0.08em;
+  }
+  .mobile-action-bar__label {
+    display: none;
+  }
+  .mobile-action-bar {
+    gap: 0.35rem;
+  }
+}

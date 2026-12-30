@@ -21,6 +21,7 @@ import type { UploadProps } from 'antd'
 import { SaveOutlined, PlusOutlined, DeleteOutlined, UploadOutlined } from '@ant-design/icons'
 import { useAppSelector } from '@/store/hooks'
 import { adminClient } from '@/lib/adminClient'
+import { THEME_PRESET_LIST } from '@/lib/themePresets'
 import ReorderButtons from '@/components/admin/ReorderButtons'
 import { useUnsavedWarning } from '@/hooks/useUnsavedWarning'
 import {
@@ -69,6 +70,7 @@ function getLegacySocialLinks(profile: Profile): SocialLink[] {
 
 export default function AdminProfilePage(): ReactElement {
   const token = useAppSelector((s) => s.auth.token)
+  const storeProfile = useAppSelector((s) => s.content.profile)
   const [form] = Form.useForm<Profile>()
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -82,91 +84,105 @@ export default function AdminProfilePage(): ReactElement {
   useUnsavedWarning(dirty)
 
   useEffect(() => {
+    const applyProfileToForm = (loadedProfile: Profile) => {
+      const savedMusicVolume = loadedProfile.musicConfig?.volume ?? 20
+      setMusicVolume(savedMusicVolume)
+      form.setFieldsValue({
+        ...loadedProfile,
+        themeConfig: {
+          ...loadedProfile.themeConfig,
+          accentColor: loadedProfile.themeConfig?.sealColor || '#B33A2F',
+          secondaryColor: loadedProfile.themeConfig?.secondaryColor || '#4A4741',
+          tertiaryColor: loadedProfile.themeConfig?.tertiaryColor || '#171715',
+          nightStartHour: loadedProfile.themeConfig?.nightStartHour ?? 19,
+          nightEndHour: loadedProfile.themeConfig?.nightEndHour ?? 8,
+          defaultLowFx: Boolean(loadedProfile.themeConfig?.defaultLowFx),
+          enableCustomCursor: loadedProfile.themeConfig?.enableCustomCursor !== false,
+          enableAurora: loadedProfile.themeConfig?.enableAurora === true,
+          auroraColor: loadedProfile.themeConfig?.auroraColor || '#68645C',
+          cursorColor: loadedProfile.themeConfig?.cursorColor || '#B33A2F',
+          cursorHoverColor: loadedProfile.themeConfig?.cursorHoverColor || '#9E2F26',
+          enableWaterRipple: loadedProfile.themeConfig?.enableWaterRipple !== false,
+          waterRippleStrength: loadedProfile.themeConfig?.waterRippleStrength ?? 18,
+          typographyStyle: loadedProfile.themeConfig?.typographyStyle || 'sumi-e',
+          themePreset: loadedProfile.themeConfig?.themePreset || 'sumi-e',
+          paperColor: loadedProfile.themeConfig?.paperColor || '#F1EBDD',
+          agedPaperColor: loadedProfile.themeConfig?.agedPaperColor || '#E7DECD',
+          paperWhiteColor: loadedProfile.themeConfig?.paperWhiteColor || '#F8F5EC',
+          nightWaterColor: loadedProfile.themeConfig?.nightWaterColor || '#0B0B0A',
+          inkColor: loadedProfile.themeConfig?.inkColor || '#171715',
+          inkWetColor: loadedProfile.themeConfig?.inkWetColor || '#4A4741',
+          inkSmokeColor: loadedProfile.themeConfig?.inkSmokeColor || '#615D55',
+          mistColor: loadedProfile.themeConfig?.mistColor || '#8A8378',
+          mistLightColor: loadedProfile.themeConfig?.mistLightColor || '#B9B2A4',
+          nightInkColor: loadedProfile.themeConfig?.nightInkColor || '#F1EBDD',
+          sealColor: loadedProfile.themeConfig?.sealColor || '#B33A2F',
+          shuDeepColor: loadedProfile.themeConfig?.shuDeepColor || '#9E2F26',
+          shuGlowColor: loadedProfile.themeConfig?.shuGlowColor || '#E87568',
+          goldColor: loadedProfile.themeConfig?.goldColor || '#9C7C3C',
+          heroArtworkUrl: loadedProfile.themeConfig?.heroArtworkUrl || '/art/ronin-hero.webp',
+          heroArtworkMobileUrl: loadedProfile.themeConfig?.heroArtworkMobileUrl || '/art/ronin-hero-mobile.webp',
+          footerArtworkUrl: loadedProfile.themeConfig?.footerArtworkUrl || '/art/ronin-hero.webp',
+          openingEnabled: loadedProfile.themeConfig?.openingEnabled !== false,
+          enableInkCursor: loadedProfile.themeConfig?.enableInkCursor !== false,
+          enableParallax: loadedProfile.themeConfig?.enableParallax !== false,
+          enableChapterWipes: loadedProfile.themeConfig?.enableChapterWipes !== false,
+          enableAmbientMotion: loadedProfile.themeConfig?.enableAmbientMotion !== false,
+          enableSmoothScroll: loadedProfile.themeConfig?.enableSmoothScroll !== false,
+          soundDefaultEnabled: loadedProfile.themeConfig?.soundDefaultEnabled === true,
+          openingDurationMs: loadedProfile.themeConfig?.openingDurationMs ?? 3250,
+          parallaxStrength: loadedProfile.themeConfig?.parallaxStrength ?? 8,
+          inkTrailStrength: loadedProfile.themeConfig?.inkTrailStrength ?? 70,
+        },
+        musicConfig: {
+          enabled: loadedProfile.musicConfig?.enabled ?? true,
+          title: loadedProfile.musicConfig?.title || 'Featured track',
+          audioUrl: loadedProfile.musicConfig?.audioUrl || '',
+          volume: savedMusicVolume,
+        },
+        heroLabels: { ...DEFAULT_HERO_LABELS, ...(loadedProfile.heroLabels || {}) },
+        aboutLabels: { ...DEFAULT_ABOUT_LABELS, ...(loadedProfile.aboutLabels || {}) },
+        footerConfig: { ...DEFAULT_FOOTER_CONFIG, ...(loadedProfile.footerConfig || {}) },
+        siteMeta: { ...DEFAULT_SITE_META, ...(loadedProfile.siteMeta || {}) },
+        education: (loadedProfile.education || []).map((ed) => ({
+          ...ed,
+          id: ed.id || crypto.randomUUID(),
+        })),
+        emails: Array.isArray(loadedProfile.emails)
+          ? loadedProfile.emails
+          : loadedProfile.email
+            ? [loadedProfile.email]
+            : [],
+        phoneNumbers: Array.isArray(loadedProfile.phoneNumbers)
+          ? loadedProfile.phoneNumbers
+          : loadedProfile.phone
+            ? [loadedProfile.phone]
+            : [],
+        socialLinks: Array.isArray(loadedProfile.socialLinks)
+          ? loadedProfile.socialLinks
+          : getLegacySocialLinks(loadedProfile),
+        kineticTypography: {
+          watermarks: loadedProfile.kineticTypography?.watermarks || ['ARCHITECT', 'SYSTEMS', 'FULLSTACK'],
+          marqueeTrack1: loadedProfile.kineticTypography?.marqueeTrack1 || ['// HARSH MANI SINGH', 'FULL-STACK SOFTWARE ENGINEER', '// ERP & HRMS SYSTEMS'],
+          marqueeTrack2: loadedProfile.kineticTypography?.marqueeTrack2 || ['// REAL-TIME STREAMING', 'REACT · ASP.NET · NODE.JS', 'SQL SERVER · SYSTEM DESIGN'],
+          marqueeTrack3: loadedProfile.kineticTypography?.marqueeTrack3 || ['MODULAR DISTRIBUTED DESIGN', 'SUB-SECOND LATENCY', 'AUTOMATED PAYROLL & ESS'],
+          ribbonLeft: loadedProfile.kineticTypography?.ribbonLeft || ['// REAL-TIME SYSTEMS', 'RTSP & FFMPEG', 'DELHI · INDIA'],
+          ribbonRight: loadedProfile.kineticTypography?.ribbonRight || ['// FULL-STACK DEVELOPMENT', 'DISTRIBUTED SYSTEMS', 'EST. 2024'],
+        },
+      })
+      setDirty(false)
+    }
+
+    if (storeProfile) {
+      applyProfileToForm(storeProfile)
+      return
+    }
+
     adminClient(token)
       .get<PublicContent>('/api/admin/content')
-      .then((r) => {
-        const profile = r.data.profile || ({} as Profile)
-        const savedMusicVolume = profile.musicConfig?.volume ?? 20
-        setMusicVolume(savedMusicVolume)
-        form.setFieldsValue({
-          ...profile,
-          themeConfig: {
-            ...profile.themeConfig,
-            accentColor: profile.themeConfig?.sealColor || '#B33A2F',
-            secondaryColor: profile.themeConfig?.secondaryColor || '#4A4741',
-            tertiaryColor: profile.themeConfig?.tertiaryColor || '#171715',
-            nightStartHour: profile.themeConfig?.nightStartHour ?? 19,
-            nightEndHour: profile.themeConfig?.nightEndHour ?? 8,
-            defaultLowFx: Boolean(profile.themeConfig?.defaultLowFx),
-            enableCustomCursor: profile.themeConfig?.enableCustomCursor !== false,
-            enableAurora: profile.themeConfig?.enableAurora === true,
-            auroraColor: profile.themeConfig?.auroraColor || '#68645C',
-            cursorColor: profile.themeConfig?.cursorColor || '#B33A2F',
-            cursorHoverColor: profile.themeConfig?.cursorHoverColor || '#9E2F26',
-            enableWaterRipple: profile.themeConfig?.enableWaterRipple !== false,
-            waterRippleStrength: profile.themeConfig?.waterRippleStrength ?? 18,
-            typographyStyle: profile.themeConfig?.typographyStyle || 'sumi-e',
-            themePreset: profile.themeConfig?.themePreset || 'sumi-e',
-            paperColor: profile.themeConfig?.paperColor || '#F1EBDD',
-            agedPaperColor: profile.themeConfig?.agedPaperColor || '#E7DECD',
-            paperWhiteColor: profile.themeConfig?.paperWhiteColor || '#F8F5EC',
-            nightWaterColor: profile.themeConfig?.nightWaterColor || '#0B0B0A',
-            inkColor: profile.themeConfig?.inkColor || '#171715',
-            inkWetColor: profile.themeConfig?.inkWetColor || '#4A4741',
-            inkSmokeColor: profile.themeConfig?.inkSmokeColor || '#615D55',
-            mistColor: profile.themeConfig?.mistColor || '#8A8378',
-            mistLightColor: profile.themeConfig?.mistLightColor || '#B9B2A4',
-            nightInkColor: profile.themeConfig?.nightInkColor || '#F1EBDD',
-            sealColor: profile.themeConfig?.sealColor || '#B33A2F',
-            shuDeepColor: profile.themeConfig?.shuDeepColor || '#9E2F26',
-            shuGlowColor: profile.themeConfig?.shuGlowColor || '#E87568',
-            goldColor: profile.themeConfig?.goldColor || '#9C7C3C',
-            heroArtworkUrl: profile.themeConfig?.heroArtworkUrl || '/art/ronin-hero.webp',
-            heroArtworkMobileUrl: profile.themeConfig?.heroArtworkMobileUrl || '/art/ronin-hero-mobile.webp',
-            footerArtworkUrl: profile.themeConfig?.footerArtworkUrl || '/art/ronin-hero.webp',
-            openingEnabled: profile.themeConfig?.openingEnabled !== false,
-            enableInkCursor: profile.themeConfig?.enableInkCursor !== false,
-            enableParallax: profile.themeConfig?.enableParallax !== false,
-            enableChapterWipes: profile.themeConfig?.enableChapterWipes !== false,
-            enableAmbientMotion: profile.themeConfig?.enableAmbientMotion !== false,
-            enableSmoothScroll: profile.themeConfig?.enableSmoothScroll !== false,
-            soundDefaultEnabled: profile.themeConfig?.soundDefaultEnabled === true,
-            openingDurationMs: profile.themeConfig?.openingDurationMs ?? 3250,
-            parallaxStrength: profile.themeConfig?.parallaxStrength ?? 8,
-            inkTrailStrength: profile.themeConfig?.inkTrailStrength ?? 70,
-          },
-          musicConfig: {
-            enabled: profile.musicConfig?.enabled ?? true,
-            title: profile.musicConfig?.title || 'Featured track',
-            audioUrl: profile.musicConfig?.audioUrl || '',
-            volume: savedMusicVolume,
-          },
-          heroLabels: { ...DEFAULT_HERO_LABELS, ...(profile.heroLabels || {}) },
-          aboutLabels: { ...DEFAULT_ABOUT_LABELS, ...(profile.aboutLabels || {}) },
-          footerConfig: { ...DEFAULT_FOOTER_CONFIG, ...(profile.footerConfig || {}) },
-          siteMeta: { ...DEFAULT_SITE_META, ...(profile.siteMeta || {}) },
-          education: (profile.education || []).map((ed) => ({
-            ...ed,
-            id: ed.id || crypto.randomUUID(),
-          })),
-          emails: Array.isArray(profile.emails) ? profile.emails : profile.email ? [profile.email] : [],
-          phoneNumbers: Array.isArray(profile.phoneNumbers) ? profile.phoneNumbers : profile.phone ? [profile.phone] : [],
-          socialLinks: Array.isArray(profile.socialLinks)
-            ? profile.socialLinks
-            : getLegacySocialLinks(profile),
-          kineticTypography: {
-            watermarks: profile.kineticTypography?.watermarks || ['ARCHITECT', 'SYSTEMS', 'FULLSTACK'],
-            marqueeTrack1: profile.kineticTypography?.marqueeTrack1 || ['// HARSH MANI SINGH', 'FULL-STACK SOFTWARE ENGINEER', '// ERP & HRMS SYSTEMS'],
-            marqueeTrack2: profile.kineticTypography?.marqueeTrack2 || ['// REAL-TIME STREAMING', 'REACT · ASP.NET · NODE.JS', 'SQL SERVER · SYSTEM DESIGN'],
-            marqueeTrack3: profile.kineticTypography?.marqueeTrack3 || ['MODULAR DISTRIBUTED DESIGN', 'SUB-SECOND LATENCY', 'AUTOMATED PAYROLL & ESS'],
-            ribbonLeft: profile.kineticTypography?.ribbonLeft || ['// REAL-TIME SYSTEMS', 'RTSP & FFMPEG', 'DELHI · INDIA'],
-            ribbonRight: profile.kineticTypography?.ribbonRight || ['// FULL-STACK DEVELOPMENT', 'DISTRIBUTED SYSTEMS', 'EST. 2024'],
-          },
-        })
-        setDirty(false)
-      })
+      .then((r) => applyProfileToForm(r.data.profile || ({} as Profile)))
       .catch(() => message.error('Could not load profile data'))
-  }, [token, form, message])
+  }, [token, storeProfile, form, message])
 
   async function onFinish(values: Profile) {
     setLoading(true)
@@ -591,44 +607,27 @@ export default function AdminProfilePage(): ReactElement {
             Theme Presets · paper and night palettes:
           </Typography.Text>
           <div className="flex flex-wrap gap-2">
-            {[
-              { name: 'Classic Sumi-e', id: 'sumi-e', a: '#B33A2F', s: '#4A4741', t: '#171715', paper: '#F1EBDD', aged: '#E7DECD', white: '#F8F5EC', night: '#0B0B0A', ink: '#171715', nightInk: '#F1EBDD', glow: '#E87568', deep: '#9E2F26' },
-              { name: 'Indigo Blueprint', id: 'blueprint', a: '#205C8B', s: '#3A5262', t: '#132C3B', paper: '#EDF2F3', aged: '#DAE3E6', white: '#F8FBFC', night: '#101A22', ink: '#14202A', nightInk: '#E9F1F5', glow: '#8EC8E8', deep: '#19496F' },
-              { name: 'Moss & Paper', id: 'moss-paper', a: '#536A45', s: '#53574D', t: '#292C25', paper: '#F1F0E6', aged: '#E1E0D2', white: '#F7F6ED', night: '#171A15', ink: '#20231C', nightInk: '#EEEFE5', glow: '#B5C994', deep: '#405336' },
-              { name: 'Sepia Scroll', id: 'sepia-scroll', a: '#8B3D2E', s: '#655548', t: '#382D24', paper: '#EFE4CF', aged: '#E2D2B6', white: '#F6EFDF', night: '#191713', ink: '#2B2119', nightInk: '#F5E9D3', glow: '#D88B6D', deep: '#713022' },
-            ].map((preset) => (
+            {THEME_PRESET_LIST.map((preset) => (
               <Button
-                key={preset.name}
+                key={preset.id}
                 size="small"
                 onClick={() => {
                   form.setFieldsValue({
                     themeConfig: {
                       ...form.getFieldValue('themeConfig'),
-                      themePreset: preset.id as NonNullable<Profile['themeConfig']['themePreset']>,
-                      accentColor: preset.a,
-                      secondaryColor: preset.s,
-                      tertiaryColor: preset.t,
-                      sealColor: preset.a,
-                      shuDeepColor: preset.deep,
-                      shuGlowColor: preset.glow,
-                      paperColor: preset.paper,
-                      agedPaperColor: preset.aged,
-                      paperWhiteColor: preset.white,
-                      nightWaterColor: preset.night,
-                      inkColor: preset.ink,
-                      inkWetColor: preset.s,
-                      inkSmokeColor: preset.s,
-                      nightInkColor: preset.nightInk,
+                      themePreset: preset.id,
+                      accentColor: preset.palette.sealColor,
+                      ...preset.palette,
                     },
                   })
                   setDirty(true)
                 }}
-                style={{ borderColor: preset.a, color: preset.a }}
+                style={{ borderColor: preset.palette.sealColor, color: preset.palette.sealColor }}
               >
                 <span aria-hidden="true" className="mr-1 inline-flex items-center gap-0.5 align-middle">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: preset.a }} />
-                  <span className="h-2.5 w-2.5 rounded-full border border-black/10" style={{ background: preset.paper }} />
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: preset.night }} />
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: preset.palette.sealColor }} />
+                  <span className="h-2.5 w-2.5 rounded-full border border-black/10" style={{ background: preset.palette.paperColor }} />
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: preset.palette.nightWaterColor }} />
                 </span>{preset.name}
               </Button>
             ))}

@@ -1,9 +1,17 @@
 'use client'
 
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import {
+  isThemePresetId,
+  isTypographyStyleId,
+  ThemePresetId,
+  TypographyStyleId,
+} from '@/lib/themePresets'
 
 const KEY = 'anime-portfolio-theme'
 const OVERRIDE_KEY = 'anime-portfolio-theme-override'
+const PRESET_OVERRIDE_KEY = 'anime-portfolio-preset-override'
+const TYPE_OVERRIDE_KEY = 'anime-portfolio-type-override'
 const LOW_FX_KEY = 'anime-portfolio-low-fx'
 const CURSOR_KEY = 'anime-portfolio-custom-cursor'
 
@@ -17,6 +25,12 @@ export interface ThemeSchedule {
 export interface ThemeState {
   mode: ThemeMode
   isManualOverride: boolean
+  preset: ThemePresetId
+  defaultPreset: ThemePresetId
+  isPresetOverride: boolean
+  typeStyle: TypographyStyleId
+  defaultTypeStyle: TypographyStyleId
+  isTypeStyleOverride: boolean
   schedule: ThemeSchedule
   lowFx: boolean
   customCursor: boolean
@@ -33,6 +47,12 @@ export function isNightHour(start = 19, end = 8): boolean {
 const initialState: ThemeState = {
   mode: 'night',
   isManualOverride: false,
+  preset: 'sumi-e',
+  defaultPreset: 'sumi-e',
+  isPresetOverride: false,
+  typeStyle: 'editorial',
+  defaultTypeStyle: 'editorial',
+  isTypeStyleOverride: false,
   schedule: {
     nightStartHour: 19,
     nightEndHour: 8,
@@ -58,6 +78,26 @@ const themeSlice = createSlice({
           : 'daybreak'
       }
       document.documentElement.setAttribute('data-theme', state.mode)
+
+      const presetOverride = localStorage.getItem(PRESET_OVERRIDE_KEY)
+      if (isThemePresetId(presetOverride)) {
+        state.preset = presetOverride
+        state.isPresetOverride = true
+      } else {
+        state.preset = state.defaultPreset
+        state.isPresetOverride = false
+      }
+      document.documentElement.setAttribute('data-visual-theme', state.preset)
+
+      const typeOverride = localStorage.getItem(TYPE_OVERRIDE_KEY)
+      if (isTypographyStyleId(typeOverride)) {
+        state.typeStyle = typeOverride
+        state.isTypeStyleOverride = true
+      } else {
+        state.typeStyle = state.defaultTypeStyle
+        state.isTypeStyleOverride = false
+      }
+      document.documentElement.setAttribute('data-type-style', state.typeStyle)
 
       const storedLowFx = localStorage.getItem(LOW_FX_KEY)
       if (storedLowFx === 'true' || storedLowFx === 'false') {
@@ -98,6 +138,56 @@ const themeSlice = createSlice({
           'data-custom-cursor',
           state.customCursor ? 'true' : 'false',
         )
+      }
+    },
+    setDefaultPreset(state, action: PayloadAction<ThemePresetId>) {
+      state.defaultPreset = action.payload
+      if (!state.isPresetOverride) {
+        state.preset = action.payload
+        if (typeof window !== 'undefined') {
+          document.documentElement.setAttribute('data-visual-theme', action.payload)
+        }
+      }
+    },
+    setPreset(state, action: PayloadAction<ThemePresetId>) {
+      state.preset = action.payload
+      state.isPresetOverride = true
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(PRESET_OVERRIDE_KEY, action.payload)
+        document.documentElement.setAttribute('data-visual-theme', action.payload)
+      }
+    },
+    clearPresetOverride(state) {
+      state.isPresetOverride = false
+      state.preset = state.defaultPreset
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(PRESET_OVERRIDE_KEY)
+        document.documentElement.setAttribute('data-visual-theme', state.preset)
+      }
+    },
+    setDefaultTypeStyle(state, action: PayloadAction<TypographyStyleId>) {
+      state.defaultTypeStyle = action.payload
+      if (!state.isTypeStyleOverride) {
+        state.typeStyle = action.payload
+        if (typeof window !== 'undefined') {
+          document.documentElement.setAttribute('data-type-style', action.payload)
+        }
+      }
+    },
+    setTypeStyle(state, action: PayloadAction<TypographyStyleId>) {
+      state.typeStyle = action.payload
+      state.isTypeStyleOverride = true
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(TYPE_OVERRIDE_KEY, action.payload)
+        document.documentElement.setAttribute('data-type-style', action.payload)
+      }
+    },
+    clearTypeStyleOverride(state) {
+      state.isTypeStyleOverride = false
+      state.typeStyle = state.defaultTypeStyle
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(TYPE_OVERRIDE_KEY)
+        document.documentElement.setAttribute('data-type-style', state.typeStyle)
       }
     },
     toggleLowFx(state) {
@@ -192,6 +282,12 @@ const themeSlice = createSlice({
 export const {
   hydrateTheme,
   applyFxDefaults,
+  setDefaultPreset,
+  setPreset,
+  clearPresetOverride,
+  setDefaultTypeStyle,
+  setTypeStyle,
+  clearTypeStyleOverride,
   toggleLowFx,
   toggleCustomCursor,
   toggleTheme,

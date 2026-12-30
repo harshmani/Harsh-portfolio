@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import { useAppSelector } from '@/store/hooks'
-import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
+import { THEME_PRESETS } from '@/lib/themePresets'
 
 const OPENING_SESSION_KEY = 'the-way-opening-seen'
 
@@ -14,14 +14,16 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
   const profile = useAppSelector((state) => state.content.profile)
   const contentStatus = useAppSelector((state) => state.content.status)
   const lowFx = useAppSelector((state) => state.theme.lowFx)
+  const preset = useAppSelector((state) => state.theme.preset)
   const profileRef = useRef(profile)
   const contentStatusRef = useRef(contentStatus)
   profileRef.current = profile
   contentStatusRef.current = contentStatus
   const [visible, setVisible] = useState(() => pathname === '/' && enabled)
-  useOverlayScrollLock(visible)
   const [phase, setPhase] = useState<'loading' | 'drop' | 'reveal'>('loading')
-  const [progress, setProgress] = useState(8)
+  const [progress, setProgress] = useState(14)
+  const activePreset = THEME_PRESETS[preset] || THEME_PRESETS['sumi-e']
+  const sealChar = activePreset.sealMark || '道'
   const skipIntro = () => {
     try { sessionStorage.setItem(OPENING_SESSION_KEY, '1') } catch { /* Storage may be unavailable. */ }
     setProgress(100)
@@ -51,8 +53,8 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
     setVisible(true)
     setPhase('loading')
     const startedAt = performance.now()
-    const minimumDuration = Math.max(2500, Math.min(5000, profileRef.current?.themeConfig?.openingDurationMs ?? 3250))
-    const fallbackAt = startedAt + 12000
+    const minimumDuration = Math.max(1000, Math.min(1800, profileRef.current?.themeConfig?.openingDurationMs ?? 1400))
+    const fallbackAt = startedAt + 8000
     let disposed = false
     let finished = false
     const finishTimers: number[] = []
@@ -67,9 +69,9 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
           setPhase('reveal')
           finishTimers.push(window.setTimeout(() => {
             setVisible(false)
-          }, 650))
-        }, 1380))
-      }, 420))
+          }, 440))
+        }, 760))
+      }, 120))
     }
 
     const criticalAssetsReady = async () => {
@@ -117,7 +119,8 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
   if (phase === 'drop' || phase === 'reveal') {
     return (
       <div className={`way-opening way-opening--drop${phase === 'reveal' ? ' way-opening--reveal' : ''}`}>
-        <div className="way-opening__grain" />
+        <div className="way-opening__grid" aria-hidden="true" />
+        <div className="way-opening__grain" aria-hidden="true" />
         <span className="way-opening__final-drop" />
         <span className="way-opening__final-bloom" />
         <span className="way-opening__final-ripple way-opening__final-ripple--one" />
@@ -133,6 +136,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
 
   return (
     <div className="way-opening" role="status" aria-live="polite" aria-label={`Loading portfolio, ${progress}%`}>
+      <div className="way-opening__grid" aria-hidden="true" />
       <div className="way-opening__grain" aria-hidden="true" />
       <div className="way-opening__art" aria-hidden="true">
         <Image
@@ -143,18 +147,33 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
           sizes="100vw"
           className="way-opening__art-image"
         />
+        <div className="way-opening__art-veil" />
       </div>
-      <svg className="way-opening__brush" viewBox="0 0 900 160" aria-hidden="true">
-        <path d="M28 82 C220 64 408 98 875 76" />
-        <path d="M45 88 C300 74 560 93 835 81" />
-      </svg>
-      <span className="way-opening__seal" lang="ja" aria-hidden="true">道</span>
-      <div className="way-opening__title">THE WAY</div>
-      <div className="way-opening__subtitle">A Developer&apos;s Journey</div>
-      <div className="way-opening__progress">{progress === 100 ? 'Page ready' : 'Preparing the portfolio'} · {progress}%</div>
-      <div className="way-opening__progress-track" role="progressbar" aria-label="Portfolio loading" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-        <span style={{ width: `${progress}%` }} />
+
+      <div className="way-opening__stage">
+        <div className="way-opening__kicker-row">
+          <span className="way-opening__seal" lang="ja" aria-hidden="true">{sealChar}</span>
+          <span className="way-opening__edition">{activePreset.shortName.toUpperCase()} EDITION // FOLIO 00</span>
+        </div>
+
+        <div className="way-opening__title">THE WAY</div>
+
+        <svg className="way-opening__brush" viewBox="0 0 900 90" aria-hidden="true">
+          <path d="M16 48 C210 26 430 62 884 36" />
+          <path d="M40 58 C295 40 555 56 840 44" />
+        </svg>
+
+        <div className="way-opening__subtitle">A Developer&apos;s Journey</div>
+
+        <div className="way-opening__progress">
+          <span>{progress === 100 ? 'FOLIO READY' : 'PREPARING ARCHIVE'}</span>
+          <span>{progress}%</span>
+        </div>
+        <div className="way-opening__progress-track" role="progressbar" aria-label="Portfolio loading" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+          <span style={{ width: `${progress}%` }} />
+        </div>
       </div>
+
       <button type="button" className="way-opening__skip" onClick={skipIntro}>
         Skip intro
       </button>

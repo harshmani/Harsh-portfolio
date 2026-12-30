@@ -8,12 +8,14 @@ interface SpotlightCardProps {
   children: ReactNode
   className?: string
   tilt?: boolean
+  variant?: 'default' | 'elevated' | 'accent'
 }
 
 export default function SpotlightCard({
   children,
   className = '',
   tilt = true,
+  variant = 'default',
 }: SpotlightCardProps): ReactElement {
   const cardRef = useRef<HTMLDivElement>(null)
   const reduced = useSafeReducedMotion()
@@ -32,8 +34,8 @@ export default function SpotlightCard({
     if (tilt && window.matchMedia('(pointer: fine)').matches) {
       const centerX = rect.width / 2
       const centerY = rect.height / 2
-      const rotateX = ((y - centerY) / centerY) * -7
-      const rotateY = ((x - centerX) / centerX) * 7
+      const rotateX = ((y - centerY) / centerY) * -6
+      const rotateY = ((x - centerX) / centerX) * 6
       card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(4px)`
     }
   }
@@ -45,10 +47,17 @@ export default function SpotlightCard({
     card.style.transform = ''
   }
 
+  const variantClasses =
+    variant === 'accent'
+      ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+      : variant === 'elevated'
+        ? 'bg-[var(--bg-elevated)]'
+        : ''
+
   return (
     <div
       ref={cardRef}
-      className={`ui-panel framer-card-3d relative min-w-0 overflow-hidden ${className}`}
+      className={`ui-panel framer-card-3d relative min-w-0 overflow-hidden ${variantClasses} ${className}`}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >

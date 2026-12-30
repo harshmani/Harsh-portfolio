@@ -79,6 +79,10 @@ function buildHeadInitScript(tc?: ThemeConfig): string {
   const typeStyle = tc?.typographyStyle === 'modern' || tc?.typographyStyle === 'sumi-e'
     ? tc.typographyStyle
     : 'editorial'
+  const defaultPreset =
+    tc?.themePreset === 'blueprint' || tc?.themePreset === 'moss-paper' || tc?.themePreset === 'sepia-scroll'
+      ? tc.themePreset
+      : 'sumi-e'
   const startH = typeof tc?.nightStartHour === 'number' ? tc.nightStartHour : 19
   const endH = typeof tc?.nightEndHour === 'number' ? tc.nightEndHour : 8
   const defaultPaletteHex = new Set([
@@ -137,14 +141,23 @@ function buildHeadInitScript(tc?: ThemeConfig): string {
     var end = ${endH};
     var isNight = start > end ? (h >= start || h < end) : (h >= start && h < end);
     var theme = override === 'night' || override === 'daybreak' ? override : (isNight ? 'night' : 'daybreak');
+    var presetOverride = localStorage.getItem('anime-portfolio-preset-override');
+    var validPresets = { 'sumi-e': 1, 'blueprint': 1, 'moss-paper': 1, 'sepia-scroll': 1 };
+    var preset = presetOverride && validPresets[presetOverride] ? presetOverride : '${defaultPreset}';
+    var typeOverride = localStorage.getItem('anime-portfolio-type-override');
+    var validTypes = { 'sumi-e': 1, 'editorial': 1, 'modern': 1 };
+    var activeType = typeOverride && validTypes[typeOverride] ? typeOverride : '${typeStyle}';
     root.setAttribute('data-theme', theme);
-    root.setAttribute('data-type-style', '${typeStyle}');
-    var artColors = ${JSON.stringify(artColorVars)};
-    for (var i = 0; i < artColors.length; i++) root.style.setProperty(artColors[i][0], artColors[i][1]);
-    if (theme === 'daybreak') {
-      var vars = ${JSON.stringify(colorVars)};
-      for (var j = 0; j < vars.length; j++) {
-        if (vars[j][1]) root.style.setProperty(vars[j][0], vars[j][1]);
+    root.setAttribute('data-visual-theme', preset);
+    root.setAttribute('data-type-style', activeType);
+    if (!(presetOverride && validPresets[presetOverride])) {
+      var artColors = ${JSON.stringify(artColorVars)};
+      for (var i = 0; i < artColors.length; i++) root.style.setProperty(artColors[i][0], artColors[i][1]);
+      if (theme === 'daybreak') {
+        var vars = ${JSON.stringify(colorVars)};
+        for (var j = 0; j < vars.length; j++) {
+          if (vars[j][1]) root.style.setProperty(vars[j][0], vars[j][1]);
+        }
       }
     }
   } catch (e) {}

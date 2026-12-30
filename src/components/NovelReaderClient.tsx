@@ -8,6 +8,7 @@ import axios from 'axios'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, List, Share2, X } from 'lucide-react'
 import ThemeToggle from '@/components/ThemeToggle'
+import ThemeStudioPopover from '@/components/ThemeStudioPopover'
 import { useSiteToast } from '@/components/SiteToast'
 import { NovelItem } from '@/types/content'
 
@@ -297,6 +298,7 @@ export default function NovelReaderClient({ novel }: NovelReaderClientProps): Re
           <span className="font-mono text-xs font-bold text-[var(--accent)] whitespace-nowrap">
             {total > 0 ? `${pageIndex + 1}/${total}` : '0'}
           </span>
+          <ThemeStudioPopover compact />
           <ThemeToggle />
         </div>
       </header>

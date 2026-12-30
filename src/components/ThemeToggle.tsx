@@ -29,8 +29,8 @@ export default function ThemeToggle(): ReactElement {
         type="button"
         onClick={() => dispatch(toggleTheme())}
         aria-label={isNight ? 'Switch to White Paper & Black Ink mode' : 'Switch to Black Paper & White Ink mode'}
-        title={isNight ? 'White Paper · Black Ink' : 'Black Paper · White Ink'}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full border transition-all hover:scale-105"
+        title={isNight ? 'Paper Mode (Light)' : 'Ink Mode (Dark)'}
+        className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--ui-radius)] border transition-all hover:border-[var(--accent)] hover:text-[var(--accent)]"
         style={{ borderColor: 'var(--line)', background: 'var(--surface)', color: 'var(--text)' }}
       >
         {mounted ? (isNight ? <Sun size={15} /> : <Moon size={15} />) : <Sun size={15} className="opacity-0" />}
@@ -41,7 +41,8 @@ export default function ThemeToggle(): ReactElement {
           type="button"
           onClick={() => dispatch(clearOverride())}
           title="You've overridden auto theme. Click to restore auto (time-based) mode"
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full border transition-all hover:scale-110 opacity-60 hover:opacity-100"
+          aria-label="Restore automatic time-based theme"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-[var(--ui-radius)] border transition-all hover:scale-105 opacity-75 hover:opacity-100"
           style={{
             borderColor: 'var(--line)',
             background: 'var(--surface)',

@@ -1,0 +1,374 @@
+/* ============================================================================
+   SUMI-E OPENING SCENE CURTAIN (THEME-MATCHED, ~1.5S CRISP REVEAL)
+   ============================================================================ */
+.way-opening {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+  background: var(--bg);
+  color: var(--text);
+  animation: way-opening-in 180ms ease-out both;
+}
+
+.way-opening__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.52;
+  background-image: var(--paper-grid-bg);
+  background-size: var(--paper-grid-size);
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 32%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 32%, transparent 100%);
+}
+
+.way-opening__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.24;
+  background-image:
+    radial-gradient(circle, var(--manga-tone) 0.55px, transparent 0.85px),
+    repeating-linear-gradient(0deg, transparent 0 5px, color-mix(in srgb, var(--manga-ink) 2%, transparent) 5.5px 6px);
+  background-size: 5px 5px, 100% 7px;
+  mask-image: linear-gradient(180deg, #000, transparent 92%);
+}
+
+.way-opening__art {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  animation: way-art-awaken 520ms cubic-bezier(0.2, 0.72, 0.25, 1) 60ms forwards;
+}
+
+.way-opening__art-image {
+  object-fit: cover;
+  object-position: center 52%;
+  opacity: 0.24;
+  filter: grayscale(1) contrast(1.1);
+  mix-blend-mode: multiply;
+}
+
+[data-theme="night"] .way-opening__art-image {
+  opacity: 0.26;
+  filter: grayscale(1) invert(1) contrast(1.12) brightness(0.95);
+  mix-blend-mode: screen;
+}
+
+.way-opening__art-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 70% 62% at 50% 50%,
+    color-mix(in srgb, var(--bg) 78%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 38%, transparent) 62%,
+    transparent 100%
+  );
+}
+
+.way-opening__stage {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: min(100%, 34rem);
+  padding: clamp(1.35rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--ui-radius);
+  background: color-mix(in srgb, var(--surface-glass) 88%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--manga-panel-shadow) 48%, transparent), var(--shadow);
+  animation: way-stage-enter 380ms cubic-bezier(0.2, 0.78, 0.25, 1) 40ms both;
+}
+
+.way-opening__kicker-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.way-opening__seal {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--ui-radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 700 1.05rem/1 "Noto Serif JP", var(--font-serif);
+  transform: rotate(-4deg);
+  animation: way-seal-stamp 340ms cubic-bezier(0.15, 0.85, 0.35, 1) 90ms both;
+}
+
+.way-opening__edition {
+  font: 700 0.64rem/1.2 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.way-opening__title {
+  font: 600 clamp(2.4rem, 7.2vw, 4.4rem)/0.92 var(--font-display);
+  letter-spacing: 0.1em;
+  color: var(--text);
+  text-shadow: 0 1px color-mix(in srgb, var(--manga-ink) 14%, transparent);
+  animation: way-title-appear 380ms cubic-bezier(0.2, 0.75, 0.2, 1) 80ms both;
+}
+
+.way-opening__brush {
+  width: min(100%, 24rem);
+  height: 1.25rem;
+  margin-top: 0.35rem;
+  overflow: visible;
+}
+
+.way-opening__brush path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 940;
+  stroke-dashoffset: 940;
+  animation: way-brush-draw 520ms cubic-bezier(0.5, 0, 0.25, 1) 120ms forwards;
+}
+
+.way-opening__brush path + path {
+  stroke: var(--manga-ink);
+  stroke-width: 2.5;
+  opacity: 0.42;
+  animation-delay: 200ms;
+}
+
+.way-opening__subtitle {
+  margin-top: 0.45rem;
+  font: 600 clamp(0.7rem, 1.5vw, 0.9rem)/1.4 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  animation: way-title-appear 340ms ease-out 160ms both;
+}
+
+.way-opening__progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 1.15rem;
+  color: var(--muted);
+  font: 600 0.62rem/1.4 var(--font-mono);
+  letter-spacing: 0.14em;
+}
+
+.way-opening__progress-track {
+  width: 100%;
+  height: 3px;
+  margin-top: 0.42rem;
+  border-radius: var(--ui-radius-sm);
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  overflow: hidden;
+}
+
+.way-opening__progress-track span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.24s ease-out;
+}
+
+.way-opening__skip {
+  position: absolute;
+  z-index: 6;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--line-glow);
+  border-radius: var(--ui-radius);
+  background: var(--surface-glass);
+  backdrop-filter: blur(8px);
+  color: var(--text-secondary);
+  font: 600 0.68rem/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.way-opening__skip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.way-opening__skip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.way-opening--drop {
+  background: var(--bg);
+  isolation: isolate;
+}
+
+.way-opening--drop .way-opening__grain { z-index: 5; }
+
+.way-opening__final-drop {
+  position: absolute;
+  z-index: 3;
+  top: 22%;
+  left: 50%;
+  width: clamp(0.65rem, 1.1vw, 0.9rem);
+  height: clamp(1rem, 1.8vw, 1.45rem);
+  border-radius: 58% 42% 56% 44% / 38% 41% 59% 62%;
+  background: var(--accent);
+  box-shadow: inset 2px 0 2px color-mix(in srgb, var(--bg) 28%, transparent);
+  filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--manga-ink) 20%, transparent));
+  transform: translate(-50%, -10vh) scale(0.62, 0.9);
+  animation: way-final-drop-fall 380ms cubic-bezier(0.48, 0.04, 0.24, 1) both;
+}
+
+.way-opening__final-bloom {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(18vmin, 14rem);
+  aspect-ratio: 1;
+  border-radius: 48% 52% 44% 56% / 52% 43% 57% 48%;
+  background:
+    radial-gradient(ellipse at 50% 50%,
+      var(--accent) 0 4%,
+      color-mix(in srgb, var(--manga-ink) 76%, transparent) 12%,
+      color-mix(in srgb, var(--manga-ink) 42%, transparent) 26%,
+      color-mix(in srgb, var(--manga-ink) 16%, transparent) 46%,
+      transparent 72%);
+  opacity: 0;
+  filter: blur(1.5px);
+  transform: translate(-50%, -50%) scale(0.02) rotate(-10deg);
+  animation: way-final-bloom 540ms cubic-bezier(0.12, 0.72, 0.18, 1) 240ms both;
+}
+
+.way-opening__final-ripple {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: clamp(2.5rem, 6vw, 5rem);
+  aspect-ratio: 1;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.04, 0.3);
+  animation: way-final-ripple 480ms cubic-bezier(0.12, 0.68, 0.24, 1) 280ms both;
+}
+
+.way-opening__final-ripple--two {
+  border-color: color-mix(in srgb, var(--manga-ink) 45%, transparent);
+  animation-delay: 370ms;
+}
+
+.way-opening__final-brush {
+  position: absolute;
+  z-index: 4;
+  top: calc(50% - 2.6rem);
+  left: 50%;
+  width: min(84vw, 58rem);
+  height: clamp(1.8rem, 4.4vw, 3.4rem);
+  overflow: visible;
+  transform: translateX(-50%) rotate(-1.2deg);
+  pointer-events: none;
+}
+
+.way-opening__final-brush path {
+  fill: none;
+  stroke: var(--manga-ink);
+  stroke-linecap: round;
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: way-final-brush-draw 380ms cubic-bezier(0.45, 0, 0.2, 1) 300ms forwards;
+}
+
+.way-opening__final-brush path:first-child { stroke-width: 5; opacity: 0.7; }
+.way-opening__final-brush path:last-child { stroke: var(--accent); stroke-width: 2; opacity: 0.55; animation-delay: 380ms; }
+
+.way-opening--reveal {
+  --way-open-radius: 0px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0, transparent var(--way-open-radius), #000 calc(var(--way-open-radius) + 0.65rem), #000 180vmax);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 0, transparent var(--way-open-radius), #000 calc(var(--way-open-radius) + 0.65rem), #000 180vmax);
+  animation: way-final-reveal 440ms cubic-bezier(0.36, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
+@property --way-open-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes way-stage-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes way-final-drop-fall {
+  0% { opacity: 0; transform: translate(-50%, -10vh) scale(0.55, 0.9); }
+  20% { opacity: 1; transform: translate(-50%, -4vh) scale(0.75, 1.08); }
+  78% { opacity: 1; transform: translate(-50%, 24vh) scale(1, 1); }
+  90% { opacity: 1; transform: translate(-50%, 25vh) scale(1.65, 0.44); }
+  100% { opacity: 0; transform: translate(-50%, 25vh) scale(0.3, 0.14); }
+}
+
+@keyframes way-final-bloom {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.02) rotate(-10deg); }
+  18% { opacity: 0.84; transform: translate(-50%, -50%) scale(0.14) rotate(-6deg); }
+  62% { opacity: 0.56; transform: translate(-50%, -50%) scale(1.3) rotate(3deg); }
+  100% { opacity: 0.18; transform: translate(-50%, -50%) scale(2.85) rotate(6deg); }
+}
+
+@keyframes way-final-ripple {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.04, 0.3); }
+  22% { opacity: 0.64; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(9, 2.5); }
+}
+
+@keyframes way-final-brush-draw { to { stroke-dashoffset: 0; } }
+@keyframes way-final-reveal { to { opacity: 0; visibility: hidden; --way-open-radius: 180vmax; } }
+@keyframes way-brush-draw { to { stroke-dashoffset: 0; } }
+@keyframes way-art-awaken { to { opacity: 1; } }
+@keyframes way-title-appear { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+
+@keyframes way-seal-stamp {
+  0% { opacity: 0; transform: rotate(-10deg) scale(1.35); }
+  72% { opacity: 1; transform: rotate(-2deg) scale(0.94); }
+  100% { opacity: 1; transform: rotate(-4deg) scale(1); }
+}
+
+@keyframes way-opening-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 767px) {
+  .way-opening__art-image { object-fit: cover; object-position: center 40%; opacity: 0.18; }
+  [data-theme="night"] .way-opening__art-image { opacity: 0.2; }
+  .way-opening__stage { padding: 1.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .way-opening { display: none !important; }
+  .way-opening,
+  .way-opening * {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}

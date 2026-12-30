@@ -7,7 +7,6 @@ import {
   Globe,
   Maximize2,
   MessageSquare,
-  Search,
   Share2,
   Sparkles,
   User,
@@ -23,6 +22,7 @@ import Reveal from './Reveal'
 import ProjectBlueprintVisual from './ProjectBlueprintVisual'
 import ProjectCoverArt from './ProjectCoverArt'
 import ProjectCompare from './ProjectCompare'
+import FilterToolbar from './ui/FilterToolbar'
 import { useOverlayScrollLock } from '@/hooks/useOverlayScrollLock'
 import { useSiteToast } from './SiteToast'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
@@ -45,9 +45,10 @@ function getProjectRole(project: ProjectItem): string {
 interface ProjectCardProps {
   project: ProjectItem
   onOpen: (p: ProjectItem) => void
+  featuredWide?: boolean
 }
 
-function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
+function ProjectCard({ project, onOpen, featuredWide = false }: ProjectCardProps): ReactElement {
   const [tip, setTip] = useState(false)
   const [imageFailed, setImageFailed] = useState(false)
 
@@ -90,7 +91,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
         <div
           onPointerMove={moveProjectImage}
           onPointerLeave={resetProjectImage}
-          className="manga-project-cover relative w-full overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] aspect-[16/9] shadow-sm [--image-shift-x:0px] [--image-shift-y:0px]"
+          className="manga-project-cover relative w-full overflow-hidden rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] aspect-[16/9] shadow-sm [--image-shift-x:0px] [--image-shift-y:0px]"
         >
           <img
             src={project.image}
@@ -114,26 +115,21 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
   )
 
   return (
-    <SpotlightCard tilt={false} className="group h-full rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] shadow-md transition-[border-color,box-shadow] duration-300 hover:border-[var(--secondary)] hover:shadow-xl">
+    <SpotlightCard tilt={false} className="group h-full border border-[var(--line)] bg-[var(--surface-glass)] shadow-md transition-[border-color,box-shadow] duration-300 hover:border-[var(--accent)] hover:shadow-xl">
       <div
-        className="pointer-events-none absolute inset-x-6 top-0 h-[1.5px] origin-center scale-x-0 bg-gradient-to-r from-transparent via-[var(--secondary)] to-transparent transition-transform duration-500 group-hover:scale-x-100"
+        className="pointer-events-none absolute inset-x-6 top-0 h-[1.5px] origin-center scale-x-0 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent transition-transform duration-500 group-hover:scale-x-100"
         aria-hidden="true"
       />
       <div
-        className="flex h-full flex-col p-4 sm:p-5"
+        className={
+          featuredWide
+            ? 'grid h-full gap-5 p-4 sm:p-6 md:grid-cols-[1.08fr_0.92fr] md:items-center'
+            : 'flex h-full flex-col p-4 sm:p-5'
+        }
       >
-        <div className="mb-4 min-w-0">
+        <div className={featuredWide ? 'min-w-0' : 'mb-4 min-w-0'}>
           {visualSlot}
         </div>
-
-          <details className="project-quick-preview mb-3 border-y border-[var(--line)] py-2">
-            <summary className="cursor-pointer font-mono text-xs font-semibold text-[var(--accent)]">Preview system architecture</summary>
-            <div className="mt-2 space-y-2 text-sm text-[var(--text-secondary)]">
-              {(project.caseStudy?.architecture || []).slice(0, 3).map((line, index) => <p key={index}><span className="mr-2 font-mono text-xs text-[var(--accent)]">0{index + 1}</span>{line}</p>)}
-              {!project.caseStudy?.architecture?.length && <p>{(project.modules || []).map((module) => module.name).join(' → ') || 'Architecture details are available in the case study.'}</p>}
-              <Link href={`/projects/${encodeURIComponent(project.id)}`} className="inline-block font-semibold text-[var(--accent)] underline">Read case study ↗</Link>
-            </div>
-          </details>
 
         <div className="flex flex-col h-full min-w-0">
           <div className="flex items-start justify-between gap-3 mb-3">
@@ -184,7 +180,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
               {project.showCommentary && project.commentary ? (
                 <button
                   type="button"
-                  className="rounded-xl p-2 bg-[var(--accent-soft)] border border-[var(--line-glow)] text-[var(--accent)] transition-all hover:scale-105"
+                  className="rounded-[var(--ui-radius)] p-2 bg-[var(--accent-soft)] border border-[var(--line-glow)] text-[var(--accent)] transition-all hover:scale-105"
                   aria-label="Creator notes"
                   onClick={() => setTip(!tip)}
                   onMouseEnter={() => setTip(true)}
@@ -201,7 +197,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
                 }}
                 aria-label={`Inspect ${project.title}`}
                 title="Inspect details"
-                className="rounded-xl p-2 border border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--secondary)] hover:text-[var(--secondary)] transition-all"
+                className="rounded-[var(--ui-radius)] p-2 border border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all"
               >
                 <Maximize2 size={14} />
               </button>
@@ -209,18 +205,18 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
           </div>
 
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line-glow)] bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-mono font-bold text-[var(--accent)]"><span className="opacity-70">ROLE</span>{projectRole}</span>
-            {primaryImpact && <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[10px] font-mono font-semibold text-[var(--secondary)]"><span className="text-[8px] uppercase tracking-wider text-[var(--muted)]">Impact</span><span className="font-display text-sm font-bold">{primaryImpact.value}</span><span>{primaryImpact.metric}</span></span>}
+            <span className="inline-flex items-center gap-1.5 rounded-[var(--ui-radius)] border border-[var(--line-glow)] bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-mono font-bold text-[var(--accent)]"><span className="opacity-70">ROLE</span>{projectRole}</span>
+            {primaryImpact && <span className="inline-flex items-center gap-1.5 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[10px] font-mono font-semibold text-[var(--secondary)]"><span className="text-[8px] uppercase tracking-wider text-[var(--muted)]">Impact</span><span className="font-display text-sm font-bold">{primaryImpact.value}</span><span>{primaryImpact.metric}</span></span>}
             {!primaryImpact && project.caseStudy?.outcome && <span className="project-card-impact inline-flex min-w-0 items-start gap-1.5 border-l-2 border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] leading-snug text-[var(--text-secondary)]"><span className="shrink-0 font-mono text-[8px] font-bold uppercase tracking-wider text-[var(--accent)]">Impact</span><span className="line-clamp-2">{project.caseStudy.outcome}</span></span>}
           </div>
           {(project.tech || []).length > 0 && (
             <div className="project-card-tech mb-4 flex flex-wrap content-start gap-1.5">
-              {project.tech.map((technology) => <span key={technology} className="ui-badge text-[11px] transition-colors hover:border-[var(--secondary)] hover:text-[var(--text)]">{technology}</span>)}
+              {project.tech.map((technology) => <span key={technology} className="ui-badge text-[11px] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]">{technology}</span>)}
             </div>
           )}
 
           {tip && project.commentary ? (
-            <div className="mb-4 rounded-xl border border-[var(--line-glow)] bg-[var(--surface)] p-3 text-xs italic text-[var(--text)] shadow-md">
+            <div className="mb-4 rounded-[var(--ui-radius)] border border-[var(--line-glow)] bg-[var(--surface)] p-3 text-xs italic text-[var(--text)] shadow-md">
               <span className="font-bold text-[var(--accent)] not-italic">
                 Architect&apos;s Note:{' '}
               </span>
@@ -231,6 +227,32 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
           <p className="line-clamp-3 text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)] mb-4">
             {project.description}
           </p>
+
+          <details className="project-quick-preview mb-4">
+            <summary className="cursor-pointer font-mono text-[11px] font-semibold text-[var(--accent)]">
+              Preview system architecture
+            </summary>
+            <div className="mt-2.5 space-y-1.5 border-t border-[var(--line)] pt-2 text-xs sm:text-sm text-[var(--text-secondary)]">
+              {(project.caseStudy?.architecture || []).slice(0, 3).map((line, index) => (
+                <p key={index}>
+                  <span className="mr-2 font-mono text-xs text-[var(--accent)]">0{index + 1}</span>
+                  {line}
+                </p>
+              ))}
+              {!project.caseStudy?.architecture?.length && (
+                <p>
+                  {(project.modules || []).map((module) => module.name).join(' → ') ||
+                    'Architecture details are available in the case study.'}
+                </p>
+              )}
+              <Link
+                href={`/projects/${encodeURIComponent(project.id)}`}
+                className="manga-ink-link inline-block font-mono text-xs font-semibold text-[var(--accent)]"
+              >
+                Read case study ↗
+              </Link>
+            </div>
+          </details>
 
           <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--line)] pt-3">
             {isCompany ? (
@@ -246,7 +268,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => trackProjectClick(project.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] border border-[var(--line-glow)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] hover:scale-105 transition-transform"
+                    className="inline-flex items-center gap-1.5 rounded-[var(--ui-radius)] bg-[var(--accent-soft)] border border-[var(--line-glow)] px-3 py-1.5 text-xs font-bold text-[var(--accent)] hover:scale-105 transition-transform"
                   >
                     <ExternalLink size={12} />
                     <span>Live System</span>
@@ -258,7 +280,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => trackProjectClick(project.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--secondary)] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-colors"
                   >
                     <GitBranch size={12} />
                     <span>Repository</span>
@@ -270,7 +292,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
             <Link
               href={`/projects/${encodeURIComponent(project.id)}`}
               onClick={() => trackProjectClick(project.id)}
-              className="manga-ink-link inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-mono font-bold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+              className="manga-ink-link inline-flex items-center gap-1.5 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-mono font-bold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
             >
               <span>Case Study</span>
               <ExternalLink size={11} />
@@ -395,96 +417,70 @@ export default function Projects({
         <ProjectCompare projects={visibleProjects} />
 
         {visibleProjects.length > 2 && (
-          <div data-scroll-bar className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-3 sm:p-3.5 shadow-xl">
-            <div className="relative flex-1 sm:max-w-sm">
-              <Search
-                size={15}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
-              />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search systems or tech stack..."
-                className="anime-search-input text-base sm:text-sm"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-[var(--muted)] hover:text-[var(--text)]"
-                >
-                  CLEAR
-                </button>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              {[
+          <FilterToolbar
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search systems or tech stack..."
+            activeFilter={filter}
+            onSelectFilter={(id) => {
+              selectProjectFilter(id)
+              onClearExternalFilter?.()
+            }}
+            chips={[
+              ...[
                 { id: 'all', label: `All (${visibleProjects.length})` },
                 { id: 'featured', label: 'Featured' },
                 { id: 'company', label: 'Company' },
                 { id: 'individual', label: 'Individual' },
-              ].map((chip) => (
+              ].map((chip) => ({
+                ...chip,
+                stamped: stampedFilter === chip.id,
+                onAnimationEnd: () => {
+                  if (stampedFilter === chip.id) setStampedFilter(null)
+                },
+              })),
+              ...topTech.map((t) => ({
+                id: t,
+                label: t,
+                stamped: stampedFilter === t,
+                onAnimationEnd: () => {
+                  if (stampedFilter === t) setStampedFilter(null)
+                },
+              })),
+            ]}
+            extraFilters={
+              externalFilter &&
+              !['all', 'featured', 'company', 'individual', ...topTech].some(
+                (k) => k.toLowerCase() === filter.toLowerCase(),
+              ) ? (
                 <button
-                  key={chip.id}
                   type="button"
                   onClick={() => {
-                    selectProjectFilter(chip.id)
+                    selectProjectFilter('all')
                     onClearExternalFilter?.()
                   }}
-                  onAnimationEnd={() => { if (stampedFilter === chip.id) setStampedFilter(null) }}
-                  className={`anime-filter-chip text-[11px] sm:text-xs ${stampedFilter === chip.id ? 'manga-stamp-pop' : ''} ${
-                    filter === chip.id ? 'anime-filter-chip--active' : ''
-                  }`}
-                >
-                  {chip.label}
-                </button>
-              ))}
-              {topTech.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => {
-                    selectProjectFilter(t)
-                    onClearExternalFilter?.()
+                  className={`anime-filter-chip anime-filter-chip--active text-[11px] sm:text-xs ${stampedFilter === 'all' ? 'manga-stamp-pop' : ''}`}
+                  onAnimationEnd={() => {
+                    if (stampedFilter === 'all') setStampedFilter(null)
                   }}
-                  onAnimationEnd={() => { if (stampedFilter === t) setStampedFilter(null) }}
-                  className={`anime-filter-chip text-[11px] sm:text-xs ${stampedFilter === t ? 'manga-stamp-pop' : ''} ${
-                    filter.toLowerCase() === t.toLowerCase() ? 'anime-filter-chip--active' : ''
-                  }`}
                 >
-                  {t}
+                  {filter} ×
                 </button>
-              ))}
-              {externalFilter &&
-                !['all', 'featured', 'company', 'individual', ...topTech].some(
-                  (k) => k.toLowerCase() === filter.toLowerCase(),
-                ) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      selectProjectFilter('all')
-                      onClearExternalFilter?.()
-                    }}
-                    className={`anime-filter-chip anime-filter-chip--active text-[11px] sm:text-xs ${stampedFilter === 'all' ? 'manga-stamp-pop' : ''}`}
-                    onAnimationEnd={() => { if (stampedFilter === 'all') setStampedFilter(null) }}
-                  >
-                    {filter} ×
-                  </button>
-                )}
-            </div>
-          </div>
+              ) : null
+            }
+          />
         )}
 
-        <div className="grid items-stretch gap-4 sm:gap-5 lg:grid-cols-2">
+        <div className="grid items-stretch gap-4 sm:gap-5 md:grid-cols-2">
           {displayed.map((p, idx) => {
+            const isFeaturedWide = idx === 0 && Boolean(p.featured) && displayed.length > 1
             return (
               <Reveal
                 key={p.id || idx}
                 delay={(idx % 4) * 0.04}
-                className="h-full min-w-0"
+                className={`h-full min-w-0 ${isFeaturedWide ? 'md:col-span-2' : ''}`}
               >
-                <ProjectCard project={p} onOpen={setSelected} />
+                <ProjectCard project={p} onOpen={setSelected} featuredWide={isFeaturedWide} />
               </Reveal>
             )
           })}
@@ -515,7 +511,7 @@ export default function Projects({
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--bg-elevated)] p-5 sm:p-7 shadow-2xl"
+              className="cosmic-modal w-full max-w-2xl max-h-[88vh] overflow-y-auto p-5 sm:p-7"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="manga-open-stamp" aria-live="polite">Project file opened</div>
@@ -540,7 +536,7 @@ export default function Projects({
                     onClick={() => shareProject(selected)}
                     aria-label="Copy project link"
                     title="Share link"
-                    className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2 text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)]"
+                    className="rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] p-2 text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)]"
                   >
                     <Share2 size={16} />
                   </button>
@@ -549,7 +545,7 @@ export default function Projects({
                     type="button"
                     onClick={() => setSelected(null)}
                     aria-label="Close modal"
-                    className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2 text-[var(--muted)] hover:text-[var(--text)]"
+                    className="rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] p-2 text-[var(--muted)] hover:text-[var(--text)]"
                   >
                     <X size={16} />
                   </button>
@@ -557,7 +553,7 @@ export default function Projects({
               </div>
 
               {selected.image ? (
-                <div className="mb-5 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+                <div className="mb-5 overflow-hidden rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)]">
                   <img
                     src={selected.image}
                     alt={selected.title}
@@ -578,7 +574,7 @@ export default function Projects({
               </p>
 
               {selected.commentary && (
-                <div className="mb-5 rounded-xl border border-[var(--line-glow)] bg-[var(--accent-soft)] p-3.5 text-xs sm:text-sm text-[var(--text)]">
+                <div className="mb-5 rounded-[var(--ui-radius)] border border-[var(--line-glow)] bg-[var(--accent-soft)] p-3.5 text-xs sm:text-sm text-[var(--text)]">
                   <strong className="text-[var(--accent)]">Architect&apos;s Note: </strong>
                   {selected.commentary}
                 </div>
@@ -589,7 +585,7 @@ export default function Projects({
                   <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
                     Architecture Sub-Modules
                   </h4>
-                  <div className="space-y-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5 font-mono text-xs">
+                  <div className="space-y-2 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] p-3.5 font-mono text-xs">
                     {selected.modules.map((m, idx) => (
                       <div key={idx} className="flex flex-col sm:flex-row gap-1 sm:gap-2">
                         <span className="font-bold text-[var(--accent)] shrink-0">[{m.name}]</span>
@@ -604,7 +600,7 @@ export default function Projects({
                 {selected.tech?.map((t) => (
                   <span
                     key={t}
-                    className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-xs font-mono text-[var(--text)]"
+                    className="ui-badge text-xs"
                   >
                     {t}
                   </span>

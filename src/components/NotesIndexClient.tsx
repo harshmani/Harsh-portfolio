@@ -2,8 +2,9 @@
 
 import { ReactElement, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, ArrowUpRight, BookOpen, Clock, Search, Sparkles } from 'lucide-react'
-import ThemeToggle from '@/components/ThemeToggle'
+import { ArrowUpRight, BookOpen, Clock, Sparkles } from 'lucide-react'
+import SubpageHeader from '@/components/ui/SubpageHeader'
+import FilterToolbar from '@/components/ui/FilterToolbar'
 import { estimateReadingMinutes } from '@/lib/readingTime'
 import { EngineeringNote } from '@/types/content'
 
@@ -50,18 +51,7 @@ export default function NotesIndexClient({ notes }: NotesIndexClientProps): Reac
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] transition-colors"
-          >
-            <ArrowLeft size={14} />
-            <span>Back to Portfolio</span>
-          </Link>
-          <ThemeToggle />
-        </div>
-      </header>
+      <SubpageHeader backHref="/" backLabel="Back to Portfolio" />
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 space-y-8">
         <div>
@@ -79,55 +69,36 @@ export default function NotesIndexClient({ notes }: NotesIndexClientProps): Reac
           </p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-3.5">
-          <div className="relative flex-1 sm:max-w-sm">
-            <Search
-              size={14}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)]"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search notes or stack..."
-              className="anime-search-input text-xs sm:text-sm"
-            />
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => setCategory('all')}
-              className={`anime-filter-chip text-xs ${category === 'all' ? 'anime-filter-chip--active' : ''}`}
-            >
-              All articles
-            </button>
-            <button
-              type="button"
-              onClick={() => setCategory('learning')}
-              className={`anime-filter-chip text-xs ${category === 'learning' ? 'anime-filter-chip--active' : ''}`}
-            >
-              Learning log
-            </button>
-            <button
-              type="button"
-              onClick={() => setTag('all')}
-              className={`anime-filter-chip text-xs ${tag === 'all' ? 'anime-filter-chip--active' : ''}`}
-            >
-              All ({visibleNotes.length})
-            </button>
-            {tags.map((t) => (
+        <FilterToolbar
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search notes or stack..."
+          activeFilter={tag}
+          onSelectFilter={setTag}
+          className="mb-0"
+          chips={[
+            { id: 'all', label: `All (${visibleNotes.length})` },
+            ...tags.map((t) => ({ id: t, label: t })),
+          ]}
+          extraFilters={
+            <>
               <button
-                key={t}
                 type="button"
-                onClick={() => setTag(t)}
-                className={`anime-filter-chip text-xs ${tag === t ? 'anime-filter-chip--active' : ''}`}
+                onClick={() => setCategory('all')}
+                className={`anime-filter-chip text-xs ${category === 'all' ? 'anime-filter-chip--active' : ''}`}
               >
-                {t}
+                All articles
               </button>
-            ))}
-          </div>
-        </div>
+              <button
+                type="button"
+                onClick={() => setCategory('learning')}
+                className={`anime-filter-chip text-xs ${category === 'learning' ? 'anime-filter-chip--active' : ''}`}
+              >
+                Learning log
+              </button>
+            </>
+          }
+        />
 
         <div className="grid gap-5 md:grid-cols-2">
           {filtered.map((note) => {
@@ -136,7 +107,7 @@ export default function NotesIndexClient({ notes }: NotesIndexClientProps): Reac
               <Link
                 key={note.id}
                 href={`/notes/${encodeURIComponent(note.id)}`}
-                className="group flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-5 sm:p-6 hover:border-[var(--accent)] transition-colors no-underline"
+                className="ui-panel framer-card-3d group flex flex-col p-5 sm:p-6 hover:border-[var(--accent)] transition-colors no-underline"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--muted)] mb-2">
                   <span>{note.publishedAt}</span>

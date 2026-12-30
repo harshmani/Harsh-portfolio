@@ -16,7 +16,7 @@ import {
   Share2,
   X,
 } from 'lucide-react'
-import ThemeToggle from '@/components/ThemeToggle'
+import SubpageHeader from '@/components/ui/SubpageHeader'
 import ProjectBlueprintVisual from '@/components/ProjectBlueprintVisual'
 import ProjectArchitectureMap from '@/components/ProjectArchitectureMap'
 import { useSiteToast } from '@/components/SiteToast'
@@ -52,26 +52,25 @@ export default function ProjectCaseStudyClient({
     () => {
       if (readingMode || !canRunPortfolioMotion(lowFx)) return
       registerGsapMotion()
+      const compact = window.matchMedia('(max-width: 767px)').matches
       const panels = gsap.utils.toArray<HTMLElement>('.manga-story-panel')
       panels.forEach((panel, index) => {
         const fromRight = index % 2 === 1
         gsap.fromTo(
           panel,
           {
-            autoAlpha: 0,
-            y: 18,
+            y: compact ? 10 : 18,
+            scale: compact ? 0.99 : 0.985,
             rotation: window.matchMedia('(min-width: 768px)').matches ? (fromRight ? 0.65 : -0.65) : 0,
-            clipPath: fromRight ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)',
           },
           {
-            autoAlpha: 1,
             y: 0,
+            scale: 1,
             rotation: 0,
-            clipPath: 'inset(0 0 0 0)',
-            duration: 0.68,
+            duration: 0.56,
             ease: 'power2.out',
-            clearProps: 'opacity,visibility,transform,clipPath',
-            scrollTrigger: { trigger: panel, start: 'top 88%', once: true },
+            clearProps: 'transform',
+            scrollTrigger: { trigger: panel, start: 'top 92%', once: true },
           },
         )
       })
@@ -141,35 +140,27 @@ export default function ProjectCaseStudyClient({
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {/* Top Sticky Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link
-            href="/#projects"
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] sm:px-3 sm:text-xs"
+      <SubpageHeader
+        backHref="/#projects"
+        backLabel="Back to Projects"
+        actions={
+          <button
+            type="button"
+            onClick={shareCaseStudy}
+            aria-label="Share case study"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-2.5 text-[11px] font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] sm:px-3 sm:text-xs"
           >
-            <ArrowLeft size={14} />
-            <span>Back to Projects</span>
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={shareCaseStudy}
-              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text)] transition-colors hover:border-[var(--secondary)] sm:px-3 sm:text-xs"
-            >
-              <Share2 size={13} className="text-[var(--secondary)]" />
-              <span className="hidden sm:inline">Share Case Study</span>
-            </button>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+            <Share2 size={13} className="text-[var(--accent)]" />
+            <span className="hidden sm:inline">Share Case Study</span>
+          </button>
+        }
+      />
 
       <main ref={mainRef} data-reading-mode={readingMode} data-large-text={largeText} className="case-study-spread mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 space-y-8">
         {caseStudySections.length > 1 && (
-          <nav aria-label="Case study sections" className="case-study-index sticky top-[3.65rem] z-30 -mx-1 flex gap-1 overflow-x-auto border border-[var(--line)] bg-[var(--bg-elevated)]/95 p-1.5 shadow-sm backdrop-blur-xl sm:top-[4.15rem] sm:mx-0 sm:gap-2">
+          <nav aria-label="Case study sections" className="case-study-index sticky top-[3.65rem] z-30 -mx-1 flex gap-1 overflow-x-auto rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--bg-elevated)]/95 p-1.5 shadow-sm backdrop-blur-xl sm:top-[4.15rem] sm:mx-0 sm:gap-2">
             {caseStudySections.map((section, index) => (
-              <a key={section.id} href={`#${section.id}`} className="case-study-index__link inline-flex min-h-9 shrink-0 items-center gap-1.5 border border-transparent px-2.5 text-[10px] font-mono font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--text)] sm:px-3 sm:text-xs">
+              <a key={section.id} href={`#${section.id}`} className="case-study-index__link inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[var(--ui-radius-sm)] border border-transparent px-2.5 text-[10px] font-mono font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-soft)] hover:text-[var(--text)] sm:px-3 sm:text-xs">
                 <span aria-hidden="true" className="text-[var(--accent)]">{String(index + 1).padStart(2, '0')}</span>
                 {section.label}
               </a>
@@ -177,20 +168,20 @@ export default function ProjectCaseStudyClient({
           </nav>
         )}
         {/* Hero Card */}
-        <section id="project-overview" data-panel-title="Cover" className="manga-story-panel scroll-mt-24 min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-8 shadow-xl">
+        <section id="project-overview" data-panel-title="Cover" className="manga-story-panel scroll-mt-24 min-w-0 border border-[var(--line)] bg-[var(--surface-glass)] p-4 sm:p-8 shadow-xl">
           <div className="mb-4 flex flex-wrap gap-2">
             <button type="button" aria-pressed={readingMode} onClick={() => {
               const next = !readingMode
               setReadingMode(next)
               try { localStorage.setItem('case-reading-mode', String(next)) } catch { /* Storage may be unavailable. */ }
-            }} className="border border-[var(--line)] px-3 py-2 text-xs">
+            }} className={`anime-filter-chip text-xs font-mono ${readingMode ? 'anime-filter-chip--active' : ''}`}>
               {readingMode ? 'Reading mode on' : 'Reading mode off'}
             </button>
             <button type="button" aria-pressed={largeText} onClick={() => {
               const next = !largeText
               setLargeText(next)
               try { localStorage.setItem('case-large-text', String(next)) } catch { /* Storage may be unavailable. */ }
-            }} className="border border-[var(--line)] px-3 py-2 text-xs">Larger text {largeText ? 'on' : 'off'}</button>
+            }} className={`anime-filter-chip text-xs font-mono ${largeText ? 'anime-filter-chip--active' : ''}`}>Larger text {largeText ? 'on' : 'off'}</button>
           </div>
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="anime-badge anime-badge--cyan text-[10px] py-0.5 px-2.5">

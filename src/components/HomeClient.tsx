@@ -26,7 +26,6 @@ const CommandPalette = dynamic(() => import('@/components/CommandPalette'), {
 import Hero from '@/components/Hero'
 import StoryFuel from '@/components/StoryFuel'
 import About from '@/components/About'
-import DeveloperDashboard from '@/components/DeveloperDashboard'
 import Achievements from '@/components/Achievements'
 import Skills from '@/components/Skills'
 import Experience from '@/components/Experience'
@@ -157,8 +156,12 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
         return (
           <div key={key}>
             <FilmStrip label={strip} chapter={chapterCode} title={chapterTitles[key]} />
-            <About profile={content.profile} skills={content.skills} learningNotes={learningNotes} />
-            <DeveloperDashboard profile={content.profile} skills={content.skills} notes={content.notes || []} />
+            <About
+              profile={content.profile}
+              skills={content.skills}
+              learningNotes={learningNotes}
+              dashboardNotes={content.notes || []}
+            />
           </div>
         )
       case 'achievements':

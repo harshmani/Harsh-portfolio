@@ -67,10 +67,10 @@ export default function DeveloperTerminal({ open, onClose, content }: DeveloperT
 
   return (
     <div className="cosmic-terminal-backdrop fixed inset-0 z-[90] grid place-items-center p-3 sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="terminal-title" className="cosmic-modal max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-hidden rounded-2xl font-mono text-sm text-[var(--text)]">
+      <section role="dialog" aria-modal="true" aria-labelledby="terminal-title" className="cosmic-modal max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-hidden font-mono text-sm text-[var(--text)]">
         <header className="flex min-w-0 items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--surface)] px-3 py-3 sm:px-4">
-          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2"><span className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent)] sm:h-2.5 sm:w-2.5"/><span className="h-2 w-2 shrink-0 rounded-full bg-[var(--secondary)] sm:h-2.5 sm:w-2.5"/><span className="h-2 w-2 shrink-0 rounded-full border border-[var(--line-glow)] sm:h-2.5 sm:w-2.5"/><h2 id="terminal-title" className="ml-1 min-w-0 truncate text-[10px] uppercase tracking-[.1em] text-[var(--muted)] sm:ml-2 sm:text-xs sm:tracking-[.18em]">Harsh.dev // Developer Terminal</h2></div>
-          <button type="button" onClick={onClose} aria-label="Close terminal" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--accent-soft)] hover:text-[var(--text)]"><X size={17}/></button>
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2"><span className="h-2 w-2 shrink-0 rounded-[var(--ui-radius-sm)] bg-[var(--accent)] sm:h-2.5 sm:w-2.5"/><span className="h-2 w-2 shrink-0 rounded-[var(--ui-radius-sm)] bg-[var(--secondary)] sm:h-2.5 sm:w-2.5"/><span className="h-2 w-2 shrink-0 rounded-[var(--ui-radius-sm)] border border-[var(--line-glow)] sm:h-2.5 sm:w-2.5"/><h2 id="terminal-title" className="ml-1 min-w-0 truncate text-[10px] uppercase tracking-[.1em] text-[var(--muted)] sm:ml-2 sm:text-xs sm:tracking-[.18em]">Harsh.dev // Developer Terminal</h2></div>
+          <button type="button" onClick={onClose} aria-label="Close terminal" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--bg-elevated)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"><X size={16}/></button>
         </header>
         <div ref={outputRef} className="h-[min(48dvh,360px)] overflow-y-auto overscroll-contain p-3 sm:h-[min(55vh,420px)] sm:p-6" aria-live="polite">
           {lines.map((line, index) => line.href ? (
@@ -84,7 +84,7 @@ export default function DeveloperTerminal({ open, onClose, content }: DeveloperT
         <form onSubmit={runCommand} className="flex items-center gap-2 border-t border-[var(--line)] px-3 py-3 sm:px-6">
           <label htmlFor="terminal-command" className="shrink-0 text-[var(--accent)]"><span className="sm:hidden">$</span><span className="hidden sm:inline">visitor@harsh.dev:~$</span></label>
           <input ref={inputRef} id="terminal-command" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} className="min-h-9 min-w-0 flex-1 border-0 bg-transparent p-1 font-mono text-[var(--text)] outline-none focus:ring-0" aria-label="Terminal command" />
-          <button type="submit" className="min-h-9 shrink-0 rounded-md border border-[var(--line)] px-3 py-1 text-xs text-[var(--secondary)] hover:border-[var(--accent)]">Run</button>
+          <button type="submit" className="min-h-9 shrink-0 rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--accent)] hover:border-[var(--accent)]">Run</button>
         </form>
         <div className="flex flex-wrap items-center gap-1.5 px-3 pb-3 sm:px-6">
           <span className="mr-1 text-[10px] text-[var(--muted)]">QUICK COMMANDS</span>

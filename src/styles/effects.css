@@ -1,0 +1,473 @@
+/* ============================================================================
+   INTERACTIVE EFFECTS: CURSOR, WATER RIPPLES, SUMI INK, KINETIC TYPE & BIRTHDAY
+   ============================================================================ */
+
+/* Fountain-Pen Nib & Watercolor Wash Custom Cursor */
+@media (pointer: fine) {
+  html[data-custom-cursor="true"] body,
+  html[data-custom-cursor="true"] a,
+  html[data-custom-cursor="true"] button,
+  html[data-custom-cursor="true"] input,
+  html[data-custom-cursor="true"] textarea,
+  html[data-custom-cursor="true"] select {
+    cursor: none !important;
+  }
+
+  .arc-cursor {
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+
+  .arc-cursor[data-visible="true"] { opacity: 1; }
+
+  html[data-aurora="off"] .arc-cursor__aurora { display: none; }
+
+  .arc-cursor__core,
+  .arc-cursor__ring,
+  .arc-cursor__aurora {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+  }
+
+  .arc-cursor__aurora {
+    z-index: 0;
+    width: 96px;
+    height: 76px;
+    background: radial-gradient(ellipse at center, var(--wash-cursor) 0%, var(--wash-b) 42%, transparent 74%);
+    filter: blur(12px);
+    opacity: 0.78;
+    animation: cursor-aurora-breathe 4.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes cursor-aurora-breathe {
+    from { opacity: 0.45; transform: translate(-50%, -50%) scale(0.9) rotate(-6deg); }
+    to { opacity: 0.85; transform: translate(-50%, -50%) scale(1.08) rotate(6deg); }
+  }
+
+  .arc-cursor__core {
+    z-index: 2;
+    width: 5px;
+    height: 5px;
+    background: var(--cursor-color, var(--accent));
+    box-shadow: 0 0 0 1px var(--bg), 0 0 7px color-mix(in srgb, var(--cursor-color, var(--accent)) 55%, transparent);
+  }
+
+  .arc-cursor__ring {
+    z-index: 1;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid var(--cursor-color, var(--accent));
+    box-shadow: 0 0 0 1px var(--bg), 0 0 12px color-mix(in srgb, var(--cursor-color, var(--accent)) 35%, transparent);
+    opacity: 0.92;
+    transition: width 180ms ease, height 180ms ease, border-color 180ms ease, transform 180ms ease, opacity 180ms ease;
+  }
+
+  .arc-cursor[data-locked="true"] .arc-cursor__ring {
+    width: 42px;
+    height: 42px;
+    opacity: 1;
+    border-color: var(--cursor-hover-color, var(--secondary));
+    transform: translate(-50%, -50%) rotate(45deg);
+    border-radius: 26%;
+  }
+
+  .arc-cursor[data-locked="true"] .arc-cursor__core {
+    background: var(--cursor-hover-color, var(--secondary));
+  }
+}
+
+/* Engraved Typographic Watermark & Smooth Marquee Tracks */
+@keyframes marquee {
+  0% { transform: translate3d(0%, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes marquee-reverse {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0%, 0, 0); }
+}
+
+@keyframes kinetic-ribbon-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+
+.kinetic-ribbon-float {
+  animation: kinetic-ribbon-float 5.5s ease-in-out infinite;
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 36s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marquee-reverse 42s linear infinite;
+  will-change: transform;
+}
+
+[data-marquee-paused="true"] :is(.animate-marquee, .animate-marquee-reverse, .kinetic-ribbon-float) {
+  animation-play-state: paused;
+}
+
+.kinetic-watermark-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--ink-watermark);
+  font-family: var(--font-display);
+  font-style: italic;
+  letter-spacing: -0.025em;
+  user-select: none;
+  pointer-events: none;
+}
+
+.text-stroke-primary {
+  color: transparent;
+  -webkit-text-stroke: 0.9px var(--ink-watermark);
+  font-family: var(--font-display);
+}
+
+/* Timeline Halo */
+@keyframes timeline-halo {
+  0%, 100% { transform: scale(1); opacity: 0.35; }
+  50% { transform: scale(1.42); opacity: 0; }
+}
+
+.timeline-node-halo {
+  border-radius: 2px;
+  animation: timeline-halo 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Pointer Water Ripples & Refraction */
+.water-filter-defs {
+  position: fixed;
+  left: -2px;
+  top: -2px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.water-distort-active {
+  filter: url("#ink-water-refraction");
+  transition: filter 560ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.water-ripple-field {
+  position: fixed;
+  z-index: 8;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.water-ripple {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 1px solid color-mix(in srgb, var(--ripple-ink, var(--secondary)) 62%, transparent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.2);
+  animation: water-ripple-spread 980ms cubic-bezier(0.18, 0.62, 0.28, 1) forwards;
+  box-shadow: 0 0 5px color-mix(in srgb, var(--ripple-ink, var(--secondary)) 16%, transparent);
+}
+
+.water-ripple::before,
+.water-ripple::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid color-mix(in srgb, var(--ripple-seal, var(--accent)) 34%, transparent);
+  border-radius: 50%;
+}
+
+.water-ripple::after {
+  inset: -5px;
+  border-color: color-mix(in srgb, var(--ripple-ink, var(--secondary)) 30%, transparent);
+}
+
+.water-ripple--touch { width: 24px; height: 24px; }
+
+.water-ripple--splash {
+  width: 32px;
+  height: 32px;
+  border-width: 1.5px;
+  animation-duration: 1150ms;
+}
+
+.water-ripple--splash::after {
+  inset: -8px;
+  border-color: color-mix(in srgb, var(--manga-ink) 46%, transparent);
+}
+
+@keyframes water-ripple-spread {
+  0% { opacity: 0.52; transform: translate(-50%, -50%) scale(0.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(5.2); }
+}
+
+/* Mountain Panorama, Clouds & Paper Texture */
+.mountain-ink-light { filter: contrast(1.04) saturate(1.04); }
+.mountain-ink-dark { filter: contrast(1.05); }
+
+.manga-footer-art {
+  opacity: 0.28;
+  border: 0;
+  filter: grayscale(1) contrast(1.08);
+  mix-blend-mode: multiply;
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+[data-theme="night"] .manga-footer-art,
+.manga-footer-art--night {
+  opacity: 0.32;
+  filter: grayscale(1) invert(1) contrast(1.1) brightness(0.94);
+  mix-blend-mode: screen;
+}
+
+.manga-background-texture {
+  opacity: var(--paper-grain-opacity, 0.055);
+  background-image: url("/art/ronin-hero.webp");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  mix-blend-mode: multiply;
+}
+
+@media (max-width: 767px) {
+  .manga-background-texture { background-image: url("/art/ronin-hero-mobile.webp"); }
+}
+
+[data-theme="night"] .manga-background-texture {
+  opacity: var(--paper-grain-opacity, 0.035);
+  filter: grayscale(1) invert(1);
+  mix-blend-mode: screen;
+}
+
+.sumi-pointer-wash {
+  position: fixed;
+  z-index: 8;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  pointer-events: none;
+  color: var(--manga-ink);
+  mix-blend-mode: multiply;
+}
+
+[data-theme="night"] .sumi-pointer-wash {
+  mix-blend-mode: screen;
+}
+
+.scroll-ink-drawing {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0.2;
+}
+
+.scroll-ink-drawing path {
+  fill: none;
+  stroke: var(--manga-ink);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.scroll-ink-drawing__base path { opacity: 0.3; }
+.scroll-ink-drawing--static { opacity: 0.1; }
+
+@media (max-width: 767px) {
+  .scroll-ink-drawing { opacity: 0.12; }
+  .scroll-ink-drawing path { stroke-width: 0.85; }
+}
+
+.floating-cloud { position: absolute; left: 0; will-change: transform; }
+.cloud-drift-slow { animation: cloud-drift-ltr 64s linear infinite alternate; }
+.cloud-drift-mid { animation: cloud-drift-rtl 48s linear infinite alternate; }
+.cloud-drift-fast { animation: cloud-drift-ltr 34s linear infinite alternate; }
+
+@keyframes cloud-drift-ltr {
+  0% { transform: translate3d(-16%, 0, 0); }
+  100% { transform: translate3d(8%, -4px, 0); }
+}
+
+@keyframes cloud-drift-rtl {
+  0% { transform: translate3d(6%, -2px, 0); }
+  100% { transform: translate3d(-20%, 3px, 0); }
+}
+
+/* Birthday Atmosphere */
+.birthday-atmosphere {
+  position: fixed;
+  z-index: 39;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.birthday-petals { position: absolute; inset: 0; overflow: hidden; }
+
+.birthday-petal {
+  position: absolute;
+  top: -1.5rem;
+  width: 0.56rem;
+  height: 0.82rem;
+  border-radius: 80% 12% 75% 18%;
+  background: color-mix(in srgb, var(--shu) 66%, var(--washi));
+  opacity: 0;
+  animation: birthday-petal-drift 15s linear infinite;
+  will-change: transform, opacity;
+}
+
+.birthday-petal--1 { background: color-mix(in srgb, var(--manga-ink) 24%, var(--washi)); }
+.birthday-petal--2 { width: 0.38rem; height: 0.58rem; background: var(--shu); }
+
+.birthday-stamp {
+  position: fixed;
+  left: clamp(0.75rem, 2vw, 1.5rem);
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.7rem 0.42rem 0.42rem;
+  border: 1px solid color-mix(in srgb, var(--shu) 65%, var(--line));
+  background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+  color: var(--text);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--manga-panel-shadow) 52%, transparent);
+  transform: rotate(-1deg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.birthday-stamp__seal {
+  display: grid;
+  width: 1.85rem;
+  height: 1.85rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--shu);
+  color: var(--shu);
+  font: 700 1.05rem/1 var(--font-serif);
+}
+
+[data-theme="night"] .birthday-stamp__seal {
+  color: var(--shu-glow);
+  border-color: var(--shu-glow);
+}
+
+.birthday-stamp__copy { display: grid; gap: 0.15rem; }
+.birthday-stamp__copy strong { font: 600 0.64rem/1.2 var(--font-mono); letter-spacing: 0.035em; }
+.birthday-stamp__copy small { color: var(--muted); font: 500 0.55rem/1.2 var(--font-mono); letter-spacing: 0.04em; }
+
+@keyframes birthday-petal-drift {
+  0% { opacity: 0; transform: translate3d(-1rem, -2vh, 0) rotate(0deg); }
+  10% { opacity: 0.72; }
+  52% { opacity: 0.6; transform: translate3d(2rem, 48vh, 0) rotate(250deg); }
+  92% { opacity: 0.4; }
+  100% { opacity: 0; transform: translate3d(-1.5rem, 105vh, 0) rotate(510deg); }
+}
+
+@media (max-width: 767px) {
+  .birthday-stamp {
+    left: 0.55rem;
+    bottom: calc(4.35rem + env(safe-area-inset-bottom));
+    gap: 0.42rem;
+    padding: 0.35rem 0.55rem 0.35rem 0.35rem;
+  }
+  .birthday-stamp__seal { width: 1.6rem; height: 1.6rem; font-size: 0.9rem; }
+  .birthday-stamp__copy strong { font-size: 0.58rem; }
+  .birthday-stamp__copy small { font-size: 0.5rem; }
+  .birthday-petal:nth-child(n + 9) { display: none; }
+}
+
+@media (max-width: 380px) {
+  .birthday-stamp { bottom: calc(4.15rem + env(safe-area-inset-bottom)); }
+}
+
+/* ============================================================================
+   CALM READING, AMBIENT MOTION OFF & REDUCED MOTION GUARDS
+   ============================================================================ */
+[data-calm-reading="true"] .portfolio-section::before { opacity: 0.16 !important; }
+[data-calm-reading="true"] .manga-background-texture { opacity: 0.025 !important; }
+[data-calm-reading="true"] .anime-hud-divider__node { animation: none !important; }
+[data-calm-reading="true"] .scroll-ink-drawing { opacity: 0.06; }
+[data-calm-reading="true"] .hero-ink-particles span,
+[data-calm-reading="true"] .hero-fog-layer { animation-play-state: paused; }
+[data-calm-reading="true"] .hero-ronin-art,
+[data-calm-reading="true"] .hero-ronin-art__waterline,
+[data-calm-reading="true"] .hero-ink-mist,
+[data-ambient-motion="off"] .hero-ink-mist,
+[data-ambient-motion="off"] .hero-ronin-art__waterline,
+[data-ambient-motion="off"] .hero-ronin-art,
+[data-ambient-motion="off"] .hero-portrait-aura {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-system .ui-panel { transform: none !important; }
+  .ui-system :is(.framer-btn-primary, .framer-btn-secondary) { transition: none !important; }
+  .cosmic-page-loader,
+  .cosmic-page-loader__mark,
+  .cosmic-page-loader__sparkles,
+  .cosmic-page-loader__message,
+  .floating-hud-tag--top,
+  .floating-hud-tag--bottom,
+  .hero-portrait-aura,
+  .anime-hud-divider__node,
+  .timeline-node-halo,
+  .hero-ronin-art,
+  .hero-ronin-art__waterline,
+  .hero-ink-mist,
+  .birthday-petal,
+  .arc-cursor__aurora,
+  .cloud-drift-slow,
+  .cloud-drift-mid,
+  .cloud-drift-fast,
+  .site-music-disc-button.is-playing .site-music-disc,
+  .site-music-disc-button.is-playing .site-music-disc__label,
+  .manga-stamp-pop,
+  .manga-open-stamp {
+    animation: none !important;
+  }
+  .birthday-petal { display: none; }
+  .birthday-stamp { transform: none; }
+  .water-ripple { animation-duration: 0.01ms !important; }
+  .water-distort-active { filter: none !important; transition: none !important; }
+  .framer-card-3d::after,
+  .manga-project-cover::after,
+  .project-ink-art {
+    transition: none !important;
+  }
+  .manga-project-cover:hover .project-ink-art { transform: none; }
+  .framer-btn-primary,
+  .framer-btn-secondary,
+  .anime-filter-chip { transition-duration: 0.01ms !important; }
+  .dev-terminal-launch__caret { animation: none; }
+  .manga-terminal-shortcut { transition: none; }
+  :is(.animate-marquee, .animate-marquee-reverse, .kinetic-ribbon-float) { animation: none !important; }
+  [data-marquee-paused] :is(.animate-marquee, .animate-marquee-reverse) { animation-play-state: paused; }
+}

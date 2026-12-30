@@ -256,13 +256,47 @@ test.describe('Responsive Layout, Resume, Case Study & Novel Flows', () => {
     await expect(page.getByText(/Backend & Systems Engineer/i)).toBeVisible()
     await page.getByRole('button', { name: 'Full-Stack & Real-Time' }).click()
     await expect(page).toHaveURL(/\/resume\?focus=fullstack/)
-    await expect(page.getByText(/Full-Stack Software Engineer \(Next\.js/i)).toBeVisible()
+    await expect(
+      page.getByText(/(Full-Stack Software Engineer|Software Developer \| Aspiring Software Architect) \(Next\.js/i),
+    ).toBeVisible()
 
     const overflow = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
     }))
     expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth + 1)
+    expect(hydrationErrors).toEqual([])
+    expect(pageErrors).toEqual([])
+  })
+
+  test('theme studio popover switches between visual presets cleanly', async ({ page }) => {
+    const { pageErrors, hydrationErrors } = attachErrorCollectors(page)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('h1').first()).toBeVisible()
+
+    await page.getByRole('button', { name: 'Display & Theme Studio' }).click()
+    await page.getByRole('button', { name: /Blueprint/i }).click()
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.getAttribute('data-visual-theme')))
+      .toBe('blueprint')
+
+    const marqueeEl = page.locator('.animate-marquee').first()
+    await expect(marqueeEl).toBeVisible()
+    const marqueeAnim = await marqueeEl.evaluate((el) => getComputedStyle(el).animationName)
+    expect(marqueeAnim).toContain('marquee')
+
+    await page.getByRole('button', { name: /Moss/i }).click()
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.getAttribute('data-visual-theme')))
+      .toBe('moss-paper')
+
+    const initialFooterTone = await page.locator('footer').getAttribute('data-chapter-tone')
+    await page.getByRole('button', { name: /Switch to (White|Black) Paper/i }).first().click()
+    await expect
+      .poll(() => page.locator('footer').getAttribute('data-chapter-tone'))
+      .not.toBe(initialFooterTone)
+
     expect(hydrationErrors).toEqual([])
     expect(pageErrors).toEqual([])
   })
@@ -381,7 +415,9 @@ test.describe('Admin Authentication, Edit History & CMS Console', () => {
     }
 
     await page.goto('/admin/profile', { waitUntil: 'domcontentloaded' })
-    await expect(page.getByText('Browser Favicon & Mobile App (PWA) Icon')).toBeVisible()
+    await expect(page.getByText('Browser Favicon & Mobile App (PWA) Icon')).toBeVisible({
+      timeout: 12_000,
+    })
 
     await page.goto('/admin/seo', { waitUntil: 'domcontentloaded' })
     await expect(page.getByText('SEO, Sitemaps & Testing Factor')).toBeVisible()

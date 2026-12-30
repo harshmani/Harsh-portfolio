@@ -22,30 +22,40 @@ export default function GlobalError({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#05070D',
-          color: '#F8FAFC',
+          background: '#0B0B0A',
+          color: '#F1EBDD',
           fontFamily: 'system-ui, -apple-system, sans-serif',
           padding: '1.5rem',
           textAlign: 'center',
         }}
       >
-        <div style={{ maxWidth: '28rem', width: '100%' }}>
+        <div
+          style={{
+            maxWidth: '30rem',
+            width: '100%',
+            padding: '2rem',
+            border: '2px solid rgba(241, 235, 221, 0.55)',
+            borderRadius: '2px',
+            background: '#171614',
+            boxShadow: '6px 6px 0 rgba(0, 0, 0, 0.55)',
+          }}
+        >
           <p
             style={{
               fontFamily: 'monospace',
-              fontSize: '0.75rem',
+              fontSize: '0.72rem',
               letterSpacing: '0.16em',
-              color: '#3B82F6',
+              color: '#E87568',
               textTransform: 'uppercase',
               marginBottom: '0.75rem',
             }}
           >
             ERR // CRITICAL RECOVERY
           </p>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 700, margin: '0 0 0.75rem' }}>
+          <h1 style={{ fontSize: '1.75rem', fontWeight: 700, margin: '0 0 0.75rem', fontFamily: 'Georgia, serif' }}>
             Application Interrupted
           </h1>
-          <p style={{ fontSize: '0.92rem', color: '#94A3B8', lineHeight: 1.6, margin: '0 0 1.5rem' }}>
+          <p style={{ fontSize: '0.92rem', color: '#B9B2A4', lineHeight: 1.6, margin: '0 0 1.5rem' }}>
             The application hit an unexpected fault or is currently updating. Reload to reconnect.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', justifyContent: 'center' }}>
@@ -54,11 +64,11 @@ export default function GlobalError({
               onClick={() => reset()}
               style={{
                 padding: '0.65rem 1.25rem',
-                borderRadius: '0.65rem',
-                border: '1px solid rgba(59, 130, 246, 0.5)',
-                background: '#3B82F6',
-                color: '#ffffff',
-                fontWeight: 600,
+                borderRadius: '2px',
+                border: '1px solid #E87568',
+                background: '#E87568',
+                color: '#0B0B0A',
+                fontWeight: 700,
                 fontSize: '0.85rem',
                 cursor: 'pointer',
               }}
@@ -69,10 +79,10 @@ export default function GlobalError({
               href="/"
               style={{
                 padding: '0.65rem 1.25rem',
-                borderRadius: '0.65rem',
-                border: '1px solid rgba(255,255,255,0.14)',
-                background: '#0A1020',
-                color: '#F8FAFC',
+                borderRadius: '2px',
+                border: '1px solid rgba(241, 235, 221, 0.35)',
+                background: '#242320',
+                color: '#F1EBDD',
                 fontWeight: 600,
                 fontSize: '0.85rem',
                 textDecoration: 'none',

@@ -73,7 +73,7 @@ export default function NotesSection({ notes = [] }: NotesSectionProps): ReactEl
                         {(note.tags || []).slice(0, 2).map((t) => (
                           <span
                             key={t}
-                            className="rounded border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-secondary)]"
+                            className="ui-badge text-[10px]"
                           >
                             {t}
                           </span>

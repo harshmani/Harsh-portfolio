@@ -13,6 +13,7 @@ import {
   Film,
   Layers,
   Moon,
+  Palette,
   Search,
   Sun,
   Terminal,
@@ -21,7 +22,8 @@ import {
 } from 'lucide-react'
 import { useAppDispatch, useAppSelector } from '@/store/hooks'
 import { smoothScrollTo } from '@/lib/smoothScroll'
-import { toggleLowFx, toggleTheme } from '@/store/features/themeSlice'
+import { setPreset, toggleLowFx, toggleTheme } from '@/store/features/themeSlice'
+import { THEME_PRESET_LIST } from '@/lib/themePresets'
 import { PublicContent } from '@/types/content'
 
 interface CommandPaletteProps {
@@ -126,14 +128,25 @@ export default function CommandPalette({
       {
         id: 'act-theme',
         group: 'Actions',
-        title: mode === 'night' ? 'Switch to White Paper & Blue Ink' : 'Switch to Dark Paper & White Ink',
-        subtitle: 'Toggle paper & ink color scheme',
+        title: mode === 'night' ? 'Switch to Daybreak Paper Mode' : 'Switch to Night Ink Mode',
+        subtitle: 'Toggle light & dark paper scheme',
         icon: mode === 'night' ? <Sun size={14} /> : <Moon size={14} />,
         onSelect: () => {
           dispatch(toggleTheme())
           onClose()
         },
       },
+      ...THEME_PRESET_LIST.map((presetItem) => ({
+        id: `act-preset-${presetItem.id}`,
+        group: 'Theme Skins',
+        title: `Theme Skin: ${presetItem.name}`,
+        subtitle: presetItem.tagline,
+        icon: <Palette size={14} className="text-[var(--accent)]" />,
+        onSelect: () => {
+          dispatch(setPreset(presetItem.id))
+          onClose()
+        },
+      })),
       {
         id: 'act-fx',
         group: 'Actions',
