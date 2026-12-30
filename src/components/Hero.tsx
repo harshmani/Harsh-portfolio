@@ -182,7 +182,9 @@ export default function Hero({
         clearProps: 'transform,opacity,visibility',
       })
       intro.from(
-        root.querySelectorAll('[data-hero-enter]'),
+        root.querySelectorAll(window.matchMedia('(max-width: 767px)').matches
+          ? '[data-hero-enter]:not(.hero-actions)'
+          : '[data-hero-enter]'),
         {
           autoAlpha: 0,
           y: 16,
@@ -355,7 +357,7 @@ export default function Hero({
           </div>
 
           {/* CTAs */}
-          <div data-hero-enter className="mt-4 sm:mt-5 flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <div data-hero-enter className="hero-actions mt-4 sm:mt-5 flex flex-wrap items-center gap-2 sm:gap-2.5">
             <div className="hidden sm:block">
               <MagneticButton strength={0.2}>
                 <TicketButton label={hl.resumeButtonLabel} />
@@ -381,7 +383,8 @@ export default function Hero({
               className="framer-btn-secondary dev-terminal-launch group text-xs sm:text-sm"
             >
               <CodeBracketsIcon size={15} className="text-[var(--accent)]" />
-              <span className="dev-terminal-launch__prompt" aria-hidden="true">
+              <span className="hidden max-[480px]:inline">Terminal</span>
+              <span className="dev-terminal-launch__prompt max-[480px]:hidden" aria-hidden="true">
                 <span className="dev-terminal-launch__user">dev@harsh:~$</span>
                 <span> help</span>
                 <span className="dev-terminal-launch__caret">▌</span>

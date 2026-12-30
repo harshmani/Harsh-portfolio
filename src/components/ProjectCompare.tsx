@@ -32,7 +32,7 @@ export default function ProjectCompare({ projects }: { projects: ProjectItem[] }
       setTab(0)
       setOpen(true)
     }}><Columns2 size={15} /> Compare projects</button>
-    <dialog ref={dialog} className="project-compare" aria-labelledby="compare-title" onClose={() => setOpen(false)}
+    <dialog ref={dialog} className="project-compare ui-dialog" aria-labelledby="compare-title" onClose={() => setOpen(false)}
       onClick={(e) => { if (e.target === e.currentTarget) setOpen(false) }}>
       <div className="compare-shell">
         <header className="compare-header">

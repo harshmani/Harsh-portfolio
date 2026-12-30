@@ -166,7 +166,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: headInitScript }} />
       </head>
-      <body className={`${headingFont.variable} ${bodyFont.variable} ${codeFont.variable}`} suppressHydrationWarning>
+      <body className={`ui-system ${headingFont.variable} ${bodyFont.variable} ${codeFont.variable}`} suppressHydrationWarning>
         <Providers openingEnabled={themeConfig?.openingEnabled !== false}>
           {children}
         </Providers>

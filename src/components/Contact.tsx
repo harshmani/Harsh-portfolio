@@ -199,7 +199,7 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                 </span>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-3">
+              <form onSubmit={handleSubmit} className="ui-form space-y-3">
                 <input
                   type="text"
                   name="website"
@@ -211,10 +211,11 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                   className="hidden"
                 />
                 <div>
-                  <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
+                  <label htmlFor="contact-name" className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
                     Your Name
                   </label>
                   <input
+                    id="contact-name"
                     type="text"
                     required
                     value={name}
@@ -225,10 +226,11 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                 </div>
 
                 <div>
-                  <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
+                  <label htmlFor="contact-email" className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
                     Email Address
                   </label>
                   <input
+                    id="contact-email"
                     type="email"
                     required
                     value={email}
@@ -239,10 +241,11 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                 </div>
 
                 <div>
-                  <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
+                  <label htmlFor="contact-subject" className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
                     Subject
                   </label>
                   <input
+                    id="contact-subject"
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
@@ -252,10 +255,11 @@ export default function Contact({ profile }: ContactProps): ReactElement | null 
                 </div>
 
                 <div>
-                  <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
+                  <label htmlFor="contact-message" className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] mb-1">
                     Message
                   </label>
                   <textarea
+                    id="contact-message"
                     rows={3}
                     required
                     value={msg}

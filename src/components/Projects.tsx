@@ -215,7 +215,7 @@ function ProjectCard({ project, onOpen }: ProjectCardProps): ReactElement {
           </div>
           {(project.tech || []).length > 0 && (
             <div className="project-card-tech mb-4 flex flex-wrap content-start gap-1.5">
-              {project.tech.map((technology) => <span key={technology} className="rounded-full border border-[var(--line)] bg-[var(--surface)]/60 px-2.5 py-1 text-[10px] font-mono text-[var(--text-secondary)] transition-colors hover:border-[var(--secondary)] hover:text-[var(--text)]">{technology}</span>)}
+              {project.tech.map((technology) => <span key={technology} className="ui-badge text-[11px] transition-colors hover:border-[var(--secondary)] hover:text-[var(--text)]">{technology}</span>)}
             </div>
           )}
 

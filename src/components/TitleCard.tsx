@@ -98,7 +98,7 @@ export default function TitleCard({
   )
 
   return (
-    <div ref={rootRef} className={className}>
+    <div ref={rootRef} className={`ui-chapter-heading ${className}`}>
       {eyebrow ? (
         <div className="mb-2 sm:mb-2.5 flex items-center gap-2" data-title-detail>
           <div className="anime-badge max-w-full">

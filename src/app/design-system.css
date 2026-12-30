@@ -1,0 +1,70 @@
+/* Shared spacing and interaction tokens for the ink-and-paper interface. */
+.ui-system {
+  --ui-radius: 4px;
+  --ui-gap: .75rem;
+  --ui-control-height: 44px;
+  --ui-panel-padding: clamp(1rem, 2.4vw, 1.75rem);
+  --ui-focus: 2px solid var(--accent);
+}
+
+.ui-system .ui-panel {
+  border-radius: var(--ui-radius);
+  border-color: var(--line);
+  box-shadow: 2px 3px 0 color-mix(in srgb, var(--text) 12%, transparent);
+}
+.ui-system .ui-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--ui-radius);
+  background: var(--surface);
+  color: var(--text-secondary);
+  padding: .3rem .6rem;
+  font-family: var(--font-mono);
+  line-height: 1.4;
+}
+.ui-system .ui-dialog .compare-shell { padding: var(--ui-panel-padding); }
+.ui-system .ui-form > :not(.hidden) + :not(.hidden) { margin-top: var(--ui-gap); }
+.ui-system .ui-chapter-heading h2 {
+  text-wrap: balance;
+  letter-spacing: -.025em;
+}
+.ui-system .ui-chapter-heading > p {
+  font-size: clamp(.875rem, 1.3vw, 1rem);
+  line-height: 1.65;
+  max-width: 65ch;
+}
+.ui-system :is(.framer-btn-primary, .framer-btn-secondary) {
+  min-height: var(--ui-control-height);
+  border-radius: var(--ui-radius);
+  line-height: 1.35;
+}
+.ui-system :is(button, a, input, select, textarea):focus-visible {
+  outline: var(--ui-focus);
+  outline-offset: 3px;
+}
+.ui-system .ui-form :is(input:not([type="hidden"]), textarea, select):not(.hidden) {
+  border-radius: var(--ui-radius);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line-glow);
+  padding: .7rem .85rem;
+  line-height: 1.5;
+}
+.ui-system .ui-form :is(input, textarea, select):focus-visible { border-color: var(--accent); }
+.ui-system .ui-form label { display: block; margin-bottom: .35rem; }
+.ui-system :is(.project-compare, .cosmic-modal) {
+  border-radius: var(--ui-radius);
+}
+.ui-system .site-header :is(a, button) { text-underline-offset: .2em; }
+.ui-system .ui-panel:focus-within { border-color: var(--accent); }
+
+@media (max-width: 767px) {
+  .ui-system { --ui-panel-padding: 1rem; --ui-gap: .6rem; }
+  .ui-system .ui-form :is(input, textarea, select) { font-size: 1rem; }
+  .ui-system .ui-chapter-heading h2 { overflow-wrap: break-word; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-system .ui-panel { transform: none !important; }
+  .ui-system :is(.framer-btn-primary, .framer-btn-secondary) { transition: none !important; }
+}

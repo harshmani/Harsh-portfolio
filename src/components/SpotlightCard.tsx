@@ -1,6 +1,8 @@
 'use client'
 
 import { useRef, ReactNode, PointerEvent as ReactPointerEvent, ReactElement } from 'react'
+import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
+import { useAppSelector } from '@/store/hooks'
 
 interface SpotlightCardProps {
   children: ReactNode
@@ -14,10 +16,12 @@ export default function SpotlightCard({
   tilt = true,
 }: SpotlightCardProps): ReactElement {
   const cardRef = useRef<HTMLDivElement>(null)
+  const reduced = useSafeReducedMotion()
+  const lowFx = useAppSelector((state) => state.theme.lowFx)
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const card = cardRef.current
-    if (!card || event.pointerType === 'touch' || !window.matchMedia('(pointer: fine)').matches) return
+    if (!card || reduced || lowFx || event.pointerType === 'touch' || !window.matchMedia('(pointer: fine)').matches) return
     const rect = card.getBoundingClientRect()
     const x = event.clientX - rect.left
     const y = event.clientY - rect.top
@@ -44,7 +48,7 @@ export default function SpotlightCard({
   return (
     <div
       ref={cardRef}
-      className={`framer-card-3d relative min-w-0 overflow-hidden ${className}`}
+      className={`ui-panel framer-card-3d relative min-w-0 overflow-hidden ${className}`}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >

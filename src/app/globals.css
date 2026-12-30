@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./design-system.css";
 
 @theme {
   --font-sans: var(--font-zen-kaku), "Yu Gothic", "Meiryo", sans-serif;
@@ -3542,6 +3543,44 @@ img.manga-project-detail-image[data-manga-art="true"] {
 .skills-play-control { padding: .45rem .7rem; }
 .skills-play-control:disabled { opacity: .6; }
 .skills-playground-page { padding-bottom: max(3rem, env(safe-area-inset-bottom)); }
+@media (max-width: 767px) {
+  .manga-ronin-hero .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .6rem;
+    width: 100%;
+    max-width: 32rem;
+  }
+  .manga-ronin-hero .hero-actions > .inline-block,
+  .manga-ronin-hero .hero-actions > div,
+  .manga-ronin-hero .hero-actions > div > :is(button, a, .inline-block) { width: 100%; }
+  .manga-ronin-hero .hero-actions > :last-child { grid-column: 1 / -1; }
+  .manga-ronin-hero .hero-actions :is(.framer-btn-primary, .framer-btn-secondary) {
+    min-height: 44px;
+    width: 100%;
+    padding: .65rem .55rem;
+    font-size: .8rem;
+    line-height: 1.3;
+    white-space: normal;
+    text-align: center;
+    isolation: isolate;
+  }
+  .manga-ronin-hero .hero-actions :is(.framer-btn-primary, .framer-btn-secondary)::before {
+    pointer-events: none;
+    z-index: -1;
+  }
+  [data-theme="night"] .manga-ronin-hero .hero-actions .framer-btn-secondary {
+    --text: var(--night-ink);
+    --text-secondary: var(--mist-light);
+    --secondary: var(--mist-light);
+    color: var(--night-ink) !important;
+    background: #242320;
+    border-color: #777267;
+  }
+  [data-theme="night"] .manga-ronin-hero .hero-actions .framer-btn-secondary svg {
+    color: var(--shu-glow);
+  }
+}
 .traffic-source-badge {
   display: inline-flex;
   align-items: center;
