@@ -129,3 +129,65 @@
   .portfolio-shell .project-card-tech { gap: 0.4rem; }
   .manga-project-cover--screenshot .project-cover-caption { display: none; }
 }
+
+/* Keep the ink artwork and lettering behind the mobile reading surface. */
+.mobile-theme-studio, .mobile-walkthrough-control { display: none; }
+
+@media (max-width: 767px) {
+  .manga-ronin-hero .manga-hero-chapter { display: none; }
+  .manga-ronin-hero .hero-portrait-container { max-width: min(100%, 17rem) !important; }
+  .manga-ronin-hero .floating-hud-tag,
+  .manga-ronin-hero .hero-portrait-seal { display: none; }
+  .manga-ronin-hero .anime-portrait-overlay { padding: 0.8rem; }
+  .manga-ronin-hero .anime-portrait-overlay p:last-child { display: none; }
+  .manga-ronin-hero .hero-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .manga-ronin-hero .hero-metric { min-width: 0; padding: 0.6rem 0.4rem; }
+  .manga-ronin-hero .hero-metric > p:first-child {
+    font-size: clamp(1rem, 4.8vw, 1.5rem);
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+  .manga-ronin-hero .hero-metric > p:last-child {
+    font-size: clamp(0.52rem, 2.25vw, 0.65rem);
+    letter-spacing: 0.045em;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: normal;
+    word-break: normal;
+    line-height: 1.35;
+  }
+  .manga-ronin-hero .hero-actions__utility > * { max-width: 100%; }
+  .kinetic-background-track { opacity: 0.14; }
+  .kinetic-background-track .kinetic-track {
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (max-width: 639px) {
+  .site-header > div:first-child { gap: 0.4rem; }
+  .site-header > div:first-child > a { flex-shrink: 1; min-width: 0; }
+  .site-header .header-walkthrough, .site-header .header-theme-studio { display: none; }
+  .mobile-theme-studio, .mobile-walkthrough-control { display: block; }
+  .mobile-theme-studio > div > button, .mobile-walkthrough-control {
+    width: 100%; min-height: 2.75rem; justify-content: center;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  }
+  .mobile-walkthrough-control { display: flex; align-items: center; gap: 0.4rem; }
+  .mobile-theme-studio > div > div { left: 0; right: auto; }
+  .mobile-music-control .site-music-disc-button {
+    position: static;
+    width: 2.75rem;
+    height: 2.75rem;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .mobile-music-control .site-music-disc { width: 2.2rem; height: 2.2rem; }
+  .mobile-music-control { flex: 0 0 auto; }
+  .mobile-action-bar > div { gap: 0.3rem; }
+}

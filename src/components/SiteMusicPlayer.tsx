@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState, type ReactElement } from 'react'
+import { createPortal } from 'react-dom'
+import { usePathname } from 'next/navigation'
 import { Pause, Play } from 'lucide-react'
 import type { MusicConfig } from '@/types/content'
 
@@ -20,6 +22,15 @@ function getAudioSource(value: string): string | null {
 }
 
 export default function SiteMusicPlayer({ config, defaultAutoplay = false }: { config?: MusicConfig; defaultAutoplay?: boolean }): ReactElement | null {
+  const pathname = usePathname()
+  const [mobileControlTarget, setMobileControlTarget] = useState<HTMLElement | null>(null)
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 639px)')
+    const updateTarget = () => setMobileControlTarget(mobile.matches ? document.getElementById('mobile-music-control') : null)
+    updateTarget()
+    mobile.addEventListener('change', updateTarget)
+    return () => mobile.removeEventListener('change', updateTarget)
+  }, [pathname])
   const audioRef = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [error, setError] = useState(false)
@@ -151,20 +162,7 @@ export default function SiteMusicPlayer({ config, defaultAutoplay = false }: { c
     }
   }
 
-  return (
-    <>
-      {source && (
-        <audio
-          ref={audioRef}
-          src={source}
-          preload="auto"
-          loop
-          onPlay={() => { setPlaying(true); setError(false) }}
-          onPause={() => setPlaying(false)}
-          onEnded={() => setPlaying(false)}
-          onError={() => { setPlaying(false); setError(true) }}
-        />
-      )}
+  const control = (
       <button
         type="button"
         className={`site-music-disc-button${playing ? ' is-playing' : ''}${error ? ' has-error' : ''}`}
@@ -183,6 +181,23 @@ export default function SiteMusicPlayer({ config, defaultAutoplay = false }: { c
           {!source ? 'Upload an audio file in the admin music settings to enable playback.' : error ? 'Music could not be played. Check the audio file in the admin music settings.' : playing ? 'Music is playing and will repeat.' : sessionPaused ? 'Music is paused for this browsing session.' : autoplayBlocked ? 'Your browser blocked automatic music. Press Play to start.' : 'Music is ready to play.'}
         </span>
       </button>
+  )
+
+  return (
+    <>
+      {source && (
+        <audio
+          ref={audioRef}
+          src={source}
+          preload="auto"
+          loop
+          onPlay={() => { setPlaying(true); setError(false) }}
+          onPause={() => setPlaying(false)}
+          onEnded={() => setPlaying(false)}
+          onError={() => { setPlaying(false); setError(true) }}
+        />
+      )}
+      {mobileControlTarget ? createPortal(control, mobileControlTarget) : control}
     </>
   )
 }

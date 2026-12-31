@@ -304,7 +304,7 @@ export default function Header({
               aria-pressed={walkthroughOpen}
               title="Interactive Walkthrough Zoom Tour"
               aria-label="Toggle walkthrough zoom"
-              className={`inline-flex h-8 items-center gap-1.5 rounded-[var(--ui-radius)] border px-2.5 text-xs font-mono transition-all ${
+              className={`header-walkthrough inline-flex h-8 items-center gap-1.5 rounded-[var(--ui-radius)] border px-2.5 text-xs font-mono transition-all ${
                 walkthroughOpen
                   ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] font-semibold'
                   : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text)]'
@@ -330,7 +330,7 @@ export default function Header({
 
           <ThemeToggle />
 
-          <ThemeStudioPopover progress={progress} showProgress />
+          <div className="header-theme-studio"><ThemeStudioPopover progress={progress} showProgress /></div>
 
           <MagneticButton strength={0.18}>
             <Link
@@ -454,6 +454,12 @@ export default function Header({
             </div>
 
             <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="mobile-theme-studio"><ThemeStudioPopover progress={progress} showProgress /></div>
+              {onToggleWalkthrough && (
+                <button type="button" className="mobile-walkthrough-control" onClick={() => { setOpen(false); onToggleWalkthrough() }}>
+                  <ZoomIn size={14} /> Walkthrough
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => dispatch(toggleLowFx())}

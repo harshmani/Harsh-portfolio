@@ -308,6 +308,7 @@ export default function MobileActionBar({
             <span>CV</span>
           </a>
 
+          <div id="mobile-music-control" className="mobile-music-control" />
           <div className="shrink-0">
             <ThemeToggle />
           </div>
