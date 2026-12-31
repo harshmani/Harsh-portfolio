@@ -164,7 +164,7 @@
   .manga-ronin-hero .hero-actions__utility > * { max-width: 100%; }
   .kinetic-background-track { opacity: 0.14; }
   .kinetic-background-track .kinetic-track {
-    font-size: 0.85rem;
+    font-size: 1rem;
     letter-spacing: 0.12em;
   }
 }

@@ -16,6 +16,7 @@ interface HeroMarqueeRibbonProps {
   className?: string
   speed?: number
   enabled?: boolean
+  floating?: boolean
 }
 
 export function HeroMarqueeRibbon({
@@ -25,6 +26,7 @@ export function HeroMarqueeRibbon({
   className = '',
   speed = 45,
   enabled = true,
+  floating = false,
 }: HeroMarqueeRibbonProps): ReactElement | null {
   const trackRef = useRef<HTMLDivElement>(null)
   const groupRef = useRef<HTMLDivElement>(null)
@@ -84,7 +86,10 @@ export function HeroMarqueeRibbon({
               : 'text-[var(--text-secondary)]'
           }`}
         >
-          <span>{label}</span>
+          <span
+            className={floating ? 'kinetic-floating-label' : undefined}
+            style={floating ? { animationDelay: `${-(idx % 7) * 1.15}s` } : undefined}
+          >{label}</span>
           <span className="h-1.5 w-1.5 rotate-45 bg-[var(--accent)] opacity-80" aria-hidden="true" />
         </span>
       ))}
@@ -94,7 +99,8 @@ export function HeroMarqueeRibbon({
   return (
     <div
       aria-hidden="true"
-      className={`kinetic-track relative z-10 w-full overflow-hidden select-none pointer-events-none border-[var(--glass-border)] bg-[var(--glass-base)]/85 backdrop-blur-md ${className}`}
+      data-floating-enabled={floating && enabled && !calm && !reduced ? 'true' : 'false'}
+      className={`kinetic-track relative z-10 w-full overflow-hidden select-none pointer-events-none border-[var(--glass-border)] bg-[var(--glass-base)]/85 backdrop-blur-md ${floating ? 'kinetic-track--floating' : ''} ${className}`}
       style={{
         maskImage: 'linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%)',
         WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%)',
@@ -169,6 +175,7 @@ export default function KineticTypographyBg({
             emphasizeAccent={false}
             enabled={kinetic?.marqueeEnabled !== false}
             speed={kinetic?.marqueePixelsPerSecond}
+            floating
             className="font-mono uppercase"
           />
         </div>
@@ -177,12 +184,12 @@ export default function KineticTypographyBg({
       {/* Subtle architectural outline watermarks */}
       {watermarks[0] && (
         <div className="hidden md:block absolute top-16 -left-8 font-display text-[11vw] font-semibold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.24]">
-          {watermarks[0]}
+          <span className="kinetic-watermark-float">{watermarks[0]}</span>
         </div>
       )}
       {watermarks[1] && (
         <div className="hidden md:block absolute top-[44%] -right-12 font-display text-[12vw] font-semibold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.2]">
-          {watermarks[1]}
+          <span className="kinetic-watermark-float kinetic-watermark-float--reverse">{watermarks[1]}</span>
         </div>
       )}
 

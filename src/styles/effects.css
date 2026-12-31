@@ -143,6 +143,53 @@
   line-height: 1.2;
 }
 
+/* Floating, lightly tilted ink lettering. The horizontal loop and vertical
+   drift use separate elements so their transforms never compete. */
+.kinetic-background-track {
+  overflow: visible;
+  opacity: 0.19;
+}
+.kinetic-background-track--1 { top: 15%; transform: rotate(-1deg); }
+.kinetic-background-track--2 { top: 47%; transform: rotate(0.65deg); }
+.kinetic-background-track--3 { top: 79%; transform: rotate(-0.7deg); }
+.kinetic-background-track .kinetic-track--floating {
+  padding-block: 0.85rem;
+  font-size: clamp(1.1rem, 2.25vw, 2.5rem);
+  letter-spacing: 0.12em;
+}
+.kinetic-background-track--1 .kinetic-track--floating,
+.kinetic-background-track--3 .kinetic-track--floating {
+  font-family: var(--font-display);
+  font-style: italic;
+}
+.kinetic-floating-label { display: inline-block; }
+.kinetic-track--floating .kinetic-marquee__group > span:nth-child(even) .kinetic-floating-label {
+  color: transparent;
+  -webkit-text-stroke: 0.7px var(--text);
+}
+@keyframes kinetic-letter-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -0.55rem, 0); }
+}
+@keyframes kinetic-watermark-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0.55rem, -0.8rem, 0); }
+}
+.kinetic-track--floating[data-floating-enabled="true"] .kinetic-floating-label {
+  animation: kinetic-letter-float 7s ease-in-out infinite;
+}
+.kinetic-watermark-float {
+  display: inline-block;
+  animation: kinetic-watermark-float 16s ease-in-out infinite;
+}
+.kinetic-watermark-float--reverse { animation-delay: -8s; animation-direction: reverse; }
+[data-calm-reading="true"] :is(.kinetic-floating-label, .kinetic-watermark-float) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.kinetic-floating-label, .kinetic-watermark-float) { animation: none !important; }
+}
+
 .kinetic-marquee__track {
   display: flex;
   width: max-content;
@@ -168,7 +215,10 @@
 
 @media (max-width: 767px) {
   .kinetic-background-track { opacity: 0.14; }
-  .kinetic-background-track .kinetic-track { font-size: 1.15rem; }
+  .kinetic-background-track .kinetic-track--floating {
+    font-size: 1rem;
+    padding-block: 0.65rem;
+  }
 }
 
 [data-calm-reading="true"] :is(.animate-marquee, .animate-marquee-reverse, .kinetic-ribbon-float) {
