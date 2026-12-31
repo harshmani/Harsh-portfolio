@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getAuthenticatedAdmin } from '@/lib/server/auth'
 import { normalizeAnimePayload } from '@/lib/server/normalize'
 import { checkRateLimit } from '@/lib/server/rateLimit'
+import { withSkillLogos } from '@/lib/skillLogoCatalog'
+import type { SkillsData } from '@/types/content'
 import { CollectionName, readThrough, writeThrough } from '@/lib/server/store'
 
 const ALLOWED: CollectionName[] = [
@@ -38,7 +40,8 @@ export async function PUT(
   try {
     const body = await req.json()
     const col = collection as CollectionName
-    const data = col === 'anime' ? normalizeAnimePayload(body) : body
+    const data = col === 'anime' ? normalizeAnimePayload(body)
+      : col === 'skills' ? withSkillLogos(body as SkillsData) : body
     await writeThrough(col, data)
     revalidatePath('/')
     revalidatePath('/resume')

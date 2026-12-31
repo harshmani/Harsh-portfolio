@@ -3,6 +3,7 @@ import fs from 'fs'
 import path from 'path'
 import { MongoClient, type Db } from 'mongodb'
 import { DEFAULT_ANALYTICS } from '@/lib/defaults'
+import { withSkillLogos } from '@/lib/skillLogoCatalog'
 import type {
   AchievementItem,
   AnalyticsData,
@@ -198,10 +199,11 @@ export async function writeThrough<T = unknown>(
 }
 
 export async function getPublicContent(options?: { includePrivateProfileFields?: boolean }): Promise<PublicContent> {
-  const [profile, skills, experience, projects, achievements, anime, novels, notes] = await Promise.all([
+  const [profile, storedSkills, experience, projects, achievements, anime, novels, notes] = await Promise.all([
     readThrough('profile'), readThrough('skills'), readThrough('experience'), readThrough('projects'),
     readThrough('achievements'), readThrough('anime'), readThrough('novels'), readThrough('notes'),
   ])
+  const skills = withSkillLogos(storedSkills)
   if (options?.includePrivateProfileFields) {
     return { profile, skills, experience, projects, achievements, anime, novels, notes }
   }

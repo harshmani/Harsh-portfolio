@@ -86,3 +86,46 @@
 @media (prefers-reduced-motion: reduce) {
   .portfolio-shell .ui-panel { transform: none !important; }
 }
+
+/* Keep screenshots legible at every breakpoint, including tall captures. */
+.manga-project-cover--screenshot {
+  background: color-mix(in srgb, var(--bg-elevated) 88%, var(--line)) !important;
+}
+.manga-project-cover--screenshot img,
+.manga-project-cover--screenshot:hover img,
+[data-theme="night"] .manga-project-cover--screenshot img,
+.chapter-tone--night .manga-project-cover--screenshot img {
+  object-fit: contain;
+  filter: none !important;
+  transform: none !important;
+}
+
+.skills-playground-layout .skills-play-control {
+  min-height: 2.75rem;
+  justify-content: center;
+}
+.skills-playground-layout .skills-physics-board {
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+}
+.skills-playground-layout .skills-physics-board--active { padding: 0; }
+.skills-playground-layout .skills-physics-board--bottom { padding-top: 4rem; }
+
+@media (min-width: 768px) {
+  .skills-playground-layout .skills-physics-board { gap: 12px; }
+}
+
+@media (max-width: 640px) {
+  .skills-playground-layout > div:first-child {
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+  .skills-playground-layout > div:first-child > div:last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .skills-playground-layout .skills-play-control { font-size: 0.75rem; }
+  .portfolio-shell .hero-actions__utility { gap: 0.5rem; }
+  .portfolio-shell .project-card-tech { gap: 0.4rem; }
+  .manga-project-cover--screenshot .project-cover-caption { display: none; }
+}

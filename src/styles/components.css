@@ -1005,7 +1005,7 @@ img[data-manga-art="true"] {
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: 0.65rem;
+  gap: 12px;
   min-height: 12rem;
   padding: 1rem;
   overflow: hidden;
@@ -1023,6 +1023,11 @@ img[data-manga-art="true"] {
   min-height: 430px;
 }
 
+.skills-physics-board--bottom {
+  align-content: flex-end;
+  padding-top: 4rem;
+}
+
 .skills-physics-badge,
 .skills-play-control {
   color: var(--text);
@@ -1034,27 +1039,48 @@ img[data-manga-art="true"] {
 
 .skills-physics-badge {
   display: inline-flex;
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  flex-direction: column;
   align-items: center;
-  gap: 0.45rem;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 104px;
+  height: 104px;
   max-width: calc(100% - 2rem);
   overflow: hidden;
-  padding: 0.5rem 0.8rem;
-  border-radius: var(--ui-radius);
-  box-shadow: 2px 2px 0 color-mix(in srgb, var(--manga-panel-shadow) 48%, transparent);
-  white-space: nowrap;
+  padding: 14px 10px;
+  border: 1px solid color-mix(in srgb, var(--badge-ink) 52%, var(--line));
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 22%, color-mix(in srgb, var(--badge-ink) 12%, var(--bg-elevated)), var(--bg-elevated) 68%);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--badge-ink) 24%, var(--manga-panel-shadow)), 0 5px 10px color-mix(in srgb, var(--text) 12%, transparent);
+  text-align: center;
+}
+
+.skills-physics-badge::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--badge-ink) 28%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
 }
 
 .skills-physics-badge__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  font: 650 0.66rem/1.15 var(--font-sans, sans-serif);
 }
 
 .skills-physics-badge .skill-logo {
-  width: 1.85rem;
-  height: 1.85rem;
-  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
-  border-radius: 0.35rem;
-  background: color-mix(in srgb, currentColor 9%, transparent);
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
 }
 
 .skills-physics-badge:hover {
@@ -1088,6 +1114,13 @@ img[data-manga-art="true"] {
   background: var(--accent-soft);
   color: var(--accent);
   box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+@media (max-width: 640px) {
+  .skills-physics-badge { width: 92px; height: 92px; padding: 12px 9px; }
+  .skills-physics-badge .skill-logo { width: 1.65rem; height: 1.65rem; }
+  .skills-physics-badge .skill-logo svg { width: 26px; height: 26px; }
+  .skills-playground-layout .skills-play-control { min-height: 44px; }
 }
 .skills-physics-badge:focus-visible, .skills-play-control:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .skills-play-control {
@@ -1273,7 +1306,7 @@ img[data-manga-art="true"] {
   .project-cover-caption, .project-ink-art__label { font-size: 0.55rem; bottom: 0.4rem; left: 0.4rem; }
   .cosmic-terminal-backdrop .cosmic-modal { max-height: calc(100dvh - 1.5rem); overflow-y: auto; }
   .project-compare .compare-fields > div { padding-block: 0.6rem; }
-  .skills-physics-badge { font-size: 0.75rem; padding: 0.5rem 0.65rem; }
+  .skills-physics-badge { font-size: 0.75rem; }
 }
 
 @media (max-width: 640px) {

@@ -281,10 +281,9 @@ test.describe('Responsive Layout, Resume, Case Study & Novel Flows', () => {
       .poll(() => page.evaluate(() => document.documentElement.getAttribute('data-visual-theme')))
       .toBe('blueprint')
 
-    const marqueeEl = page.locator('.animate-marquee').first()
+    const marqueeEl = page.locator('.kinetic-marquee__track').first()
     await expect(marqueeEl).toBeVisible()
-    const marqueeAnim = await marqueeEl.evaluate((el) => getComputedStyle(el).animationName)
-    expect(marqueeAnim).toContain('marquee')
+    await expect.poll(() => marqueeEl.evaluate((el) => el.getAnimations().length)).toBeGreaterThan(0)
     const x1 = await marqueeEl.evaluate((el) => el.getBoundingClientRect().left)
     await page.waitForTimeout(220)
     const x2 = await marqueeEl.evaluate((el) => el.getBoundingClientRect().left)

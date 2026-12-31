@@ -143,6 +143,29 @@
   line-height: 1.2;
 }
 
+.kinetic-marquee__track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+/* Start moving before hydration; the measured Web Animation takes over when ready. */
+@keyframes kinetic-background-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.kinetic-marquee__track[data-motion-enabled="true"]:not([data-motion-ready="true"]) {
+  animation: kinetic-background-drift 20s linear infinite;
+}
+.kinetic-marquee__track[data-direction="reverse"] { animation-direction: reverse !important; }
+[data-calm-reading="true"] .kinetic-marquee__track { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-marquee__track { animation: none !important; }
+}
+.kinetic-marquee__group {
+  min-width: 100vw;
+  justify-content: space-around;
+}
+
 @media (max-width: 767px) {
   .kinetic-background-track { opacity: 0.14; }
   .kinetic-background-track .kinetic-track { font-size: 1.15rem; }

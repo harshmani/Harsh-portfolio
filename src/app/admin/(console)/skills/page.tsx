@@ -7,11 +7,13 @@ import { useAppSelector } from '@/store/hooks'
 import { adminClient } from '@/lib/adminClient'
 import ReorderButtons from '@/components/admin/ReorderButtons'
 import { useUnsavedWarning } from '@/hooks/useUnsavedWarning'
-import { SkillCategory, SkillsData, PublicContent } from '@/types/content'
+import { SkillCategory, SkillsData, PublicContent, SkillLogoConfig } from '@/types/content'
+import { SKILL_LOGO_OPTIONS, suggestSkillLogo } from '@/lib/skillLogoCatalog'
 
 interface FormValues {
   categories: SkillCategory[]
   currentlyLearning: string[]
+  logos?: Record<string, SkillLogoConfig>
 }
 
 export default function AdminSkillsPage(): ReactElement {
@@ -20,6 +22,12 @@ export default function AdminSkillsPage(): ReactElement {
   const [loading, setLoading] = useState(false)
   const [dirty, setDirty] = useState(false)
   const { message } = App.useApp()
+  const categories = Form.useWatch('categories', form) as SkillCategory[] | undefined
+  const learning = Form.useWatch('currentlyLearning', form) as string[] | undefined
+  const logoNames = Array.from(new Set([
+    ...(categories || []).flatMap((category) => category?.items || []),
+    ...(learning || []),
+  ].map((name) => name.trim()).filter(Boolean)))
 
   useUnsavedWarning(dirty)
 
@@ -35,6 +43,7 @@ export default function AdminSkillsPage(): ReactElement {
             items: Array.isArray(cat.items) ? cat.items : [],
           })),
           currentlyLearning: skills.currentlyLearning || [],
+          logos: skills.logos || {},
         })
         setDirty(false)
       })
@@ -47,6 +56,7 @@ export default function AdminSkillsPage(): ReactElement {
       const payload: SkillsData = {
         categories: (values.categories || []).filter((c) => c.name?.trim()),
         currentlyLearning: (values.currentlyLearning || []).map((technology) => technology.trim()).filter(Boolean),
+        logos: values.logos || {},
       }
       const { data } = await adminClient(token).put<{ data: SkillsData }>('/api/admin/skills', payload)
       form.setFieldsValue(data.data)
@@ -179,6 +189,26 @@ export default function AdminSkillsPage(): ReactElement {
             </>
           )}
         </Form.List>
+      </Card>
+
+      <Card title="Skill badge logos" className="mb-6 shadow-sm">
+        <Typography.Paragraph type="secondary">
+          Choose a library icon and color for each saved skill. New skills receive a suggested icon when saved.
+        </Typography.Paragraph>
+        {logoNames.map((name) => {
+          const suggestion = suggestSkillLogo(name)
+          return (
+            <div key={name} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_5rem] items-start gap-3">
+              <span className="break-words pt-2">{name}</span>
+              <Form.Item name={['logos', name, 'icon']} initialValue={suggestion.icon}>
+                <Select options={SKILL_LOGO_OPTIONS} showSearch optionFilterProp="label" aria-label={`Logo for ${name}`} />
+              </Form.Item>
+              <Form.Item name={['logos', name, 'color']} initialValue={suggestion.color}>
+                <Input type="color" aria-label={`Logo color for ${name}`} />
+              </Form.Item>
+            </div>
+          )
+        })}
       </Card>
 
       <Card

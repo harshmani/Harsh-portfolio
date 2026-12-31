@@ -162,12 +162,14 @@ export default function AdminProfilePage(): ReactElement {
           ? loadedProfile.socialLinks
           : getLegacySocialLinks(loadedProfile),
         kineticTypography: {
-          watermarks: loadedProfile.kineticTypography?.watermarks || ['ARCHITECT', 'SYSTEMS', 'FULLSTACK'],
-          marqueeTrack1: loadedProfile.kineticTypography?.marqueeTrack1 || ['// HARSH MANI SINGH', 'FULL-STACK SOFTWARE ENGINEER', '// ERP & HRMS SYSTEMS'],
-          marqueeTrack2: loadedProfile.kineticTypography?.marqueeTrack2 || ['// REAL-TIME STREAMING', 'REACT · ASP.NET · NODE.JS', 'SQL SERVER · SYSTEM DESIGN'],
-          marqueeTrack3: loadedProfile.kineticTypography?.marqueeTrack3 || ['MODULAR DISTRIBUTED DESIGN', 'SUB-SECOND LATENCY', 'AUTOMATED PAYROLL & ESS'],
-          ribbonLeft: loadedProfile.kineticTypography?.ribbonLeft || ['// REAL-TIME SYSTEMS', 'RTSP & FFMPEG', 'DELHI · INDIA'],
-          ribbonRight: loadedProfile.kineticTypography?.ribbonRight || ['// FULL-STACK DEVELOPMENT', 'DISTRIBUTED SYSTEMS', 'EST. 2024'],
+          watermarks: loadedProfile.kineticTypography?.watermarks || [],
+          marqueeTrack1: loadedProfile.kineticTypography?.marqueeTrack1 || [],
+          marqueeTrack2: loadedProfile.kineticTypography?.marqueeTrack2 || [],
+          marqueeTrack3: loadedProfile.kineticTypography?.marqueeTrack3 || [],
+          ribbonLeft: loadedProfile.kineticTypography?.ribbonLeft || [],
+          ribbonRight: loadedProfile.kineticTypography?.ribbonRight || [],
+          marqueeEnabled: loadedProfile.kineticTypography?.marqueeEnabled !== false,
+          marqueePixelsPerSecond: loadedProfile.kineticTypography?.marqueePixelsPerSecond ?? 45,
         },
       })
       setDirty(false)
@@ -997,6 +999,12 @@ export default function AdminProfilePage(): ReactElement {
           Edit the quiet editorial words and scrolling background ribbons behind the portfolio. Add or remove phrases with Enter, then save profile changes.
         </p>
         <div className="grid gap-x-5 sm:grid-cols-2">
+          <Form.Item name={['kineticTypography', 'marqueeEnabled']} label="Animate background marquee" valuePropName="checked">
+            <Switch />
+          </Form.Item>
+          <Form.Item name={['kineticTypography', 'marqueePixelsPerSecond']} label="Marquee speed (pixels per second)">
+            <InputNumber min={10} max={160} style={{ width: '100%' }} />
+          </Form.Item>
           <Form.Item name={['kineticTypography', 'watermarks']} label="Large Background Watermarks">
             <Select mode="tags" tokenSeparators={[',']} placeholder="ARCHITECT, SYSTEMS, FULLSTACK" />
           </Form.Item>

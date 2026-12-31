@@ -1,7 +1,9 @@
 'use client'
 
-import { ReactElement, useMemo } from 'react'
+import { ReactElement, useEffect, useMemo, useRef } from 'react'
 import { Profile } from '@/types/content'
+import { useAppSelector } from '@/store/hooks'
+import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 
 interface KineticTypographyBgProps {
   profile?: Profile | null
@@ -12,6 +14,8 @@ interface HeroMarqueeRibbonProps {
   reverse?: boolean
   emphasizeAccent?: boolean
   className?: string
+  speed?: number
+  enabled?: boolean
 }
 
 export function HeroMarqueeRibbon({
@@ -19,7 +23,13 @@ export function HeroMarqueeRibbon({
   reverse = false,
   emphasizeAccent = true,
   className = '',
+  speed = 45,
+  enabled = true,
 }: HeroMarqueeRibbonProps): ReactElement | null {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const groupRef = useRef<HTMLDivElement>(null)
+  const calm = useAppSelector((state) => state.theme.lowFx)
+  const reduced = useSafeReducedMotion()
   const repeated = useMemo(() => {
     const clean = items.map((item) => item.trim()).filter(Boolean)
     if (!clean.length) return []
@@ -31,10 +41,38 @@ export function HeroMarqueeRibbon({
     return out
   }, [items])
 
+  useEffect(() => {
+    const track = trackRef.current
+    const group = groupRef.current
+    if (!track || !group || !enabled || calm || reduced || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !repeated.length || !track.animate) return
+    let animation: Animation | undefined
+    let lastWidth = 0
+    const start = () => {
+      const width = group.getBoundingClientRect().width
+      if (!width || width === lastWidth) return
+      lastWidth = width
+      animation?.cancel()
+      const pixelsPerSecond = Math.max(10, Math.min(160, speed || 45))
+      track.dataset.motionReady = 'true'
+      animation = track.animate(
+        [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(-${width}px,0,0)` }],
+        { duration: width / pixelsPerSecond * 1000, iterations: Infinity, easing: 'linear', direction: reverse ? 'reverse' : 'normal' },
+      )
+    }
+    start()
+    const observer = new ResizeObserver(start)
+    observer.observe(group)
+    return () => {
+      observer.disconnect()
+      animation?.cancel()
+      delete track.dataset.motionReady
+    }
+  }, [enabled, calm, reduced, repeated, reverse, speed])
+
   if (!repeated.length) return null
 
   const renderGroup = (suffix: string, hidden = false) => (
-    <div className="flex shrink-0 items-center gap-8 pr-8" aria-hidden={hidden || undefined}>
+    <div ref={hidden ? undefined : groupRef} className="kinetic-marquee__group flex shrink-0 items-center gap-8 pr-8" aria-hidden={hidden || undefined}>
       {repeated.map((label, idx) => (
         <span
           key={`${suffix}-${idx}-${label}`}
@@ -62,7 +100,12 @@ export function HeroMarqueeRibbon({
         WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 6%, #000 94%, transparent 100%)',
       }}
     >
-      <div className={reverse ? 'animate-marquee-reverse' : 'animate-marquee'}>
+      <div
+        ref={trackRef}
+        className="kinetic-marquee__track"
+        data-motion-enabled={enabled && !calm && !reduced ? 'true' : 'false'}
+        data-direction={reverse ? 'reverse' : 'normal'}
+      >
         {renderGroup('a', false)}
         {renderGroup('b', true)}
       </div>
@@ -79,19 +122,13 @@ export default function KineticTypographyBg({
 }: KineticTypographyBgProps): ReactElement {
   const kinetic = profile?.kineticTypography
 
-  const watermarks: string[] = kinetic?.watermarks?.length
-    ? kinetic.watermarks
-    : ['ARCHITECT', 'SYSTEMS', 'FULLSTACK']
-  const ribbonLeft: string[] = kinetic?.ribbonLeft?.length
-    ? kinetic.ribbonLeft
-    : ['// REAL-TIME SYSTEMS', 'RTSP & FFMPEG', 'DELHI · INDIA']
-  const ribbonRight: string[] = kinetic?.ribbonRight?.length
-    ? kinetic.ribbonRight
-    : ['// FULL-STACK DEV', 'DISTRIBUTED SYSTEMS', 'EST. 2024']
+  const watermarks = kinetic?.watermarks || []
+  const ribbonLeft = kinetic?.ribbonLeft || []
+  const ribbonRight = kinetic?.ribbonRight || []
   const tracks = [
-    kinetic?.marqueeTrack1 ?? ['// HARSH MANI SINGH', 'FULL-STACK SOFTWARE ENGINEER', 'ERP & HRMS SYSTEMS'],
-    kinetic?.marqueeTrack2 ?? ['// REAL-TIME STREAMING', 'REACT · ASP.NET · NODE.JS', 'SQL SERVER'],
-    kinetic?.marqueeTrack3 ?? ['MODULAR DISTRIBUTED DESIGN', 'SUB-SECOND LATENCY'],
+    kinetic?.marqueeTrack1 || [],
+    kinetic?.marqueeTrack2 || [],
+    kinetic?.marqueeTrack3 || [],
   ]
 
   return (
@@ -130,6 +167,8 @@ export default function KineticTypographyBg({
             items={items}
             reverse={index === 1}
             emphasizeAccent={false}
+            enabled={kinetic?.marqueeEnabled !== false}
+            speed={kinetic?.marqueePixelsPerSecond}
             className="font-mono uppercase"
           />
         </div>

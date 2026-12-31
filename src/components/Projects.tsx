@@ -12,7 +12,7 @@ import {
   User,
   X,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, ReactElement, PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, ReactElement } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import axios from 'axios'
@@ -54,25 +54,6 @@ function ProjectCard({ project, onOpen, featuredWide = false }: ProjectCardProps
 
   useEffect(() => setImageFailed(false), [project.image])
 
-  const moveProjectImage = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const frame = event.currentTarget
-    if (
-      event.pointerType === 'touch' ||
-      !window.matchMedia('(pointer: fine)').matches ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) return
-    const bounds = frame.getBoundingClientRect()
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5
-    frame.style.setProperty('--image-shift-x', `${(x * 8).toFixed(2)}px`)
-    frame.style.setProperty('--image-shift-y', `${(y * 8).toFixed(2)}px`)
-  }
-
-  const resetProjectImage = (event: ReactPointerEvent<HTMLDivElement>) => {
-    event.currentTarget.style.setProperty('--image-shift-x', '0px')
-    event.currentTarget.style.setProperty('--image-shift-y', '0px')
-  }
-
   const isCompany = project.projectType === 'company'
   const isIndividual = project.projectType === 'individual'
   const isOpenSource = project.projectType === 'open-source'
@@ -89,9 +70,7 @@ function ProjectCard({ project, onOpen, featuredWide = false }: ProjectCardProps
     >
       {project.image && !imageFailed ? (
         <div
-          onPointerMove={moveProjectImage}
-          onPointerLeave={resetProjectImage}
-          className="manga-project-cover relative w-full overflow-hidden rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] aspect-[16/9] shadow-sm [--image-shift-x:0px] [--image-shift-y:0px]"
+          className="manga-project-cover manga-project-cover--screenshot relative w-full overflow-hidden rounded-[var(--ui-radius)] border border-[var(--line)] bg-[var(--surface)] aspect-[16/9] shadow-sm"
         >
           <img
             src={project.image}
@@ -99,8 +78,7 @@ function ProjectCard({ project, onOpen, featuredWide = false }: ProjectCardProps
             onError={() => setImageFailed(true)}
             data-manga-art="true"
             data-theme-art={/\.svg(?:[?#]|$)/i.test(project.image) ? 'vector' : undefined}
-            className="h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:scale-[1.025]"
-            style={{ transform: 'translate3d(var(--image-shift-x), var(--image-shift-y), 0) scale(1.015)' }}
+            className="h-full w-full object-contain object-center"
             loading="lazy"
             decoding="async"
           />

@@ -9,6 +9,7 @@ import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
 import TitleCard from './TitleCard'
 import SpotlightCard from './SpotlightCard'
 import Reveal from './Reveal'
+import SkillLogo from './SkillLogo'
 import { DEFAULT_SECTION_HEADINGS } from '@/lib/defaults'
 import { EngineeringNote, ProjectItem, SectionHeadingConfig, SkillsData } from '@/types/content'
 
@@ -305,11 +306,7 @@ export default function Skills({
                                 : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]'
                           }`}
                         >
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-                              hasProjects ? 'bg-[var(--secondary)]' : 'bg-[var(--accent)]'
-                            }`}
-                          />
+                          <SkillLogo logo={skills?.logos?.[item]} size={15} />
                           <span>{item}</span>
                           {hasProjects && (
                             <span className="ml-0.5 text-[9px] text-[var(--muted)]">
@@ -348,7 +345,7 @@ export default function Skills({
               </div>
               <div className="flex flex-wrap gap-2">
                 {skills?.currentlyLearning?.map((technology) => (
-                  <span key={technology} className="ui-badge px-3 py-1.5 text-xs text-[var(--text)]">{technology}</span>
+                  <span key={technology} className="ui-badge inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-[var(--text)]"><SkillLogo logo={skills?.logos?.[technology]} size={15} />{technology}</span>
                 ))}
               </div>
             </div>

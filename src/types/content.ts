@@ -12,6 +12,8 @@ export interface KineticTypography {
   marqueeTrack3: string[]
   ribbonLeft: string[]
   ribbonRight: string[]
+  marqueeEnabled?: boolean
+  marqueePixelsPerSecond?: number
 }
 
 export interface ThemeConfig {
@@ -275,6 +277,12 @@ export interface SkillCategory {
 export interface SkillsData {
   categories: SkillCategory[]
   currentlyLearning?: string[]
+  logos?: Record<string, SkillLogoConfig>
+}
+
+export interface SkillLogoConfig {
+  icon: string
+  color?: string
 }
 
 export interface ExperienceItem {

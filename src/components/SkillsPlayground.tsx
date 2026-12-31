@@ -1,17 +1,18 @@
 'use client'
 
-import { PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { CSSProperties, PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import Matter from 'matter-js'
 import { ArrowDownToLine, Grid2X2, Hand, Magnet, Shuffle, Sparkles } from 'lucide-react'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
-import type { ProjectItem, SkillsData } from '@/types/content'
+import type { ProjectItem, SkillLogoConfig, SkillsData } from '@/types/content'
 import SkillLogo from '@/components/SkillLogo'
 
 type Badge = {
   name: string
   category: string
   color: string
+  logo?: SkillLogoConfig
 }
 
 const CATEGORY_SWATCHES = [
@@ -52,7 +53,7 @@ export default function SkillsPlayground({
         const key = clean.toLowerCase()
         if (!clean || seen.has(key)) continue
         seen.add(key)
-        list.push({ name: clean, category: cat.name, color: cat.color })
+        list.push({ name: clean, category: cat.name, color: cat.color, logo: skills.logos?.[clean] })
       }
     }
 
@@ -68,11 +69,14 @@ export default function SkillsPlayground({
   }, [skills])
 
   const reduced = useSafeReducedMotion()
-  const [motionEnabled, setMotionEnabled] = useState(true)
+  // Follow the system preference until a visitor explicitly chooses a mode.
+  const [motionOverride, setMotionOverride] = useState<boolean | null>(null)
   const [gravityEnabled, setGravityEnabled] = useState(false)
   const [activeCategory, setActiveCategory] = useState<string>('ALL')
   const [selected, setSelected] = useState<string | null>(null)
   const [resetTick, setResetTick] = useState(0)
+  const [staticOrder, setStaticOrder] = useState<string[]>([])
+  const [controlStatus, setControlStatus] = useState('')
 
   const boardRef = useRef<HTMLDivElement>(null)
   const buttonsRef = useRef<Array<HTMLButtonElement | null>>([])
@@ -83,7 +87,7 @@ export default function SkillsPlayground({
   gravityEnabledRef.current = gravityEnabled
   const dragCleanupRef = useRef<() => void>(() => {})
   const suppressClickRef = useRef(false)
-  const physics = motionEnabled && !reduced
+  const physics = motionOverride ?? !reduced
 
   useEffect(() => {
     const engine = engineRef.current
@@ -122,7 +126,7 @@ export default function SkillsPlayground({
       engineRef.current = engine
 
       const pad = 16
-      const gap = 10
+      const gap = 12
       let x = pad
       let y = pad
       let rowHeight = 0
@@ -156,13 +160,12 @@ export default function SkillsPlayground({
       ]
 
       bodiesRef.current = positions.map(({ x: bx, y: by, w, h }) =>
-        Matter.Bodies.rectangle(bx, by, w, h, {
-          chamfer: { radius: 6 },
+        Matter.Bodies.circle(bx, by, Math.min(w, h) / 2, {
           restitution: 0.52,
           friction: 0.14,
           frictionStatic: 0.35,
           frictionAir: isGravity ? 0.022 : 0.1,
-        }),
+        }, 24),
       )
 
       Matter.Composite.add(engine.world, [...walls, ...bodiesRef.current])
@@ -295,7 +298,16 @@ export default function SkillsPlayground({
   }
 
   const tossBadges = () => {
-    if (!physics) return
+    if (!physics) {
+      const names = badges.map((badge) => badge.name)
+      for (let i = names.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[names[i], names[j]] = [names[j], names[i]]
+      }
+      setStaticOrder(names)
+      setControlStatus('Badges rearranged instantly.')
+      return
+    }
     bodiesRef.current.forEach((body) => {
       Matter.Sleeping.set(body, false)
       Matter.Body.setVelocity(body, {
@@ -304,6 +316,14 @@ export default function SkillsPlayground({
       })
       Matter.Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.14)
     })
+    setControlStatus('Badges scattered.')
+  }
+
+  const resetBadges = () => {
+    setStaticOrder([])
+    setGravityEnabled(false)
+    setResetTick((v) => v + 1)
+    setControlStatus('Badges reset to their original order.')
   }
 
   const related = (badge: Badge) => {
@@ -332,8 +352,11 @@ export default function SkillsPlayground({
             type="button"
             className="skills-play-control"
             aria-pressed={gravityEnabled}
-            disabled={!physics}
-            onClick={() => setGravityEnabled((v) => !v)}
+            disabled={!badges.length}
+            onClick={() => {
+              setGravityEnabled((v) => !v)
+              setControlStatus(gravityEnabled ? 'Free alignment enabled.' : physics ? 'Gravity enabled.' : 'Badges aligned to the bottom.')
+            }}
           >
             {gravityEnabled ? <ArrowDownToLine size={13} /> : <Magnet size={13} />}
             <span>{gravityEnabled ? 'Gravity drop' : 'Free align'}</span>
@@ -343,7 +366,7 @@ export default function SkillsPlayground({
             type="button"
             className="skills-play-control"
             onClick={tossBadges}
-            disabled={!physics}
+            disabled={!badges.length}
           >
             <Shuffle size={13} />
             <span>Scatter</span>
@@ -352,8 +375,8 @@ export default function SkillsPlayground({
           <button
             type="button"
             className="skills-play-control"
-            onClick={() => setResetTick((v) => v + 1)}
-            disabled={!physics}
+            onClick={resetBadges}
+            disabled={!badges.length}
           >
             <Grid2X2 size={13} />
             <span>Reset</span>
@@ -363,14 +386,22 @@ export default function SkillsPlayground({
             type="button"
             className="skills-play-control"
             aria-pressed={physics}
-            disabled={reduced}
-            onClick={() => setMotionEnabled((v) => !v)}
+            onClick={() => {
+              setMotionOverride(!physics)
+              setControlStatus(physics ? 'Instant layout mode enabled.' : 'Animated physics enabled.')
+            }}
           >
             <Sparkles size={13} />
-            <span>{reduced ? 'Reduced motion' : physics ? 'Pause physics' : 'Enable physics'}</span>
+            <span>{physics ? 'Pause physics' : 'Enable physics'}</span>
           </button>
         </div>
       </div>
+      {reduced && !physics && (
+        <p className="mb-3 text-sm text-[var(--text-secondary)]">
+          Reduced motion is active. Align, Scatter and Reset update instantly. Enable physics to opt into animation.
+        </p>
+      )}
+      <p className="sr-only" role="status">{controlStatus}</p>
 
       {/* Category Filter / Color Legend (compact single scroll row on mobile) */}
       {categories.length > 0 && (
@@ -413,7 +444,7 @@ export default function SkillsPlayground({
       <div
         ref={boardRef}
         onPointerDown={onBoardPointerDown}
-        className={`skills-physics-board ${physics ? 'skills-physics-board--active' : ''}`}
+        className={`skills-physics-board ${physics ? 'skills-physics-board--active' : ''} ${!physics && gravityEnabled ? 'skills-physics-board--bottom' : ''}`}
       >
         {badges.map((badge, i) => {
           const dimmed = activeCategory !== 'ALL' && badge.category !== activeCategory
@@ -424,8 +455,13 @@ export default function SkillsPlayground({
                 buttonsRef.current[i] = el
               }}
               type="button"
+              style={{
+                '--badge-ink': badge.logo?.color || 'var(--accent)',
+                ...(!physics && staticOrder.length ? { order: staticOrder.indexOf(badge.name) } : {}),
+              } as CSSProperties}
               className={`skills-physics-badge ${dimmed ? 'skills-physics-badge--dimmed' : ''}`}
               aria-pressed={selected === badge.name}
+              aria-label={badge.name}
               title={`${badge.name} · ${badge.category}`}
               onKeyDown={(e) => {
                 const directions: Record<string, [number, number]> = {
@@ -449,7 +485,7 @@ export default function SkillsPlayground({
                 setSelected((cur) => (cur === badge.name ? null : badge.name))
               }}
             >
-              <SkillLogo name={badge.name} />
+              <SkillLogo logo={badge.logo} />
               <span className="skills-physics-badge__label">{badge.name}</span>
             </button>
           )
@@ -470,7 +506,7 @@ export default function SkillsPlayground({
               <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
                 {current.category}
               </p>
-              <h2 className="mt-0.5 flex items-center gap-2 font-display text-xl font-bold text-[var(--text)]"><SkillLogo name={current.name} />{current.name}</h2>
+              <h2 className="mt-0.5 flex items-center gap-2 font-display text-xl font-bold text-[var(--text)]"><SkillLogo logo={current.logo} />{current.name}</h2>
             </div>
             <button
               type="button"
