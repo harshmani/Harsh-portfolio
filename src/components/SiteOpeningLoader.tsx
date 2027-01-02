@@ -189,6 +189,11 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
       </div>
 
       <div className="way-opening__stage">
+        <div className="way-opening__drip-scene" aria-hidden="true">
+          <span className="way-opening__drip-drop" />
+          <span className="way-opening__drip-wave" />
+          <span className="way-opening__drip-wave way-opening__drip-wave--second" />
+        </div>
         <div className="way-opening__kicker-row">
           <span className="way-opening__seal" lang="ja" aria-hidden="true">{sealChar}</span>
           <span className="way-opening__edition">{activePreset.shortName.toUpperCase()} EDITION // FOLIO 00</span>
