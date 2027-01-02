@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactElement, useEffect, useMemo, useRef } from 'react'
+import { CSSProperties, ReactElement, useEffect, useMemo, useRef } from 'react'
 import { Profile } from '@/types/content'
 import { useAppSelector } from '@/store/hooks'
 import { useSafeReducedMotion } from '@/hooks/useSafeReducedMotion'
@@ -127,6 +127,8 @@ export default function KineticTypographyBg({
   profile,
 }: KineticTypographyBgProps): ReactElement {
   const kinetic = profile?.kineticTypography
+  const calm = useAppSelector((state) => state.theme.lowFx)
+  const reduced = useSafeReducedMotion()
 
   const watermarks = kinetic?.watermarks || []
   const ribbonLeft = kinetic?.ribbonLeft || []
@@ -163,63 +165,36 @@ export default function KineticTypographyBg({
         style={{ background: 'radial-gradient(circle, var(--wash-b) 0%, transparent 70%)' }}
       />
 
-      {/* Admin-managed tracks are decorative background layers, never layout rows. */}
-      {tracks.map((items, index) => (
-        <div
-          key={index}
-          className={`kinetic-background-track kinetic-background-track--${index + 1}`}
-        >
-          <HeroMarqueeRibbon
-            items={items.filter((item) => !/anime|otaku/i.test(item))}
-            reverse={index === 1}
-            emphasizeAccent={false}
-            enabled={kinetic?.marqueeEnabled !== false}
-            speed={kinetic?.marqueePixelsPerSecond}
-            floating
-            className="font-mono uppercase"
-          />
-        </div>
-      ))}
-
-      {/* Subtle architectural outline watermarks */}
-      {watermarks[0] && (
-        <div className="hidden md:block absolute top-16 -left-8 font-display text-[11vw] font-semibold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.24]">
-          <span className="kinetic-watermark-float">{watermarks[0]}</span>
-        </div>
-      )}
-      {watermarks[1] && (
-        <div className="hidden md:block absolute top-[44%] -right-12 font-display text-[12vw] font-semibold uppercase tracking-tight leading-none kinetic-watermark-outline opacity-[0.2]">
-          <span className="kinetic-watermark-float kinetic-watermark-float--reverse">{watermarks[1]}</span>
-        </div>
-      )}
-
-      {/* Desktop vertical margin ribbons */}
-      {ribbonLeft.length > 0 && (
-        <div className="hidden xl:flex absolute left-4 top-1/3 flex-col items-center gap-6 font-mono text-[10px] font-semibold tracking-[0.24em] text-[var(--muted)] opacity-45 [writing-mode:vertical-rl]">
-          {ribbonLeft.map((r, i) => (
-            <span
-              key={i}
-              className={`kinetic-ribbon-float ${i % 2 === 0 ? 'text-[var(--secondary)]' : ''}`}
-              style={{ animationDelay: `${i * -0.7}s` }}
-            >
-              {r}
+      {/* Each configured phrase has its own stable position and drift. */}
+      {[
+        { name: 'watermark', words: watermarks },
+        { name: 'track1', words: tracks[0] },
+        { name: 'track2', words: tracks[1] },
+        { name: 'track3', words: tracks[2] },
+        { name: 'left', words: ribbonLeft },
+        { name: 'right', words: ribbonRight },
+      ].flatMap(({ name, words }) => words
+        .filter((word) => word.trim() && !/anime|otaku/i.test(word))
+        .map((word, index) => {
+          const seed = [...(name + word + index)].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7)
+          const x = 5 + (seed % 70)
+          const y = 8 + ((seed >>> 8) % 80)
+          const speed = Math.max(10, Math.min(160, kinetic?.marqueePixelsPerSecond ?? 30))
+          const style = {
+            '--float-x': `${x}%`,
+            '--float-y': `${y}%`,
+            '--float-duration': `${Math.max(5, Math.min(24, 300 / speed + seed % 5))}s`,
+            '--float-delay': `-${seed % 12}s`,
+          } as CSSProperties
+          return (
+            <span key={`${name}-${index}`}
+              className={`kinetic-fragment kinetic-fragment--${name}`}
+              data-moving={kinetic?.marqueeEnabled !== false && !calm && !reduced ? 'true' : 'false'}
+              style={style}>
+              {word}
             </span>
-          ))}
-        </div>
-      )}
-
-      {ribbonRight.length > 0 && (
-        <div className="hidden xl:flex absolute right-4 bottom-24 flex-col items-center gap-6 font-mono text-[10px] font-semibold tracking-[0.24em] text-[var(--muted)] opacity-45 [writing-mode:vertical-rl]">
-          {ribbonRight.map((r, i) => (
-            <span
-              key={i}
-              className={`kinetic-ribbon-float ${i % 2 === 0 ? 'text-[var(--accent)]' : ''}`}
-              style={{ animationDelay: `${i * -0.7}s` }}
-            >
-              {r}
-            </span>
-          ))}
-        </div>
+          )
+        })
       )}
 
       {/* Quiet perimeter corner alignment hairline marks */}
