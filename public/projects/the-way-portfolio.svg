@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#8b8170" opacity=".4"/></pattern>
+  </defs>
+  <rect width="800" height="450" fill="#f1ebdd"/>
+  <rect width="800" height="450" fill="url(#dots)"/>
+  <path d="M0 330 Q130 190 250 314 T480 312 T800 270 V450 H0Z" fill="#22211e"/>
+  <path d="M0 358 Q115 236 240 337 T480 330 T800 300 M0 373 Q115 252 240 351 T480 344 T800 317" stroke="#f1ebdd" stroke-width="2" fill="none"/>
+  <rect x="30" y="25" width="740" height="400" fill="none" stroke="#22211e" stroke-width="3"/>
+  <rect x="39" y="34" width="722" height="382" fill="none" stroke="#22211e"/>
+  <g font-family="Georgia,serif" fill="#171715">
+    <text x="61" y="106" font-size="55" font-weight="bold">THE WAY</text>
+    <text x="63" y="139" font-size="22">A Developer’s Journey</text>
+  </g>
+  <g font-family="monospace" font-size="13" fill="#4a4741">
+    <text x="63" y="61">PORTFOLIO / SYSTEM DESIGN</text>
+    <text x="63" y="168">NEXT.JS · MONGODB · GSAP</text>
+  </g>
+  <g stroke="#171715" stroke-width="2" fill="#f1ebdd">
+    <rect x="430" y="76" width="123" height="50"/><rect x="612" y="76" width="121" height="50"/>
+    <rect x="520" y="175" width="128" height="50"/>
+    <path d="M492 126 V150 H583 V175 M672 126 V150 H583" fill="none"/>
+  </g>
+  <g fill="#171715" font-family="monospace" font-size="14" text-anchor="middle">
+    <text x="491" y="106">REACT UI</text><text x="672" y="106">ADMIN</text><text x="584" y="205">MONGODB</text>
+  </g>
+  <rect x="665" y="355" width="65" height="45" fill="#b33a2f"/>
+  <text x="697" y="384" font-family="monospace" font-size="18" text-anchor="middle" fill="#fff">DEV</text>
+</svg>
