@@ -78,7 +78,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
           setPhase('reveal')
           finishTimers.push(window.setTimeout(() => {
             setVisible(false)
-          }, 900))
+          }, 1100))
         }, 1100))
       }, 120))
     }
@@ -137,9 +137,23 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
             <mask id="way-reveal-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="700">
               <rect width="1000" height="700" fill="white" />
               <circle className="way-ink-reveal__bloom" cx="500" cy="350" r="900" fill="black" filter="url(#way-reveal-edge)" />
+              <g fill="black" filter="url(#way-reveal-edge)">
+                <circle className="way-ink-reveal__satellite" cx="365" cy="290" r="180" />
+                <circle className="way-ink-reveal__satellite way-ink-reveal__satellite--two" cx="665" cy="390" r="210" />
+                <circle className="way-ink-reveal__satellite way-ink-reveal__satellite--three" cx="470" cy="510" r="150" />
+              </g>
             </mask>
           </defs>
           <rect width="1000" height="700" fill="var(--bg)" mask="url(#way-reveal-mask)" />
+          <g className="way-ink-reveal__edge">
+            <circle cx="500" cy="350" r="900" fill="none" stroke="var(--manga-ink)" strokeWidth="9" filter="url(#way-reveal-edge)" />
+            <g fill="var(--manga-ink)" filter="url(#way-reveal-edge)">
+              <circle cx="499" cy="-559" r="8" />
+              <circle cx="1412" cy="350" r="10" />
+              <circle cx="500" cy="1264" r="7" />
+              <circle cx="-418" cy="350" r="9" />
+            </g>
+          </g>
         </svg>
       </div>
     )
