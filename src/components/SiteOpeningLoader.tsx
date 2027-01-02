@@ -164,43 +164,11 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
       <div className="way-opening way-opening--drop">
         <div className="way-opening__grid" aria-hidden="true" />
         <div className="way-opening__grain" aria-hidden="true" />
-        <svg className="way-opening__real-drop" viewBox="0 0 40 64" aria-hidden="true">
-          <defs>
-            <radialGradient id="drop-body" cx="32%" cy="70%" r="72%">
-              <stop offset="0%" stopColor="#77736b" />
-              <stop offset="24%" stopColor="#34322e" />
-              <stop offset="62%" stopColor="#11110f" />
-              <stop offset="100%" stopColor="#050505" />
-            </radialGradient>
-            <linearGradient id="drop-shine" x2="0" y2="1">
-              <stop stopColor="#fff" stopOpacity=".7" />
-              <stop offset="100%" stopColor="#fff" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path d="M20 2 C18 17 3 29 3 43 C3 55 10 62 20 62 C31 62 37 54 37 43 C37 29 23 17 20 2Z" fill="url(#drop-body)" />
-          <path d="M12 31 C8 38 7 44 10 49 C9 41 13 35 16 29Z" fill="url(#drop-shine)" />
-        </svg>
-        <svg className="way-opening__ink-bloom" viewBox="0 0 240 240" aria-hidden="true">
-          <defs>
-            <filter id="opening-ink-edge" x="-25%" y="-25%" width="150%" height="150%">
-              <feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="3" seed="8" result="grain" />
-              <feDisplacementMap in="SourceGraphic" in2="grain" scale="19" xChannelSelector="R" yChannelSelector="G" />
-            </filter>
-            <radialGradient id="opening-ink-wash">
-              <stop offset="0%" stopColor="var(--manga-ink)" stopOpacity=".95" />
-              <stop offset="62%" stopColor="var(--manga-ink)" stopOpacity=".76" />
-              <stop offset="88%" stopColor="var(--manga-ink)" stopOpacity=".32" />
-              <stop offset="100%" stopColor="var(--manga-ink)" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <circle cx="120" cy="120" r="96" fill="url(#opening-ink-wash)" filter="url(#opening-ink-edge)" />
-        </svg>
-        <span className="way-opening__final-ripple way-opening__final-ripple--one" />
-        <span className="way-opening__final-ripple way-opening__final-ripple--two" />
-        <svg className="way-opening__final-brush" viewBox="0 0 1000 180" preserveAspectRatio="none">
-          <path d="M24 91 C172 74 275 105 401 87 S653 73 972 93" />
-          <path d="M70 98 C234 87 338 102 491 91 S731 84 930 100" />
-        </svg>
+        <div className="way-opening__impact-scene" aria-hidden="true">
+          <span className="way-opening__impact-drop" />
+          <span className="way-opening__impact-wave" />
+          <span className="way-opening__impact-wave way-opening__impact-wave--inner" />
+        </div>
         <button type="button" className="way-opening__skip" onClick={skipIntro}>Skip intro</button>
       </div>
     )
