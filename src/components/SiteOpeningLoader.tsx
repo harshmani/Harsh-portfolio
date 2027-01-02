@@ -79,7 +79,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
           finishTimers.push(window.setTimeout(() => {
             setVisible(false)
           }, 440))
-        }, 760))
+        }, 1100))
       }, 120))
     }
 
@@ -130,7 +130,22 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
       <div className={`way-opening way-opening--drop${phase === 'reveal' ? ' way-opening--reveal' : ''}`}>
         <div className="way-opening__grid" aria-hidden="true" />
         <div className="way-opening__grain" aria-hidden="true" />
-        <span className="way-opening__final-drop" />
+        <svg className="way-opening__real-drop" viewBox="0 0 40 64" aria-hidden="true">
+          <defs>
+            <radialGradient id="drop-body" cx="32%" cy="70%" r="72%">
+              <stop offset="0%" stopColor="#77736b" />
+              <stop offset="24%" stopColor="#34322e" />
+              <stop offset="62%" stopColor="#11110f" />
+              <stop offset="100%" stopColor="#050505" />
+            </radialGradient>
+            <linearGradient id="drop-shine" x2="0" y2="1">
+              <stop stopColor="#fff" stopOpacity=".7" />
+              <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M20 2 C18 17 3 29 3 43 C3 55 10 62 20 62 C31 62 37 54 37 43 C37 29 23 17 20 2Z" fill="url(#drop-body)" />
+          <path d="M12 31 C8 38 7 44 10 49 C9 41 13 35 16 29Z" fill="url(#drop-shine)" />
+        </svg>
         <svg className="way-opening__ink-bloom" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
             <filter id="opening-ink-edge" x="-25%" y="-25%" width="150%" height="150%">
