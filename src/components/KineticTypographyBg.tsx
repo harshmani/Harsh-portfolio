@@ -171,8 +171,6 @@ export default function KineticTypographyBg({
         { name: 'track1', words: tracks[0] },
         { name: 'track2', words: tracks[1] },
         { name: 'track3', words: tracks[2] },
-        { name: 'left', words: ribbonLeft },
-        { name: 'right', words: ribbonRight },
       ].flatMap(({ name, words }) => words
         .filter((word) => word.trim() && !/anime|otaku/i.test(word))
         .map((word, index) => {
@@ -198,6 +196,17 @@ export default function KineticTypographyBg({
           )
         })
       )}
+
+      {([{ side: 'left', words: ribbonLeft }, { side: 'right', words: ribbonRight }] as const).map(({ side, words }) => (
+        <div key={side} className={`kinetic-edge-ribbon kinetic-edge-ribbon--${side}`}>
+          {words.filter((word) => word.trim() && !/anime|otaku/i.test(word)).map((word, index) => (
+            <span key={`${index}-${word}`} style={{ animationDelay: `-${index * 1.4}s` }}
+              data-moving={kinetic?.marqueeEnabled !== false && !calm && !reduced ? 'true' : 'false'}>
+              {word}
+            </span>
+          ))}
+        </div>
+      ))}
 
       {/* Quiet perimeter corner alignment hairline marks */}
       <span className="hero-folio-corner hero-folio-corner--tl" />
