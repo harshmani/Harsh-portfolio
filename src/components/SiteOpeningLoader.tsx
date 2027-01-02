@@ -78,7 +78,7 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
           setPhase('reveal')
           finishTimers.push(window.setTimeout(() => {
             setVisible(false)
-          }, 440))
+          }, 900))
         }, 1100))
       }, 120))
     }
@@ -125,9 +125,29 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
 
   if (!visible) return null
 
-  if (phase === 'drop' || phase === 'reveal') {
+  if (phase === 'reveal') {
     return (
-      <div className={`way-opening way-opening--drop${phase === 'reveal' ? ' way-opening--reveal' : ''}`}>
+      <div className="way-ink-reveal" aria-hidden="true">
+        <svg viewBox="0 0 1000 700" preserveAspectRatio="none">
+          <defs>
+            <filter id="way-reveal-edge" x="-20%" y="-20%" width="140%" height="140%">
+              <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="5" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="26" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <mask id="way-reveal-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="700">
+              <rect width="1000" height="700" fill="white" />
+              <circle className="way-ink-reveal__bloom" cx="500" cy="350" r="900" fill="black" filter="url(#way-reveal-edge)" />
+            </mask>
+          </defs>
+          <rect width="1000" height="700" fill="var(--bg)" mask="url(#way-reveal-mask)" />
+        </svg>
+      </div>
+    )
+  }
+
+  if (phase === 'drop') {
+    return (
+      <div className="way-opening way-opening--drop">
         <div className="way-opening__grid" aria-hidden="true" />
         <div className="way-opening__grain" aria-hidden="true" />
         <svg className="way-opening__real-drop" viewBox="0 0 40 64" aria-hidden="true">
