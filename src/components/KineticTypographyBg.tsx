@@ -177,13 +177,15 @@ export default function KineticTypographyBg({
         .filter((word) => word.trim() && !/anime|otaku/i.test(word))
         .map((word, index) => {
           const seed = [...(name + word + index)].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7)
-          const x = 5 + (seed % 70)
-          const y = 8 + ((seed >>> 8) % 80)
+          const x = 5 + (seed % 65)
+          const y = name === 'left' || name === 'right'
+            ? Math.min(85, 18 + index * 14)
+            : 8 + ((seed >>> 8) % 80)
           const speed = Math.max(10, Math.min(160, kinetic?.marqueePixelsPerSecond ?? 30))
           const style = {
             '--float-x': `${x}%`,
             '--float-y': `${y}%`,
-            '--float-duration': `${Math.max(5, Math.min(24, 300 / speed + seed % 5))}s`,
+            '--float-duration': `${Math.max(2, (50 + seed % 36) / speed)}s`,
             '--float-delay': `-${seed % 12}s`,
           } as CSSProperties
           return (
