@@ -1,4 +1,7 @@
 @theme {
+  --font-cormorant: "Cormorant Garamond";
+  --font-zen-kaku: "Zen Kaku Gothic New";
+  --font-jetbrains: "JetBrains Mono";
   --font-sans: var(--font-zen-kaku), "Yu Gothic", "Meiryo", sans-serif;
   --font-display: var(--font-cormorant), "Yu Mincho", Georgia, serif;
   --font-serif: var(--font-cormorant), "Yu Mincho", Georgia, serif;

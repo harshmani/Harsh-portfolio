@@ -7,11 +7,14 @@ import { getEffectiveSeoConfig, resolveSiteUrl } from '@/lib/server/seo'
 import { ThemeConfig } from '@/types/content'
 import { ensureAccentContrast, ensureTextContrast, themeBackgrounds } from '@/lib/themeContrast'
 import './globals.css'
-import { Cormorant_Garamond, JetBrains_Mono, Zen_Kaku_Gothic_New } from 'next/font/google'
-
-const headingFont = Cormorant_Garamond({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-cormorant', display: 'swap' })
-const bodyFont = Zen_Kaku_Gothic_New({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-zen-kaku', display: 'swap' })
-const codeFont = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-jetbrains', display: 'swap' })
+import '@fontsource/cormorant-garamond/latin-600.css'
+import '@fontsource/cormorant-garamond/latin-700.css'
+import '@fontsource/cormorant-garamond/latin-600-italic.css'
+import '@fontsource/zen-kaku-gothic-new/400.css'
+import '@fontsource/zen-kaku-gothic-new/500.css'
+import '@fontsource/zen-kaku-gothic-new/700.css'
+import '@fontsource/jetbrains-mono/latin-400.css'
+import '@fontsource/jetbrains-mono/latin-500.css'
 
 export const viewport: Viewport = {
   themeColor: [
@@ -187,7 +190,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           });
         ` }} />
       </head>
-      <body className={`ui-system ${headingFont.variable} ${bodyFont.variable} ${codeFont.variable}`} suppressHydrationWarning>
+      <body className="ui-system" suppressHydrationWarning>
         <Providers openingEnabled={themeConfig?.openingEnabled !== false}>
           {children}
         </Providers>
