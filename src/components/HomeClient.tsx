@@ -34,8 +34,6 @@ import NotesSection from '@/components/NotesSection'
 import LearningSection from '@/components/LearningSection'
 import NovelIdeas from '@/components/NovelIdeas'
 import Contact from '@/components/Contact'
-import PortfolioChangelog, { publishedChangelog } from '@/components/PortfolioChangelog'
-import Link from 'next/link'
 import { DEFAULT_SECTION_HEADINGS, DEFAULT_SECTION_VISIBILITY, mergeSectionOrder } from '@/lib/defaults'
 import { PublicContent, ReorderableSectionKey } from '@/types/content'
 
@@ -111,7 +109,6 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
     (note) => note.visible !== false && note.category !== 'learning' && note.category !== 'changelog',
   )
   const visibleNovels = (content.novels || []).filter((n) => n.visible !== false)
-  const changelog = publishedChangelog(content.notes)
   const chapterTitles: Partial<Record<ReorderableSectionKey, string>> = {
     about: 'ORIGIN',
     achievements: 'DISCIPLINE',
@@ -317,15 +314,6 @@ export default function HomeClient({ initialContent }: HomeClientProps): ReactEl
             </div>
           )
         })}
-        {changelog.length > 0 && (
-          <section id="changelog" className="portfolio-section mx-auto max-w-6xl px-4 py-10 sm:px-6">
-            <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="font-display text-3xl font-bold text-[var(--text)]">Portfolio changelog</h2>
-              <Link href="/changelog" className="manga-ink-link text-sm font-semibold text-[var(--accent)]">Open changelog ↗</Link>
-            </div>
-            <PortfolioChangelog entries={changelog} />
-          </section>
-        )}
       </main>
 
       <Footer profile={content.profile} />

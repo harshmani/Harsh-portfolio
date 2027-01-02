@@ -370,10 +370,10 @@ export default function Hero({
             </div>
             <div className="hero-metric text-left">
               <p className="font-display text-lg min-[400px]:text-xl sm:text-2xl font-semibold text-[var(--text)]">
-                {profile.animeLogged || '60+'}
+                Full-stack
               </p>
               <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-[var(--muted)] truncate">
-                {hl.animeLoggedLabel}
+                Development
               </p>
             </div>
           </div>
@@ -515,7 +515,7 @@ export default function Hero({
                 {hl.portraitCornerTag && (
                   <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10">
                     <span className="anime-badge bg-[var(--bg-elevated)]/90 text-[9px] sm:text-[10px] py-0.5 px-2 backdrop-blur-md">
-                      {hl.portraitCornerTag}
+                      {/anime|otaku/i.test(hl.portraitCornerTag) ? 'Software Engineer' : hl.portraitCornerTag}
                     </span>
                   </div>
                 )}
@@ -535,7 +535,7 @@ export default function Hero({
                     </span>
                   </div>
                   <p className="text-xs mt-1 line-clamp-2 leading-relaxed opacity-90" style={{ color: 'var(--portrait-plate-sub)' }}>
-                    {hl.portraitOverlayNote}
+                    {/anime|otaku/i.test(hl.portraitOverlayNote) ? 'Building scalable, mission-critical software with precision and focus.' : hl.portraitOverlayNote}
                   </p>
                 </div>
               </div>

@@ -18,7 +18,7 @@ export default async function NoteOgImage(context: {
   let mins = 3
 
   try {
-    const note = (await readThrough('notes')).find((n) => n.id === id)
+    const note = (await readThrough('notes')).find((n) => n.id === id && n.category !== 'changelog')
     if (note) {
       title = note.title || title
       subtitle = note.subtitle || subtitle

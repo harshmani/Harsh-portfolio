@@ -131,7 +131,21 @@ export default function SiteOpeningLoader({ enabled = true }: { enabled?: boolea
         <div className="way-opening__grid" aria-hidden="true" />
         <div className="way-opening__grain" aria-hidden="true" />
         <span className="way-opening__final-drop" />
-        <span className="way-opening__final-bloom" />
+        <svg className="way-opening__ink-bloom" viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <filter id="opening-ink-edge" x="-25%" y="-25%" width="150%" height="150%">
+              <feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="3" seed="8" result="grain" />
+              <feDisplacementMap in="SourceGraphic" in2="grain" scale="19" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+            <radialGradient id="opening-ink-wash">
+              <stop offset="0%" stopColor="var(--manga-ink)" stopOpacity=".95" />
+              <stop offset="62%" stopColor="var(--manga-ink)" stopOpacity=".76" />
+              <stop offset="88%" stopColor="var(--manga-ink)" stopOpacity=".32" />
+              <stop offset="100%" stopColor="var(--manga-ink)" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="120" cy="120" r="96" fill="url(#opening-ink-wash)" filter="url(#opening-ink-edge)" />
+        </svg>
         <span className="way-opening__final-ripple way-opening__final-ripple--one" />
         <span className="way-opening__final-ripple way-opening__final-ripple--two" />
         <svg className="way-opening__final-brush" viewBox="0 0 1000 180" preserveAspectRatio="none">

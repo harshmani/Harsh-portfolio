@@ -170,7 +170,7 @@ export default function KineticTypographyBg({
           className={`kinetic-background-track kinetic-background-track--${index + 1}`}
         >
           <HeroMarqueeRibbon
-            items={items}
+            items={items.filter((item) => !/anime|otaku/i.test(item))}
             reverse={index === 1}
             emphasizeAccent={false}
             enabled={kinetic?.marqueeEnabled !== false}

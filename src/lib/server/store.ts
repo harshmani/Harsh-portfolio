@@ -241,7 +241,7 @@ export async function getPublicContent(options?: { includePrivateProfileFields?:
     achievements,
     anime,
     novels,
-    notes,
+    notes: notes.filter((note) => note.category !== 'changelog'),
   }
 }
 

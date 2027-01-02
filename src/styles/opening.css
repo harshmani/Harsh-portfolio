@@ -237,6 +237,24 @@
   animation: way-final-drop-fall 380ms cubic-bezier(0.48, 0.04, 0.24, 1) both;
 }
 
+.way-opening__ink-bloom {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(42vmin, 28rem);
+  overflow: visible;
+  pointer-events: none;
+  animation: way-ink-bloom 740ms cubic-bezier(.12,.72,.18,1) 100ms both;
+}
+
+@keyframes way-ink-bloom {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.025) rotate(-12deg); }
+  16% { opacity: 1; }
+  58% { opacity: .85; transform: translate(-50%, -50%) scale(1.25) rotate(-5deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1) rotate(2deg); }
+}
+
 .way-opening__final-bloom {
   position: absolute;
   z-index: 2;

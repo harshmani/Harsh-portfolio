@@ -111,10 +111,10 @@ export default function DeveloperDashboard({ profile, skills, notes }: {
 
             <div className="border-t border-[var(--line)] pt-3">
               <Link
-                href="/changelog"
+                href="/admin/notes"
                 className="manga-ink-link inline-flex items-center gap-1.5 text-xs font-mono font-bold text-[var(--accent)]"
               >
-                <span>Portfolio changelog</span>
+                <span>Manage changelog</span>
                 <ArrowUpRight size={13} />
               </Link>
             </div>

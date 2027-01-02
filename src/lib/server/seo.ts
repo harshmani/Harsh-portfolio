@@ -219,7 +219,7 @@ export async function buildSitemapEntries(config?: Required<SeoConfig>): Promise
       const notes = await readThrough('notes')
       if (Array.isArray(notes)) {
         for (const nt of notes) {
-          if (!nt || nt.visible === false || !nt.id) continue
+          if (!nt || nt.visible === false || nt.category === 'changelog' || !nt.id) continue
           const d = nt.updatedAt
             ? new Date(nt.updatedAt)
             : nt.publishedAt

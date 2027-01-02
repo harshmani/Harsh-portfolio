@@ -12,5 +12,5 @@ export const metadata: Metadata = {
 
 export default async function NotesPage() {
   const notes = await readThrough('notes')
-  return <NotesIndexClient notes={notes} />
+  return <NotesIndexClient notes={notes.filter((note) => note.category !== 'changelog')} />
 }

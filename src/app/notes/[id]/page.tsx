@@ -10,7 +10,7 @@ export async function generateMetadata(context: {
   const { id } = await context.params
   try {
     const notes = await readThrough('notes')
-    const note = notes.find((n) => n.id === id && n.visible !== false)
+    const note = notes.find((n) => n.id === id && n.visible !== false && n.category !== 'changelog')
     if (note) {
       return {
         title: `${note.title} — Engineering Notes`,
@@ -37,7 +37,7 @@ export default async function NoteDetailPage(context: {
   params: Promise<{ id: string }>
 }) {
   const { id } = await context.params
-  const visible = (await readThrough('notes')).filter((n) => n.visible !== false)
+  const visible = (await readThrough('notes')).filter((n) => n.visible !== false && n.category !== 'changelog')
   const idx = visible.findIndex((n) => n.id === id)
   const note = idx >= 0 ? visible[idx] : null
   const adjacent =
